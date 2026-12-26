@@ -1,5 +1,18 @@
 module
 
+public import RWSD.Linear.CovarianceIntegral
+public import RWSD.Linear.Critical
+public import RWSD.Linear.Defs
+public import RWSD.Linear.JordanExp
+public import RWSD.Linear.LogSum
+public import RWSD.Linear.Lyapunov
+public import RWSD.Linear.Noise
+public import RWSD.Linear.Product
+public import RWSD.Linear.Spectrum
+public import RWSD.Linear.SubcriticalCovariance
+public import RWSD.Linear.Sums
+public import RWSD.Linear.SupercriticalCovariance
+public import RWSD.Linear.WeightArray
 public import RWSD.Model
 public import RWSD.MulVec
 public import RWSD.Noise
@@ -24,16 +37,23 @@ public import RWSD.Probability.MartingaleL2
 public import RWSD.Probability.MultivariateCLT
 public import RWSD.Probability.RobbinsSiegmund
 public import RWSD.Probability.ScalarCLT
+public import RWSD.Probability.Subsequence
 public import RWSD.Probability.WeightedArray
 public import RWSD.SDE.Basic
 public import RWSD.SDE.DriftEstimate
+public import RWSD.SDE.Ergodicity
 public import RWSD.SDE.EulerConvergence
 public import RWSD.SDE.EulerKernel
 public import RWSD.SDE.EulerMoments
 public import RWSD.SDE.EulerSmallSet
+public import RWSD.SDE.GaussianScheme
 public import RWSD.SDE.Harris
 public import RWSD.SDE.Harris.Contraction
 public import RWSD.SDE.Harris.SetwiseLimit
+public import RWSD.SDE.InitialLaw
 public import RWSD.SDE.Occupation
 public import RWSD.SDE.OccupationFunction
+public import RWSD.SDE.Semigroup
+public import RWSD.SDE.SemigroupLimit
 public import RWSD.SDE.Transition
+public import RWSD.SDE.UniquenessInLaw
