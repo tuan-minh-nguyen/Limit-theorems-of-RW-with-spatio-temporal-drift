@@ -497,14 +497,14 @@ theorem exists_norm_Phi_mul_inv_le {A : Matrix ι ι ℝ} (hA : ∀ z ∈ eigenv
           (hD n k (hk.trans hkn) hk) (norm_nonneg _) (by positivity)
     _ = _ := by ring
 
-/-- **Lemma 3.1** of the manuscript, the bound for `k ≥ n`: if the eigenvalues of `A` have real
-parts greater than `b ≥ 0`, then `‖Φ(n) Φ(k)⁻¹‖ ≤ C (k/n)^(-b)`. -/
-theorem exists_norm_Phi_mul_inv_le_of_ge {A : Matrix ι ι ℝ} {b : ℝ} (hb0 : 0 ≤ b)
-    (hb : ∀ z ∈ eigenvalues A, b < z.re) :
+/-- **Lemma 3.1** of the manuscript, the bound for `k ≥ n`: if the eigenvalues of `A` have positive
+real parts that are greater than `b`, then `‖Φ(n) Φ(k)⁻¹‖ ≤ C (k/n)^(-b)`. -/
+theorem exists_norm_Phi_mul_inv_le_of_ge {A : Matrix ι ι ℝ} (hA : ∀ z ∈ eigenvalues A, 0 < z.re)
+    {b : ℝ} (hb : ∀ z ∈ eigenvalues A, b < z.re) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ n k : ℕ, 1 ≤ n → n ≤ k →
       ‖Phi A n * (Phi A k)⁻¹‖ ≤ C * ((k : ℝ) / n) ^ (-b) := by
   obtain ⟨C, hC0, hC⟩ := exists_norm_exp_neg_smul_le hb
-  obtain ⟨D, hD0, hD⟩ := exists_norm_scaledPhi_mul_inv_le fun z hz ↦ hb0.trans_lt (hb z hz)
+  obtain ⟨D, hD0, hD⟩ := exists_norm_scaledPhi_mul_inv_le hA
   refine ⟨C * D, by positivity, fun n k hn hnk ↦ ?_⟩
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   have hnk' : (n : ℝ) ≤ k := by exact_mod_cast hnk

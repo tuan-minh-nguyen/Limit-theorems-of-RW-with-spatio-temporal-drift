@@ -38,7 +38,7 @@ parts greater than `b ≥ 0`. -/
 theorem exists_norm_Phi_ceil_le_of_one_lt (hb0 : 0 ≤ b) (hb : ∀ z ∈ eigenvalues A, b < z.re) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, 1 ≤ n → ∀ t ∈ Ioi (1 : ℝ),
       ‖Phi A n * (Phi A ⌈(n : ℝ) * t⌉₊)⁻¹‖ ≤ C * t ^ (-b) := by
-  obtain ⟨C, hC0, hC⟩ := exists_norm_Phi_mul_inv_le_of_ge hb0 hb
+  obtain ⟨C, hC0, hC⟩ := exists_norm_Phi_mul_inv_le_of_ge (fun z hz ↦ hb0.trans_lt (hb z hz)) hb
   refine ⟨C, hC0, fun n hn t ht ↦ ?_⟩
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   have ht1 : 1 < t := ht
@@ -116,7 +116,8 @@ theorem hasSum_covTerm (hb : 1 / 2 < b) (hA : ∀ z ∈ eigenvalues A, b < z.re)
     HasSum (fun k : ℕ ↦ (n : ℝ)⁻¹ • covTerm A K n (n + k + 1))
       (∫ t in Ioi (1 : ℝ), covTerm A K n ⌈(n : ℝ) * t⌉₊) := by
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  obtain ⟨C, hC0, hC⟩ := exists_norm_Phi_mul_inv_le_of_ge (by linarith) hA
+  obtain ⟨C, hC0, hC⟩ := exists_norm_Phi_mul_inv_le_of_ge
+    (fun z hz ↦ lt_trans (by linarith) (hA z hz)) hA
   have h1 : Summable fun k : ℕ ↦ (n : ℝ)⁻¹ • covTerm A K n (n + k + 1) := by
     have h2 : Summable fun k : ℕ ↦ ((k + (n + 1) : ℕ) : ℝ) ^ (-(2 * b)) :=
       (summable_nat_add_iff (f := fun k : ℕ ↦ (k : ℝ) ^ (-(2 * b))) (n + 1)).2

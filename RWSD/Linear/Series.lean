@@ -133,7 +133,8 @@ theorem exists_tendsto_linearMartingale [IsProbabilityMeasure μ] (hm : MomentAs
   have hD := h.isDrift hm
   obtain ⟨K, hK0, hK⟩ := hD.exists_integral_noise_sq_le hm
   obtain ⟨b, hb1, hb⟩ := exists_gt_of_lt_re hA'
-  obtain ⟨C, hC0, hC⟩ := exists_norm_Phi_mul_inv_le_of_ge (by linarith : 0 ≤ b) hb
+  obtain ⟨C, hC0, hC⟩ := exists_norm_Phi_mul_inv_le_of_ge
+    (fun z hz ↦ (by linarith : 0 ≤ b).trans_lt (hb z hz)) hb
   have hPhi1 : Phi A' 1 = 1 := by simp [Phi]
   have hB : ∀ k : ℕ, ‖(Phi A' (k + 1))⁻¹ * R‖ ^ 2 ≤
       (C * ‖R‖) ^ 2 * ((k + 1 : ℕ) : ℝ) ^ (-(2 * b)) := fun k ↦ by

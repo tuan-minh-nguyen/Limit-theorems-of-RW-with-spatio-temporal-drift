@@ -180,7 +180,7 @@ theorem exists_norm_unstableArray_sq_le {A' : Matrix ι ι ℝ} (R : Matrix ι (
     (hb0 : 0 ≤ b) (hb : ∀ z ∈ eigenvalues A', b < z.re) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ n k : ℕ, 1 ≤ n → n < k →
       ‖unstableArray A' R n k‖ ^ 2 ≤ C * ((n : ℝ) ^ (2 * b - 1) * (k : ℝ) ^ (-(2 * b))) := by
-  obtain ⟨C, hC0, hC⟩ := exists_norm_Phi_mul_inv_le_of_ge hb0 hb
+  obtain ⟨C, hC0, hC⟩ := exists_norm_Phi_mul_inv_le_of_ge (fun z hz ↦ hb0.trans_lt (hb z hz)) hb
   refine ⟨(C * ‖R‖) ^ 2, by positivity, fun n k hn hkn ↦ ?_⟩
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   have hk0 : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)

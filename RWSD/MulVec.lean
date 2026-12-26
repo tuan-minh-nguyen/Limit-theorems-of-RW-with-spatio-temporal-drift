@@ -10,7 +10,8 @@ are elements of Euclidean spaces and `‖B‖` is the operator norm. -/
 
 public section
 
-open scoped Matrix.Norms.L2Operator
+open Filter
+open scoped Matrix.Norms.L2Operator Topology
 
 namespace RWSD
 
@@ -134,5 +135,19 @@ theorem norm_le_sum_abs (B : Matrix κ ι ℝ) : ‖B‖ ≤ ∑ a, ∑ j, |B a 
         gcongr
         exact PiLp.norm_apply_le x j
     _ = (∑ a, ∑ j, |B a j|) * ‖x‖ := by rw [Finset.sum_mul]
+
+omit [DecidableEq ι] in
+/-- The limit of positive semidefinite matrices is positive semidefinite. -/
+theorem posSemidef_of_tendsto {α : Type*} {l : Filter α} [l.NeBot] {F : α → Matrix ι ι ℝ}
+    {Ξ : Matrix ι ι ℝ} (h : Tendsto F l (𝓝 Ξ)) (hF : ∀ᶠ s in l, (F s).PosSemidef) :
+    Ξ.PosSemidef := by
+  refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ fun x ↦ ?_
+  · refine tendsto_nhds_unique ((continuous_id.matrix_conjTranspose.tendsto Ξ).comp h) ?_
+    refine h.congr' ?_
+    filter_upwards [hF] with s hs using hs.1.symm
+  · have h1 : Continuous fun M : Matrix ι ι ℝ ↦ star x ⬝ᵥ (M.mulVec x) :=
+      continuous_const.dotProduct (continuous_id.matrix_mulVec continuous_const)
+    refine ge_of_tendsto ((h1.tendsto Ξ).comp h) ?_
+    filter_upwards [hF] with s hs using hs.dotProduct_mulVec_nonneg x
 
 end RWSD

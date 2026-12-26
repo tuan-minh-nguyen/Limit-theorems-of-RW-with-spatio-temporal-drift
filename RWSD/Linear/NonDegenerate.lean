@@ -1,6 +1,7 @@
 module
 
 public import RWSD.Linear.Series
+public import RWSD.Probability.WeightedSeries
 public import Mathlib.Probability.Moments.Variance
 
 /-! # Non-degeneracy of the limit in the supercritical case
@@ -20,49 +21,6 @@ namespace RWSD
 
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} {d : ℕ} {μ : Measure Ω}
   {Sig : Matrix (Fin d) (Fin d) ℝ}
-
-/-- `⟪w, B w⟫ = ∑ i j, w_i B_ij w_j`. -/
-theorem inner_mulVec_self_eq_sum (B : Matrix (Fin d) (Fin d) ℝ) (w : Vec d) :
-    ⟪w, mulVec B w⟫ = ∑ q : Fin d × Fin d, w q.1 * w q.2 * B q.1 q.2 := by
-  rw [PiLp.inner_apply, Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [mulVec_apply, RCLike.inner_apply, conj_trivial, Finset.sum_mul]
-  exact Finset.sum_congr rfl fun j _ ↦ by ring
-
-/-- A positive definite matrix satisfies `⟪w, Sig w⟫ ≥ c ‖w‖²` for some `c > 0`. -/
-theorem exists_pos_le_inner_mulVec (hSig : Sig.PosDef) :
-    ∃ c : ℝ, 0 < c ∧ ∀ w : Vec d, c * ‖w‖ ^ 2 ≤ ⟪w, mulVec Sig w⟫ := by
-  have hpos : ∀ w : Vec d, w ≠ 0 → 0 < ⟪w, mulVec Sig w⟫ := fun w hw ↦ by
-    have h1 : w.ofLp ≠ 0 := fun h ↦ hw (WithLp.ofLp_injective 2 h)
-    have h2 := hSig.dotProduct_mulVec_pos h1
-    rw [EuclideanSpace.inner_eq_star_dotProduct, mulVec_ofLp, dotProduct_comm]
-    exact h2
-  have hcont : Continuous fun w : Vec d ↦ ⟪w, mulVec Sig w⟫ :=
-    continuous_id.inner (continuous_mulVec Sig)
-  rcases (Metric.sphere (0 : Vec d) 1).eq_empty_or_nonempty with h0 | h0
-  · refine ⟨1, one_pos, fun w ↦ ?_⟩
-    have hw : w = 0 := by
-      by_contra hne
-      have h1 : ‖w‖⁻¹ • w ∈ Metric.sphere (0 : Vec d) 1 := by
-        rw [mem_sphere_zero_iff_norm, norm_smul, norm_inv, norm_norm,
-          inv_mul_cancel₀ (norm_ne_zero_iff.2 hne)]
-      rw [h0] at h1
-      exact h1
-    simp [hw]
-  · obtain ⟨w₀, hw₀, hmin⟩ := (isCompact_sphere (0 : Vec d) 1).exists_isMinOn h0 hcont.continuousOn
-    have hw₀0 : w₀ ≠ 0 := fun h ↦ by
-      rw [h, mem_sphere_zero_iff_norm, norm_zero] at hw₀
-      exact zero_ne_one hw₀
-    refine ⟨_, hpos w₀ hw₀0, fun w ↦ ?_⟩
-    rcases eq_or_ne w 0 with rfl | hw
-    · simp
-    have hn : 0 < ‖w‖ := norm_pos_iff.2 hw
-    have h1 : ‖w‖⁻¹ • w ∈ Metric.sphere (0 : Vec d) 1 := by
-      rw [mem_sphere_zero_iff_norm, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hn.ne']
-    have h2 : ⟪w₀, mulVec Sig w₀⟫ ≤ ⟪‖w‖⁻¹ • w, mulVec Sig (‖w‖⁻¹ • w)⟫ := hmin h1
-    rw [mulVec_smul, inner_smul_left, inner_smul_right, conj_trivial] at h2
-    calc ⟪w₀, mulVec Sig w₀⟫ * ‖w‖ ^ 2 ≤ ‖w‖⁻¹ * (‖w‖⁻¹ * ⟪w, mulVec Sig w⟫) * ‖w‖ ^ 2 := by gcongr
-      _ = ⟪w, mulVec Sig w⟫ := by field_simp
 
 /-- For large `k` the covariance matrix of `U_k` is bounded from below. -/
 theorem IsNoise.exists_eventually_le_integral_inner_sq [IsProbabilityMeasure μ]

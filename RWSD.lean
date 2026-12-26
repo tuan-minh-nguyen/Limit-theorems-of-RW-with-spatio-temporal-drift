@@ -74,6 +74,7 @@ public import RWSD.Probability.RobbinsSiegmund
 public import RWSD.Probability.ScalarCLT
 public import RWSD.Probability.Subsequence
 public import RWSD.Probability.WeightedArray
+public import RWSD.Probability.WeightedSeries
 public import RWSD.SDE.Basic
 public import RWSD.SDE.DriftEstimate
 public import RWSD.SDE.Ergodicity
