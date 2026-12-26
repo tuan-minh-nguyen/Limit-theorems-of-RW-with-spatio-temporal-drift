@@ -2,9 +2,12 @@ module
 
 public import RWSD.Linear.Arrays
 public import RWSD.Linear.CenterArray
+public import RWSD.Linear.ComplexBasis
 public import RWSD.Linear.ComplexEigenspace
+public import RWSD.Linear.ComplexGaussian
 public import RWSD.Linear.CovarianceIntegral
 public import RWSD.Linear.Critical
+public import RWSD.Linear.CriticalCase
 public import RWSD.Linear.Decomposition
 public import RWSD.Linear.Defs
 public import RWSD.Linear.Joint

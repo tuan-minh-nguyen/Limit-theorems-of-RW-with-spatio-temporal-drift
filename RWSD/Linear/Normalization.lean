@@ -56,6 +56,26 @@ theorem logScale_mul_inv (m : Fin R → ℕ) {n : ℕ} (hn : 3 ≤ n) :
   have h1 : 0 < Real.log n := one_pos.trans (one_lt_log hn)
   exact_mod_cast (Real.rpow_pos_of_pos h1 _).ne'
 
+/-- If `Q'` is the inverse of `Q`, then `(Q S Q')⁻¹ = Q S⁻¹ Q'`. This holds for singular matrices `S` as well,
+where the inverse is zero by convention. -/
+theorem inv_mul_mul (hQ : Q * Q' = 1) (hQ' : Q' * Q = 1)
+    (S : Matrix (Σ r, Fin (m r)) (Σ r, Fin (m r)) ℂ) : (Q * S * Q')⁻¹ = Q * S⁻¹ * Q' := by
+  by_cases hS : IsUnit S.det
+  · refine Matrix.inv_eq_right_inv ?_
+    calc Q * S * Q' * (Q * S⁻¹ * Q') = Q * (S * (Q' * Q) * S⁻¹) * Q' := by
+          simp only [Matrix.mul_assoc]
+      _ = 1 := by rw [hQ', Matrix.mul_one, Matrix.mul_nonsing_inv S hS, Matrix.mul_one, hQ]
+  · have h1 : ¬ IsUnit (Q * S * Q').det := fun h2 ↦ by
+      refine hS ?_
+      have h3 : S * (Q' * (Q * S * Q')⁻¹ * Q) = 1 := by
+        calc S * (Q' * (Q * S * Q')⁻¹ * Q)
+            = Q' * Q * (S * (Q' * (Q * S * Q')⁻¹ * Q)) := by rw [hQ', Matrix.one_mul]
+          _ = Q' * (Q * S * Q' * (Q * S * Q')⁻¹) * Q := by simp only [Matrix.mul_assoc]
+          _ = 1 := by rw [Matrix.mul_nonsing_inv _ h2, Matrix.mul_one, hQ']
+      exact Matrix.isUnit_det_of_right_inverse h3
+    rw [Matrix.nonsing_inv_apply_not_isUnit _ h1, Matrix.nonsing_inv_apply_not_isUnit _ hS,
+      Matrix.mul_zero, Matrix.zero_mul]
+
 /-! ### Real normalising matrices -/
 
 /-- If `D_n` is real, then `D_n⁻¹ = Q diag(…)⁻¹ Q⁻¹`. -/
@@ -163,6 +183,11 @@ theorem map_im_mul_map (Z : Matrix κ ι ℂ) (P : Matrix ι ι ℝ) :
   ext i j
   simp [Matrix.mul_apply]
 
+omit [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
+theorem reImRows_mul (Z : Matrix κ ι ℂ) (P : Matrix ι ι ℝ) :
+    reImRows Z * P = reImRows (Z * P.map (algebraMap ℝ ℂ)) := by
+  rw [reImRows, reImRows, Matrix.fromRows_mul, map_re_mul_map, map_im_mul_map]
+
 /-- The covariance matrix of the real vector `(Re Z, Im Z)`, where `Z` is a centred complex random vector with
 `𝔼[Z Z*] = C` and `𝔼[Z Zᵀ] = P`. -/
 @[expose] noncomputable def reImCov (C P : Matrix ι ι ℂ) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ :=
@@ -241,10 +266,7 @@ theorem tendsto_critical_covariance_reIm (hJ : IsCriticalJordanForm A m lam Q Q'
   simp only [Function.comp_apply]
   rw [hadd]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
-  have h3 : reImRows (invScale m Q Q' n) * natPow k (-A) =
-      reImRows (invScale m Q Q' n * (natPow k (-A)).map (algebraMap ℝ ℂ)) := by
-    rw [reImRows, reImRows, Matrix.fromRows_mul, map_re_mul_map, map_im_mul_map]
-  rw [h3, reImRows_mul_mul_transpose]
+  rw [reImRows_mul, reImRows_mul_mul_transpose]
   rfl
 
 end RWSD
