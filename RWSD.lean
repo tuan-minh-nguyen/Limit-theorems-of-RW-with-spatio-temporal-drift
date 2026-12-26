@@ -65,7 +65,9 @@ public import RWSD.Nonlinear.Growth
 public import RWSD.Nonlinear.LimitEquation
 public import RWSD.Nonlinear.LimitPoints
 public import RWSD.Nonlinear.OnCritical
+public import RWSD.Nonlinear.PathConvergence
 public import RWSD.Nonlinear.Rescaled
+public import RWSD.Nonlinear.StepProcess
 public import RWSD.Probability.CharFunBounds
 public import RWSD.Probability.InMeasure
 public import RWSD.Probability.MartingaleL2

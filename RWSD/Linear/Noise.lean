@@ -156,22 +156,20 @@ theorem exists_sum_div_rpow_sq_le {a : ℝ} (ha : 1 / 2 < a) :
         exact hs.sum_le_tsum _ fun _ _ ↦ by positivity
 
 /-- Equation (59) of the manuscript: `𝔼[‖S_n‖²] ≤ C n^(2a)` for some `a < 1`. -/
-theorem LinearAssumption.exists_integral_walk_sq_le (hm : MomentAssumption μ X)
-    (h : LinearAssumption μ (history X hX) X A Sig) :
+theorem IsDrift.exists_integral_walk_sq_le (hD : IsDrift μ X hX (linearDrift A X))
+    (hm : MomentAssumption μ X) (hA : ∀ z ∈ eigenvalues A, 0 < z.re) (hA1 : lambdaMax A < 1) :
     ∃ a C : ℝ, a < 1 ∧ 0 ≤ C ∧ ∀ n : ℕ, ∫ ω, ‖walk X n ω‖ ^ 2 ∂μ ≤ C * (n : ℝ) ^ (2 * a) := by
-  have hD := h.isDrift hm
   obtain ⟨K, hK0, hK⟩ := hD.exists_integral_noise_sq_le hm
   set a := max (3 / 4) ((1 + lambdaMax A) / 2) with ha
-  have ha1 : a < 1 := max_lt (by norm_num) (by linarith [h.lambdaMax_lt_one])
+  have ha1 : a < 1 := max_lt (by norm_num) (by linarith)
   have ha2 : 1 / 2 < a := lt_of_lt_of_le (by norm_num) (le_max_left _ _)
-  have ha3 : lambdaMax A < a :=
-    lt_of_lt_of_le (by linarith [h.lambdaMax_lt_one]) (le_max_right _ _)
-  obtain ⟨C₁, hC₁, hPhi⟩ := exists_norm_Phi_mul_inv_le h.pos_re (re_lt_of_lambdaMax_lt ha3)
+  have ha3 : lambdaMax A < a := lt_of_lt_of_le (by linarith) (le_max_right _ _)
+  obtain ⟨C₁, hC₁, hPhi⟩ := exists_norm_Phi_mul_inv_le hA (re_lt_of_lambdaMax_lt ha3)
   obtain ⟨C₂, hC₂, hsum⟩ := exists_sum_div_rpow_sq_le ha2
   refine ⟨a, C₁ ^ 2 * C₂ * K, ha1, by positivity, fun n ↦ ?_⟩
   have h1 : ∀ ω, walk X n ω = ∑ k ∈ Finset.Icc 1 n,
       mulVec (Phi A n * (Phi A k)⁻¹) (noise X (linearDrift A X) k ω) := fun ω ↦ by
-    have h2 := mulVec_walk_eq_sum (X := X) (A := A) (R := 1) (A' := A) (by simp) h.pos_re n ω
+    have h2 := mulVec_walk_eq_sum (X := X) (A := A) (R := 1) (A' := A) (by simp) hA n ω
     simpa using h2
   calc ∫ ω, ‖walk X n ω‖ ^ 2 ∂μ = ∫ ω, ‖∑ k ∈ Finset.Icc 1 n,
         mulVec (Phi A n * (Phi A k)⁻¹) (noise X (linearDrift A X) k ω)‖ ^ 2 ∂μ := by simp only [h1]
@@ -189,10 +187,10 @@ theorem LinearAssumption.exists_integral_walk_sq_le (hm : MomentAssumption μ X)
     _ = _ := by ring
 
 /-- `𝔼[‖A S_n / n‖²] → 0`. -/
-theorem LinearAssumption.tendsto_integral_linearDrift_sq (hm : MomentAssumption μ X)
-    (h : LinearAssumption μ (history X hX) X A Sig) :
+theorem IsDrift.tendsto_integral_linearDrift_sq (hD : IsDrift μ X hX (linearDrift A X))
+    (hm : MomentAssumption μ X) (hA : ∀ z ∈ eigenvalues A, 0 < z.re) (hA1 : lambdaMax A < 1) :
     Tendsto (fun n ↦ ∫ ω, ‖linearDrift A X n ω‖ ^ 2 ∂μ) atTop (𝓝 0) := by
-  obtain ⟨a, C, ha, hC0, hC⟩ := h.exists_integral_walk_sq_le hm
+  obtain ⟨a, C, ha, hC0, hC⟩ := hD.exists_integral_walk_sq_le hm hA hA1
   have h1 : Tendsto (fun n : ℕ ↦ ‖A‖ ^ 2 * C * (n : ℝ) ^ (-(2 - 2 * a))) atTop (𝓝 0) := by
     have h2 := (tendsto_rpow_neg_atTop (y := 2 - 2 * a) (by linarith)).comp
       tendsto_natCast_atTop_atTop
@@ -202,7 +200,7 @@ theorem LinearAssumption.tendsto_integral_linearDrift_sq (hm : MomentAssumption 
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   have hS := hm.memLp_two_walk hX n
   calc ∫ ω, ‖linearDrift A X n ω‖ ^ 2 ∂μ ≤ ∫ ω, ((n : ℝ)⁻¹ * ‖A‖) ^ 2 * ‖walk X n ω‖ ^ 2 ∂μ := by
-        refine integral_mono (((h.isDrift hm).memLp_two_drift hm n).integrable_norm_pow two_ne_zero)
+        refine integral_mono ((hD.memLp_two_drift hm n).integrable_norm_pow two_ne_zero)
           ((hS.integrable_norm_pow two_ne_zero).const_mul _) fun ω ↦ ?_
         have h2 : ‖linearDrift A X n ω‖ ≤ (n : ℝ)⁻¹ * ‖A‖ * ‖walk X n ω‖ := by
           rw [linearDrift, norm_smul, Real.norm_of_nonneg (by positivity), mul_assoc]
@@ -260,7 +258,8 @@ theorem LinearAssumption.isNoise (hm : MomentAssumption μ X)
         exact ENNReal.ofReal_le_ofReal h4
     have hlim : Tendsto (fun n ↦ ∫⁻ ω, ‖ℰ n ω‖ₑ ∂μ +
         ENNReal.ofReal (∫ ω, ‖linearDrift A X n ω‖ ^ 2 ∂μ)) atTop (𝓝 0) := by
-      have h1 := (ENNReal.continuous_ofReal.tendsto 0).comp (h.tendsto_integral_linearDrift_sq hm)
+      have h1 := (ENNReal.continuous_ofReal.tendsto 0).comp
+        (hD.tendsto_integral_linearDrift_sq hm h.pos_re h.lambdaMax_lt_one)
       rw [ENNReal.ofReal_zero] at h1
       simpa using hℰ0.add h1
     have hlim' : Tendsto (fun n ↦ ∫⁻ ω, ‖(μ[fun ω ↦ noise X (linearDrift A X) (n + 1) ω i *

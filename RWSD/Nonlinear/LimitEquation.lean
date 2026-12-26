@@ -67,10 +67,10 @@ theorem IsWeakSolution.map_eq_of_limitDrift [NeZero d] {α : ℝ} (hα : 0 < α)
 /-! ### The semigroup and the stationary distribution -/
 
 /-- **Lemma 2.2**, exponential ergodicity. There are Markov kernels `Q_t`, `t ≥ 0`, with
-`Q_{s+t} = Q_s Q_t` such that `X_{s+t}` has the law `ν Q_t` if `X` is a weak solution of the limiting
-equation and `X_s` has the law `ν`. There are exactly one stationary distribution `π` and constants
-`C > 0` and `λ > 0` such that `|Q_t f(x) - π f| ≤ C e^(-λt) (1 + ‖x‖²) K` for all `t ≥ 0`, all `x` and
-all measurable functions `f` with `|f| ≤ K`. -/
+`Q_{s+t} = Q_s Q_t` such that `X_{s+t}` has the law `ν Q_t` if `X` is a weak solution of the
+limiting equation and `X_s` has the law `ν`. There are exactly one stationary distribution `π` and
+constants `C > 0` and `λ > 0` such that `|Q_t f(x) - π f| ≤ C e^(-λt) (1 + ‖x‖²) K` for all `t ≥ 0`,
+all `x` and all measurable functions `f` with `|f| ≤ K`. -/
 theorem exists_semigroup_limitDrift [NeZero d] {α : ℝ} (hα : 0 < α) (hα1 : α < 1)
     {Sig : Matrix (Fin d) (Fin d) ℝ} (hSig : Sig.PosDef) :
     ∃ Q : ℝ≥0 → Kernel (Vec d) (Vec d), (∀ t, IsMarkovKernel (Q t)) ∧

@@ -126,12 +126,38 @@ theorem exists_subseq_tendsto_pathLaw (h : DiffusionScheme P 𝓕 α Sig G U) (h
   obtain ⟨ψ, hψ, Q, hQ⟩ := exists_subseq_tendsto_of_isTight htight
   exact ⟨fun k ↦ k₀ + ψ k, fun a b hab ↦ Nat.add_lt_add_left (hψ hab) k₀, fun k ↦ hφ1 (ψ k), Q, hQ⟩
 
+/-- Suppose that the starting points `G_n` converge in distribution to `ν` and that the laws of the
+interpolated paths converge weakly to `Q` along the rows `n = φ k`. Then the canonical process is a
+weak solution of the equation under `Q`, and its initial law is `ν`. -/
+theorem isWeakSolution_of_tendsto_pathLaw (h : DiffusionScheme P 𝓕 α Sig G U) (hα : 0 < α)
+    (hα1 : α < 1) (hSig : Sig.PosDef) {φ : ℕ → ℕ} (hφ : Tendsto φ atTop atTop)
+    (hφ1 : ∀ k, 1 ≤ φ k) {ν : Measure (Vec d)} [IsProbabilityMeasure ν]
+    (hν : ∀ f : Vec d →ᵇ ℝ, Tendsto (fun k ↦ ∫ ω, f (G (φ k) (φ k) ω) ∂P) atTop (𝓝 (∫ x, f x ∂ν)))
+    {Q : ProbabilityMeasure C(ℝ≥0, Vec d)}
+    (hQ : Tendsto (fun k ↦ h.pathLaw (φ k)) atTop (𝓝 Q)) :
+    IsWeakSolution (Q : Measure C(ℝ≥0, Vec d)) (pathFiltration d) (limitDrift α) (sqrtMatrix Sig)
+      (fun (t : ℝ≥0) (w : C(ℝ≥0, Vec d)) ↦ w t) (limitNoise α Sig) ∧
+      (Q : Measure C(ℝ≥0, Vec d)).map (fun w ↦ w 0) = ν := by
+  obtain ⟨K, hK0, hK⟩ := h.exists_lintegral_sq_le_of_tendsto hφ1 hQ
+  have hmart := h.isMartingaleSolution_of_tendsto hα hα1 hφ hφ1 hQ
+  refine ⟨hmart.isWeakSolution hα hα1 hSig hK0 hK, ?_⟩
+  -- the law of the starting point
+  have hc0 : Continuous fun w : C(ℝ≥0, Vec d) ↦ w 0 := continuous_eval_const 0
+  have hprob : IsProbabilityMeasure ((Q : Measure C(ℝ≥0, Vec d)).map fun w ↦ w 0) :=
+    Measure.isProbabilityMeasure_map hc0.aemeasurable
+  refine ext_of_forall_integral_eq_of_IsFiniteMeasure fun f ↦ ?_
+  rw [integral_map hc0.aemeasurable f.continuous.aestronglyMeasurable]
+  refine tendsto_nhds_unique (h.tendsto_integral_of_tendsto_pathLaw hα hα1 hφ hQ
+    (m := φ) (T := 0) (fun _ ↦ le_rfl) ?_ f) (hν f)
+  simp only [sub_self, NNReal.coe_zero]
+  exact tendsto_const_nhds
+
 end DiffusionScheme
 
-/-- **Lemma 2.7** of the manuscript. Suppose that `G_n` converges in distribution to `ν` along the
-rows `n = φ k`. Then there are a subsequence and a weak solution `(Y, B)` of the equation
-`dY_t = (-Y_t/2 + H(Y_t)) dt + Sig^(1/2) dB_t` with `Y_0 ∼ ν` such that along this subsequence `G_m`
-converges in distribution to `Y_T` whenever `t_m - t_n → T`. -/
+/-- **Lemma 2.7** of the manuscript, along a subsequence. Suppose that `G_n` converges in
+distribution to `ν` along the rows `n = φ k`. Then there are a subsequence and a weak solution
+`(Y, B)` of the equation `dY_t = (-Y_t/2 + H(Y_t)) dt + Sig^(1/2) dB_t` with `Y_0 ∼ ν` such that
+along this subsequence `G_m` converges in distribution to `Y_T` whenever `t_m - t_n → T`. -/
 theorem DiffusionScheme.exists_weakSolution {Ω : Type*} {m0 : MeasurableSpace Ω}
     {P : Measure Ω} [IsProbabilityMeasure P] {𝓕 : ℕ → Filtration ℕ m0} {α : ℝ} (hα : 0 < α)
     (hα1 : α < 1) {Sig : Matrix (Fin d) (Fin d) ℝ} (hSig : Sig.PosDef) {G U : ℕ → ℕ → Ω → Vec d}
@@ -147,20 +173,10 @@ theorem DiffusionScheme.exists_weakSolution {Ω : Type*} {m0 : MeasurableSpace �
           (𝓝 (∫ ω, f (Y T ω) ∂P')) := by
   obtain ⟨ψ, hψ, hφ1, Q, hQ⟩ := h.exists_subseq_tendsto_pathLaw hα hα1 hφ
   have hφψ : Tendsto (fun k ↦ φ (ψ k)) atTop atTop := hφ.comp hψ.tendsto_atTop
-  obtain ⟨K, hK0, hK⟩ := h.exists_lintegral_sq_le_of_tendsto hφ1 hQ
-  have hmart := h.isMartingaleSolution_of_tendsto hα hα1 hφψ hφ1 hQ
-  refine ⟨ψ, hψ, C(ℝ≥0, Vec d), instMeasurableSpacePath, Q, pathFiltration d, fun t w ↦ w t,
-    limitNoise α Sig, inferInstance, hmart.isWeakSolution hα hα1 hSig hK0 hK, ?_,
+  obtain ⟨hsol, h0⟩ := h.isWeakSolution_of_tendsto_pathLaw hα hα1 hSig hφψ hφ1
+    (fun f ↦ (hν f).comp hψ.tendsto_atTop) hQ
+  exact ⟨ψ, hψ, C(ℝ≥0, Vec d), instMeasurableSpacePath, Q, pathFiltration d, fun t w ↦ w t,
+    limitNoise α Sig, inferInstance, hsol, h0,
     fun T m hm hT f ↦ h.tendsto_integral_of_tendsto_pathLaw hα hα1 hφψ hQ hm hT f⟩
-  -- the law of the starting point
-  have hc0 : Continuous fun w : C(ℝ≥0, Vec d) ↦ w 0 := continuous_eval_const 0
-  have hprob : IsProbabilityMeasure ((Q : Measure C(ℝ≥0, Vec d)).map fun w ↦ w 0) :=
-    Measure.isProbabilityMeasure_map hc0.aemeasurable
-  refine ext_of_forall_integral_eq_of_IsFiniteMeasure fun f ↦ ?_
-  rw [integral_map hc0.aemeasurable f.continuous.aestronglyMeasurable]
-  refine tendsto_nhds_unique (h.tendsto_integral_of_tendsto_pathLaw hα hα1 hφψ hQ
-    (m := fun k ↦ φ (ψ k)) (T := 0) (fun _ ↦ le_rfl) ?_ f) ((hν f).comp hψ.tendsto_atTop)
-  simp only [sub_self, NNReal.coe_zero]
-  exact tendsto_const_nhds
 
 end RWSD

@@ -6,9 +6,9 @@ public import RWSD.Probability.WeightedArray
 /-! # Weighted series of martingale differences
 
 We prove Lemma 3.2 of the manuscript in the form in which it is stated there. If `Sig` is positive
-definite, then the convergence of `∑ k, B n k Sig (B n k)ᵀ` implies that the sums `∑ k, ‖B n k‖²` are
-bounded, because `‖B‖² ≤ c tr(B Sig Bᵀ)`. The series `∑ k, B n k U k` converges in `L²`, because its
-terms are orthogonal. -/
+definite, then the convergence of `∑ k, B n k Sig (B n k)ᵀ` implies that the sums `∑ k, ‖B n k‖²`
+are bounded, because `‖B‖² ≤ c tr(B Sig Bᵀ)`. The series `∑ k, B n k U k` converges in `L²`, because
+its terms are orthogonal. -/
 
 public section
 
@@ -150,9 +150,10 @@ theorem exists_tendsto_sum_mulVec [IsProbabilityMeasure μ] (h : IsNoise μ ℱ 
   refine (hT m).trans (le_of_eq ?_)
   simp only [add_comm m]
 
-/-- **Lemma 3.2** of the manuscript. Let `Sig` be positive definite. If `∑ k, ‖B n k‖² < ∞` for every
-`n`, `sup_k ‖B n k‖ → 0` and `∑ k, B n k Sig (B n k)ᵀ → S`, then the series `∑ k ≥ 1, B n k U k`
-converges in `L²` for every `n`, and its sum converges in distribution to `N(0, S)` as `n → ∞`. -/
+/-- **Lemma 3.2** of the manuscript. Let `Sig` be positive definite. If `∑ k, ‖B n k‖² < ∞` for
+every `n`, `sup_k ‖B n k‖ → 0` and `∑ k, B n k Sig (B n k)ᵀ → S`, then the series
+`∑ k ≥ 1, B n k U k` converges in `L²` for every `n`, and its sum converges in distribution to
+`N(0, S)` as `n → ∞`. -/
 theorem exists_tendstoInDistribution_tsum [IsProbabilityMeasure μ] (h : IsNoise μ ℱ U Sig)
     (hSig : Sig.PosDef) {B : ℕ → ℕ → Matrix κ (Fin d) ℝ}
     (hsq : ∀ n, Summable fun k ↦ ‖B n (k + 1)‖ ^ 2)
