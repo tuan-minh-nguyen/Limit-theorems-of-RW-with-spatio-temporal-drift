@@ -1,16 +1,28 @@
 module
 
+public import RWSD.Linear.Arrays
+public import RWSD.Linear.CenterArray
+public import RWSD.Linear.ComplexEigenspace
 public import RWSD.Linear.CovarianceIntegral
 public import RWSD.Linear.Critical
+public import RWSD.Linear.Decomposition
 public import RWSD.Linear.Defs
+public import RWSD.Linear.Joint
 public import RWSD.Linear.JordanExp
 public import RWSD.Linear.LogSum
 public import RWSD.Linear.Lyapunov
+public import RWSD.Linear.MainTheorem
 public import RWSD.Linear.Noise
+public import RWSD.Linear.NonDegenerate
+public import RWSD.Linear.Normalization
 public import RWSD.Linear.Product
+public import RWSD.Linear.Series
+public import RWSD.Linear.SpectralSubspace
 public import RWSD.Linear.Spectrum
+public import RWSD.Linear.Subcritical
 public import RWSD.Linear.SubcriticalCovariance
 public import RWSD.Linear.Sums
+public import RWSD.Linear.Supercritical
 public import RWSD.Linear.SupercriticalCovariance
 public import RWSD.Linear.WeightArray
 public import RWSD.Model
@@ -55,5 +67,7 @@ public import RWSD.SDE.Occupation
 public import RWSD.SDE.OccupationFunction
 public import RWSD.SDE.Semigroup
 public import RWSD.SDE.SemigroupLimit
+public import RWSD.SDE.StationaryDensity
+public import RWSD.SDE.StationaryGenerator
 public import RWSD.SDE.Transition
 public import RWSD.SDE.UniquenessInLaw

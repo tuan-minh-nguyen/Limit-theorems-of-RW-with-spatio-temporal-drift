@@ -41,7 +41,7 @@ variable {R : ℕ} {m : Fin R → ℕ}
 def coIndex {k : ℕ} (i : Fin k) : ℕ := k - 1 - i
 
 /-- The last index of a block that contains the index `i`. -/
-def lastIndex {k : ℕ} (i : Fin k) : Fin k := ⟨k - 1, by have := i.isLt; omega⟩
+def blockLast {k : ℕ} (i : Fin k) : Fin k := ⟨k - 1, by have := i.isLt; omega⟩
 
 /-- The Jordan block `z I + N` of size `k`, where `N` has ones on the superdiagonal. -/
 def jordanBlock (k : ℕ) (z : ℂ) : Matrix (Fin k) (Fin k) ℂ :=
@@ -69,7 +69,7 @@ noncomputable def criticalMatrix (m : Fin R → ℕ) (lam lam' : Fin R → ℂ)
   fun a b ↦ if lam a.1 = lam' b.1 then
     (-1) ^ (coIndex a.2 + coIndex b.2) /
       ((coIndex a.2).factorial * (coIndex b.2).factorial * (coIndex a.2 + coIndex b.2 + 1) : ℂ) *
-        K ⟨a.1, lastIndex a.2⟩ ⟨b.1, lastIndex b.2⟩
+        K ⟨a.1, blockLast a.2⟩ ⟨b.1, blockLast b.2⟩
   else 0
 
 end Jordan

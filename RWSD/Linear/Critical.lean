@@ -32,10 +32,10 @@ private theorem sub_le_coIndex {k : ℕ} (i j : Fin k) : (j : ℕ) - i ≤ coInd
   omega
 
 private theorem sub_eq_coIndex_iff {k : ℕ} {i j : Fin k} (h : i ≤ j) :
-    (j : ℕ) - i = coIndex i ↔ j = lastIndex i := by
+    (j : ℕ) - i = coIndex i ↔ j = blockLast i := by
   have h1 := j.isLt
   have h2 : (i : ℕ) ≤ j := h
-  rw [coIndex, lastIndex, Fin.ext_iff]
+  rw [coIndex, blockLast, Fin.ext_iff]
   dsimp only
   omega
 
@@ -195,7 +195,7 @@ theorem tendsto_sum_criticalKernel_mul {mu : Fin R → ℂ} (hlam : ∀ r, (lam 
     (hmu : ∀ r, (mu r).re = 1 / 2) (a c b d : Σ r, Fin (m r)) :
     Tendsto (fun n : ℕ ↦ ∑ k ∈ Finset.Icc 1 n,
       criticalKernel m lam n k a c * criticalKernel m mu n k b d) atTop
-      (𝓝 (if lam a.1 = conj (mu b.1) ∧ c = ⟨a.1, lastIndex a.2⟩ ∧ d = ⟨b.1, lastIndex b.2⟩ then
+      (𝓝 (if lam a.1 = conj (mu b.1) ∧ c = ⟨a.1, blockLast a.2⟩ ∧ d = ⟨b.1, blockLast b.2⟩ then
         (-1) ^ (coIndex a.2 + coIndex b.2) /
           ((coIndex a.2).factorial * (coIndex b.2).factorial *
             (coIndex a.2 + coIndex b.2 + 1) : ℂ)
@@ -228,10 +228,10 @@ theorem tendsto_sum_criticalKernel_mul {mu : Fin R → ℂ} (hlam : ∀ r, (lam 
   · refine hzero (fun h ↦ hs (congrArg Sigma.fst h.2.2).symm) fun n k hn ↦ ?_
     rw [criticalKernel_apply_ne hn hs, mul_zero]
   subst hr hs
-  have hlast : ∀ {k : ℕ} (i : Fin k), i ≤ lastIndex i := by
+  have hlast : ∀ {k : ℕ} (i : Fin k), i ≤ blockLast i := by
     intro k i
     have := i.isLt
-    rw [Fin.le_def, lastIndex]
+    rw [Fin.le_def, blockLast]
     dsimp only
     omega
   by_cases hi : i ≤ i'
@@ -257,8 +257,8 @@ theorem tendsto_sum_criticalKernel_mul {mu : Fin R → ℂ} (hlam : ∀ r, (lam 
     ((-1) ^ ((i' : ℕ) - i) / (((i' : ℕ) - i).factorial : ℂ) *
         ((-1) ^ ((j' : ℕ) - j) / (((j' : ℕ) - j).factorial : ℂ)))
   have h2 : (lam r + mu s = 1 ∧ ((i' : ℕ) - i) + ((j' : ℕ) - j) = coIndex i + coIndex j) ↔
-      (lam r = conj (mu s) ∧ (⟨r, i'⟩ : Σ r, Fin (m r)) = ⟨r, lastIndex i⟩ ∧
-        (⟨s, j'⟩ : Σ r, Fin (m r)) = ⟨s, lastIndex j⟩) := by
+      (lam r = conj (mu s) ∧ (⟨r, i'⟩ : Σ r, Fin (m r)) = ⟨r, blockLast i⟩ ∧
+        (⟨s, j'⟩ : Σ r, Fin (m r)) = ⟨s, blockLast j⟩) := by
     rw [add_eq_one_iff_eq_conj (hlam r) (hmu s)]
     simp only [Sigma.mk.injEq, heq_eq_eq, true_and]
     rw [← sub_eq_coIndex_iff hi, ← sub_eq_coIndex_iff hj]
@@ -269,8 +269,8 @@ theorem tendsto_sum_criticalKernel_mul {mu : Fin R → ℂ} (hlam : ∀ r, (lam 
         ((-1) ^ ((j' : ℕ) - j) / (((j' : ℕ) - j).factorial : ℂ)) *
       (if lam r + mu s = 1 ∧ ((i' : ℕ) - i) + ((j' : ℕ) - j) = coIndex i + coIndex j then
         (((coIndex i + coIndex j : ℕ) : ℂ) + 1)⁻¹ else 0) =
-      if (lam r = conj (mu s) ∧ (⟨r, i'⟩ : Σ r, Fin (m r)) = ⟨r, lastIndex i⟩ ∧
-        (⟨s, j'⟩ : Σ r, Fin (m r)) = ⟨s, lastIndex j⟩) then
+      if (lam r = conj (mu s) ∧ (⟨r, i'⟩ : Σ r, Fin (m r)) = ⟨r, blockLast i⟩ ∧
+        (⟨s, j'⟩ : Σ r, Fin (m r)) = ⟨s, blockLast j⟩) then
         (-1) ^ (coIndex i + coIndex j) /
           ((coIndex i).factorial * (coIndex j).factorial * (coIndex i + coIndex j + 1) : ℂ)
         else 0 := by
@@ -323,13 +323,13 @@ theorem tendsto_sum_criticalKernel {mu : Fin R → ℂ} (hlam : ∀ r, (lam r).r
     ring
   have h3 : criticalMatrix m lam (fun r ↦ conj (mu r)) K a b =
       ∑ d, ∑ c, K c d *
-        (if lam a.1 = conj (mu b.1) ∧ c = ⟨a.1, lastIndex a.2⟩ ∧ d = ⟨b.1, lastIndex b.2⟩ then
+        (if lam a.1 = conj (mu b.1) ∧ c = ⟨a.1, blockLast a.2⟩ ∧ d = ⟨b.1, blockLast b.2⟩ then
           (-1) ^ (coIndex a.2 + coIndex b.2) /
             ((coIndex a.2).factorial * (coIndex b.2).factorial *
               (coIndex a.2 + coIndex b.2 + 1) : ℂ)
           else 0) := by
-    rw [Finset.sum_eq_single (⟨b.1, lastIndex b.2⟩ : Σ r, Fin (m r)),
-      Finset.sum_eq_single (⟨a.1, lastIndex a.2⟩ : Σ r, Fin (m r))]
+    rw [Finset.sum_eq_single (⟨b.1, blockLast b.2⟩ : Σ r, Fin (m r)),
+      Finset.sum_eq_single (⟨a.1, blockLast a.2⟩ : Σ r, Fin (m r))]
     · simp only [criticalMatrix, and_true]
       split_ifs
       · rw [mul_comm]
