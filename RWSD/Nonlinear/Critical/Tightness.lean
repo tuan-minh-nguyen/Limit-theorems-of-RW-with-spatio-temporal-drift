@@ -5,7 +5,7 @@ public import RWSD.Nonlinear.Critical.Modulus
 
 /-! # Tightness of the interpolated paths
 
-This file contains Lemma 3.4 of the manuscript: the laws of the interpolated paths of a diffusion
+This file contains Lemma 2.4 of the manuscript: the laws of the interpolated paths of a diffusion
 scheme are tight. The manuscript considers the step processes `G_{m(n,t)}` in the Skorokhod space.
 Since the largest jump tends to zero in probability, it is equivalent to consider the piecewise
 linear interpolations in the space of continuous paths.
@@ -120,7 +120,7 @@ theorem exists_measureReal_norm_gt_le [IsProbabilityMeasure P] (h : DiffusionSch
   have h5 : K ≤ R ^ 2 * η := (div_le_iff₀ hη).1 h2
   exact le_of_mul_le_mul_left (h4.trans h5) (by positivity)
 
-/-- **Lemma 3.4** of the manuscript: the laws of the interpolated paths of the rows `n ≥ 1` are
+/-- **Lemma 2.4** of the manuscript: the laws of the interpolated paths of the rows `n ≥ 1` are
 tight. -/
 theorem isTight_path [IsProbabilityMeasure P] (h : DiffusionScheme P 𝓕 α Sig G U) (hα : 0 < α)
     (hα1 : α < 1) : IsTightMeasureSet {μ | ∃ n ≥ 1, μ = P.map (path G n)} := by

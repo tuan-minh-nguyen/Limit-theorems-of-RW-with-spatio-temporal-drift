@@ -5,18 +5,18 @@ public import Mathlib.Topology.Order.Compact
 
 /-! # Paths of the squared norm below the critical line
 
-This file contains the pathwise part of Section 3.3 of the manuscript. We consider a real sequence `V n`
-with
+This file contains the pathwise part of Section 2.3 of the manuscript. We consider a real sequence
+`V n` with
 
 `V (n+1) = V n + h (V n) / (n+1) + Q (n+1) - Q n` for `n ≥ 1`,
 
 where `Q n` converges and `V (n+1) - V n → 0`.
 
-* If `h` is bounded away from zero and has a constant sign on `[a, b]`, then `V n` visits every smaller
-  interval `[a', b']` only finitely many times (Lemma 3.11).
+* If `h` is bounded away from zero and has a constant sign on `[a, b]`, then `V n` visits every
+  smaller interval `[a', b']` only finitely many times (Lemma 2.11).
 * If `h > 0` on `(0, ρ)`, `h < 0` on `(ρ, ∞)`, `h ≤ -1` near infinity, and `V n ≥ 0`, then `V n` is
-  bounded and all its limit points are `0` or `ρ` (Lemma 3.12), and `V n` converges to `0` or to `ρ`
-  (Proposition 3.13). -/
+  bounded and all its limit points are `0` or `ρ` (Lemma 2.12), and `V n` converges to `0` or to `ρ`
+  (Proposition 2.13). -/
 
 public section
 
@@ -73,8 +73,8 @@ theorem tendsto_sum_inv_atTop (n : ℕ) :
   rw [Finset.sum_range_add, neg_add_cancel_left]
   exact Finset.sum_congr rfl fun i _ ↦ one_div _
 
-/-- **Lemma 3.11** if `h > 0` on `[a, b]`. The path leaves `[a, b]` through the upper end point after a
-visit of `[a', b']`, and it cannot return to `[a', b']` afterwards. -/
+/-- **Lemma 2.11** if `h > 0` on `[a, b]`. The path leaves `[a, b]` through the upper end point
+after a visit of `[a', b']`, and it cannot return to `[a', b']` afterwards. -/
 theorem eventually_notMem_Icc_of_pos (hV : PathRecursion h V Q) {a a' b' b c : ℝ} (ha : a < a')
     (hb : b' < b) (hc : 0 < c) (hh : ∀ v ∈ Icc a b, c ≤ h v) : ∀ᶠ n in atTop, V n ∉ Icc a' b' := by
   rcases lt_or_ge b' a' with hab | hab
@@ -141,7 +141,7 @@ theorem eventually_notMem_Icc_of_pos (hV : PathRecursion h V Q) {a a' b' b c : �
   · push Not at hex
     exact eventually_atTop.2 ⟨N, hex⟩
 
-/-- **Lemma 3.11** if `h < 0` on `[a, b]`. -/
+/-- **Lemma 2.11** if `h < 0` on `[a, b]`. -/
 theorem eventually_notMem_Icc_of_neg (hV : PathRecursion h V Q) {a a' b' b c : ℝ} (ha : a < a')
     (hb : b' < b) (hc : 0 < c) (hh : ∀ v ∈ Icc a b, h v ≤ -c) :
     ∀ᶠ n in atTop, V n ∉ Icc a' b' := by
@@ -152,10 +152,11 @@ theorem eventually_notMem_Icc_of_neg (hV : PathRecursion h V Q) {a a' b' b c : �
   filter_upwards [h1] with n hn hVn
   exact hn ⟨neg_le_neg hVn.2, neg_le_neg hVn.1⟩
 
-/-- If `V n` does not visit `[a', b']` any more and its increments tend to zero, it stays on one side
-of the interval. -/
+/-- If `V n` does not visit `[a', b']` any more and its increments tend to zero, it stays on one
+side of the interval. -/
 theorem eventually_lt_or_eventually_gt (hV : PathRecursion h V Q) {a' b' : ℝ} (hab : a' < b')
-    (hn : ∀ᶠ n in atTop, V n ∉ Icc a' b') : (∀ᶠ n in atTop, V n < a') ∨ ∀ᶠ n in atTop, b' < V n := by
+    (hn : ∀ᶠ n in atTop, V n ∉ Icc a' b') :
+    (∀ᶠ n in atTop, V n < a') ∨ ∀ᶠ n in atTop, b' < V n := by
   obtain ⟨N₁, hN₁⟩ := eventually_atTop.1 hn
   obtain ⟨N₂, -, -, hN₂⟩ := hV.exists_forall_ge (η := b' - a') (by linarith)
   have h1 : ∀ k ≥ max N₁ N₂, V k < a' ∨ b' < V k := fun k hk ↦ by
@@ -203,7 +204,7 @@ theorem not_eventually_ge (hV : PathRecursion h V Q) (hV0 : ∀ n, 0 ≤ V n) {R
   have h2 := abs_lt.1 (hQ (n + l) (by omega) n (by omega))
   linarith [hkey l, hV0 (n + l), h2.2]
 
-/-- **Lemma 3.12**, first part: the path is bounded. -/
+/-- **Lemma 2.12**, first part: the path is bounded. -/
 theorem exists_eventually_lt (hV : PathRecursion h V Q) (hV0 : ∀ n, 0 ≤ V n) {R : ℝ} (hR0 : 0 < R)
     (hR : ∀ v ≥ R, h v ≤ -1) : ∀ᶠ n in atTop, V n < 5 * R / 4 := by
   have h1 := hV.eventually_notMem_Icc_of_neg (a := R) (a' := 5 * R / 4) (b' := 7 * R / 4)
@@ -214,7 +215,7 @@ theorem exists_eventually_lt (hV : PathRecursion h V Q) (hV0 : ∀ n, 0 ≤ V n)
     filter_upwards [h2] with n hn
     linarith
 
-/-- **Lemma 3.12**, second part: every limit point of the path is `0` or `ρ`. -/
+/-- **Lemma 2.12**, second part: every limit point of the path is `0` or `ρ`. -/
 theorem eq_zero_or_eq_of_mapClusterPt (hV : PathRecursion h V Q) (hV0 : ∀ n, 0 ≤ V n)
     (hcont : Continuous h) {ρ : ℝ} (hpos : ∀ v, 0 < v → v < ρ → 0 < h v)
     (hneg : ∀ v, ρ < v → h v < 0) (hρ : 0 < ρ) {L : ℝ} (hL : MapClusterPt L atTop V) :
@@ -247,7 +248,7 @@ theorem eq_zero_or_eq_of_mapClusterPt (hV : PathRecursion h V Q) (hV0 : ∀ n, 0
     rw [neg_neg]
     exact hmax hv
 
-/-- **Proposition 3.13** for a path: `V n` converges to `0` or to `ρ`. -/
+/-- **Proposition 2.13** for a path: `V n` converges to `0` or to `ρ`. -/
 theorem tendsto_zero_or (hV : PathRecursion h V Q) (hV0 : ∀ n, 0 ≤ V n) (hcont : Continuous h)
     {ρ : ℝ} (hρ : 0 < ρ) (hpos : ∀ v, 0 < v → v < ρ → 0 < h v) (hneg : ∀ v, ρ < v → h v < 0)
     {R : ℝ} (hR0 : 0 < R) (hR : ∀ v ≥ R, h v ≤ -1) :

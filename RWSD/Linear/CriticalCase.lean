@@ -6,13 +6,14 @@ public import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-! # Theorem 1.2(c): the critical case with one Jordan block
 
-Suppose that `A = Q (λ I + N) Q⁻¹`, where `Re λ = 1/2` and `N` is the nilpotent matrix with ones on the
-superdiagonal, and let `D_n = Q diag((log n)^(d - 1/2), …, (log n)^(1/2)) Q⁻¹`. We prove that `D_n⁻¹ n^(-A) S_n`
-converges in distribution to `N(0, Q 𝒱 Q*)`.
+Suppose that `A = Q (λ I + N) Q⁻¹`, where `Re λ = 1/2` and `N` is the nilpotent matrix with ones on
+the superdiagonal, and let `D_n = Q diag((log n)^(d - 1/2), …, (log n)^(1/2)) Q⁻¹`. We prove that
+`D_n⁻¹ n^(-A) S_n` converges in distribution to `N(0, Q 𝒱 Q*)`.
 
 * `exists_tendstoInDistribution_critical` is the statement for real matrices `D_n`.
-* `exists_tendstoInDistribution_critical_complex` is the statement for an arbitrary complex matrix `Q`, for which
-  `D_n` need not be real. The limit is then a centred Gaussian vector `Z` in `ℂ^d` with `𝔼[Z Z*] = Q 𝒱 Q*`.
+* `exists_tendstoInDistribution_critical_complex` is the statement for an arbitrary complex matrix
+  `Q`, for which `D_n` need not be real. The limit is then a centred Gaussian vector `Z` in `ℂ^d`
+  with `𝔼[Z Z*] = Q 𝒱 Q*`.
 
 Both follow from the results for several Jordan blocks. -/
 
@@ -29,9 +30,9 @@ namespace RWSD
 @[expose] noncomputable def jordanScale (k n : ℕ) : Matrix (Fin k) (Fin k) ℂ :=
   Matrix.diagonal fun i ↦ ((Real.log n ^ ((coIndex i : ℝ) + 1 / 2) : ℝ) : ℂ)
 
-/-- The matrix `𝒱` of Theorem 1.2(c) of the manuscript. For the indices `i, j` counted from one its entry is
-`(-1)^(i+j) / ((k-i)! (k-j)! (2k-i-j+1))` times the entry of `K` in the last row and the last column. In the
-theorem `K = Q⁻¹ Σ (Q⁻¹)*`. -/
+/-- The matrix `𝒱` of Theorem 1.2(c) of the manuscript. For the indices `i, j` counted from one its
+entry is `(-1)^(i+j) / ((k-i)! (k-j)! (2k-i-j+1))` times the entry of `K` in the last row and the
+last column. In the theorem `K = Q⁻¹ Σ (Q⁻¹)*`. -/
 @[expose] noncomputable def jordanCov {k : ℕ} (K : Matrix (Fin k) (Fin k) ℂ) :
     Matrix (Fin k) (Fin k) ℂ :=
   fun i j ↦ (-1) ^ ((i : ℕ) + j) /
@@ -73,7 +74,8 @@ theorem neg_one_pow_coIndex {k : ℕ} (i j : Fin k) :
     rw [← pow_add, ← two_mul, pow_mul]
     simp
   calc (-1 : ℂ) ^ (coIndex i + coIndex j)
-      = (-1 : ℂ) ^ ((i : ℕ) + j) * (-1 : ℂ) ^ ((i : ℕ) + j) * (-1 : ℂ) ^ (coIndex i + coIndex j) := by
+      = (-1 : ℂ) ^ ((i : ℕ) + j) * (-1 : ℂ) ^ ((i : ℕ) + j) *
+          (-1 : ℂ) ^ (coIndex i + coIndex j) := by
         rw [h3, one_mul]
     _ = _ := by rw [mul_assoc, h2, mul_one]
 
@@ -89,8 +91,8 @@ theorem criticalMatrix_oneBlock (k : ℕ) (z : ℂ) (K : Matrix (Fin k) (Fin k) 
 variable {d : ℕ}
 
 /-- The Jordan form with one block as a special case of the Jordan form with several blocks. -/
-theorem isCriticalJordanForm_oneBlock {A : Matrix (Fin d) (Fin d) ℝ} {lam : ℂ} (hlam : lam.re = 1 / 2)
-    {Q : Matrix (Fin d) (Fin d) ℂ} (hQ : IsUnit Q)
+theorem isCriticalJordanForm_oneBlock {A : Matrix (Fin d) (Fin d) ℝ} {lam : ℂ}
+    (hlam : lam.re = 1 / 2) {Q : Matrix (Fin d) (Fin d) ℂ} (hQ : IsUnit Q)
     (hJ : A.map (algebraMap ℝ ℂ) = Q * jordanBlock d lam * Q⁻¹) :
     IsCriticalJordanForm A (fun _ : Fin 1 ↦ d) (fun _ ↦ lam) (Q.submatrix id (oneBlock d))
       (Q⁻¹.submatrix (oneBlock d) id) := by
@@ -134,8 +136,8 @@ variable {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω} [IsProbability
   {X : ℕ → Ω → Vec d} {hX : ∀ n, Measurable (X n)} {A Sig : Matrix (Fin d) (Fin d) ℝ}
 
 /-- **Theorem 1.2(c)** for real matrices `D_n`. If `A = Q (λ I + N) Q⁻¹` with `Re λ = 1/2` and
-`D_n = Q diag((log n)^(d - 1/2), …, (log n)^(1/2)) Q⁻¹`, then `D_n⁻¹ n^(-A) S_n` converges in distribution to
-`N(0, Q 𝒱 Q*)`. -/
+`D_n = Q diag((log n)^(d - 1/2), …, (log n)^(1/2)) Q⁻¹`, then `D_n⁻¹ n^(-A) S_n` converges in
+distribution to `N(0, Q 𝒱 Q*)`. -/
 theorem exists_tendstoInDistribution_critical (hm : MomentAssumption μ X)
     (h : LinearAssumption μ (history X hX) X A Sig) {lam : ℂ} (hlam : lam.re = 1 / 2)
     {Q : Matrix (Fin d) (Fin d) ℂ} (hQ : IsUnit Q)
@@ -161,11 +163,12 @@ theorem exists_tendstoInDistribution_critical (hm : MomentAssumption μ X)
       Matrix.conjTranspose_submatrix, oneBlock_mul_mul]
   · simpa only [Matrix.mul_one] using h1.2
 
-/-- **Theorem 1.2(c)** for an arbitrary complex matrix `Q`. If `A = Q (λ I + N) Q⁻¹` with `Re λ = 1/2` and
-`D_n = Q diag((log n)^(d - 1/2), …, (log n)^(1/2)) Q⁻¹`, then the random vectors `D_n⁻¹ n^(-A) S_n` with values in
-`ℂ^d` converge in distribution to a centred Gaussian vector `Z` with `𝔼[Z Z*] = Q 𝒱 Q*`. The second moments
-`𝔼[Z Zᵀ]` are given by the same formula with transposes instead of conjugate transposes. -/
-theorem exists_tendstoInDistribution_critical_complex [NeZero d] (hm : MomentAssumption μ X)
+/-- **Theorem 1.2(c)** for an arbitrary complex matrix `Q`. If `A = Q (λ I + N) Q⁻¹` with
+`Re λ = 1/2` and `D_n = Q diag((log n)^(d - 1/2), …, (log n)^(1/2)) Q⁻¹`, then the random vectors
+`D_n⁻¹ n^(-A) S_n` with values in `ℂ^d` converge in distribution to a centred Gaussian vector `Z`
+with `𝔼[Z Z*] = Q 𝒱 Q*`. The second moments `𝔼[Z Zᵀ]` are given by the same formula with transposes
+instead of conjugate transposes. -/
+theorem exists_tendstoInDistribution_critical_complex (hm : MomentAssumption μ X)
     (h : LinearAssumption μ (history X hX) X A Sig) {lam : ℂ} (hlam : lam.re = 1 / 2)
     {Q : Matrix (Fin d) (Fin d) ℂ} (hQ : IsUnit Q)
     (hJ : A.map (algebraMap ℝ ℂ) = Q * jordanBlock d lam * Q⁻¹)
@@ -177,6 +180,7 @@ theorem exists_tendstoInDistribution_critical_complex [NeZero d] (hm : MomentAss
       TendstoInDistribution (fun (n : ℕ) ω ↦
         complexMulVec ((D n)⁻¹ * (natPow n (-A)).map (algebraMap ℝ ℂ)) (walk X n ω)) atTop id
         (fun _ ↦ μ) γ := by
+  have := h.neZero
   have hJ' := isCriticalJordanForm_oneBlock hlam hQ hJ
   have h1 := tendstoInDistribution_center (R := 1) hm h (by rw [Matrix.one_mul, Matrix.mul_one])
     h.pos_re (hasCriticalBound_reImRows hJ') (by

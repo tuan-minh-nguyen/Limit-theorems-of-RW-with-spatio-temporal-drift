@@ -7,15 +7,15 @@ public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 
 /-! # Gaussian vectors with a complex component
 
-If the Jordan basis `Q` in Theorem 1.2(c) or in Theorem 1.3 of the manuscript is an arbitrary complex matrix,
-then `D_n = Q diag(…) Q⁻¹` is a complex matrix and `D_n⁻¹ n^(-A_c) Pc S_n` is a complex random vector. Its limit
-is a centred Gaussian vector `Z` with values in `ℂ^c`, that is, the real vector `(Re Z, Im Z)` is Gaussian, and
-the covariance matrix `Q 𝒱 Q*` is `𝔼[Z Z*]`.
+If the Jordan basis `Q` in Theorem 1.2(c) or in Theorem 1.3 of the manuscript is an arbitrary
+complex matrix, then `D_n = Q diag(…) Q⁻¹` is a complex matrix and `D_n⁻¹ n^(-A_c) Pc S_n` is a
+complex random vector. Its limit is a centred Gaussian vector `Z` with values in `ℂ^c`, that is, the
+real vector `(Re Z, Im Z)` is Gaussian, and the covariance matrix `Q 𝒱 Q*` is `𝔼[Z Z*]`.
 
-* `IsComplexGaussian γ C P` means that `γ` is the law of a centred Gaussian vector `Z` with values in `ℂ^c` such
-  that `𝔼[Z Z*] = C` and `𝔼[Z Zᵀ] = P`.
-* `IsBlockGaussian γ Ξs Ξc Ξu` means that `γ` is the law of a centred Gaussian vector `(Zs, Zc, Zu)` with values
-  in `ℝ^s × ℂ^c × ℝ^u` whose covariance matrix is `diag(Ξs, Ξc, Ξu)`. -/
+* `IsComplexGaussian γ C P` means that `γ` is the law of a centred Gaussian vector `Z` with values
+  in `ℂ^c` such that `𝔼[Z Z*] = C` and `𝔼[Z Zᵀ] = P`.
+* `IsBlockGaussian γ Ξs Ξc Ξu` means that `γ` is the law of a centred Gaussian vector `(Zs, Zc, Zu)`
+  with values in `ℝ^s × ℂ^c × ℝ^u` whose covariance matrix is `diag(Ξs, Ξc, Ξu)`. -/
 
 public section
 
@@ -32,8 +32,8 @@ variable {ι κ ιs ιc ιu : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] 
     EuclideanSpace ℂ κ :=
   WithLp.toLp 2 (Z.mulVec fun j ↦ (x j : ℂ))
 
-/-- The measure `γ` is the law of a centred Gaussian vector `Z` with values in `ℂ^c` such that `𝔼[Z Z*] = C`
-and `𝔼[Z Zᵀ] = P`. -/
+/-- The measure `γ` is the law of a centred Gaussian vector `Z` with values in `ℂ^c` such that
+`𝔼[Z Z*] = C` and `𝔼[Z Zᵀ] = P`. -/
 structure IsComplexGaussian (γ : Measure (EuclideanSpace ℂ ιc)) (C P : Matrix ιc ιc ℂ) : Prop where
   isGaussian : IsGaussian γ
   integral_eq_zero : ∫ z, z ∂γ = 0
@@ -41,8 +41,8 @@ structure IsComplexGaussian (γ : Measure (EuclideanSpace ℂ ιc)) (C P : Matri
   pseudoCovariance : ∀ i j, ∫ z, z i * z j ∂γ = P i j
 
 /-- The measure `γ` is the law of a centred Gaussian vector `(Zs, Zc, Zu)` with values in
-`ℝ^s × ℂ^c × ℝ^u` such that `𝔼[Zs Zsᵀ] = Ξs`, `𝔼[Zc Zc*] = Ξc`, `𝔼[Zu Zuᵀ] = Ξu` and all mixed covariances are
-zero. -/
+`ℝ^s × ℂ^c × ℝ^u` such that `𝔼[Zs Zsᵀ] = Ξs`, `𝔼[Zc Zc*] = Ξc`, `𝔼[Zu Zuᵀ] = Ξu` and all mixed
+covariances are zero. -/
 structure IsBlockGaussian
     (γ : Measure (EuclideanSpace ℝ ιs × EuclideanSpace ℂ ιc × EuclideanSpace ℝ ιu))
     (Ξs : Matrix ιs ιs ℝ) (Ξc : Matrix ιc ιc ℂ) (Ξu : Matrix ιu ιu ℝ) : Prop where
@@ -85,7 +85,8 @@ theorem integral_ofReal_add_ofReal_mul_I {α : Type*} {mα : MeasurableSpace α}
   rw [integral_add hf.ofReal (hg.ofReal.mul_const _), integral_mul_const, integral_complex_ofReal,
     integral_complex_ofReal]
 
-/-- `𝔼[(X_a + i X_b) (X_a' - i X_b')]` for a centred Gaussian vector `X` with the covariance matrix `S`. -/
+/-- `𝔼[(X_a + i X_b) (X_a' - i X_b')]` for a centred Gaussian vector `X` with the covariance matrix
+`S`. -/
 theorem integral_complex_mul_conj {S : Matrix ι ι ℝ} (hS : S.PosSemidef) (a b a' b' : ι) :
     ∫ x : EuclideanSpace ℝ ι, ((x a : ℂ) + (x b : ℂ) * Complex.I) *
         conj ((x a' : ℂ) + (x b' : ℂ) * Complex.I) ∂(multivariateGaussian 0 S) =
@@ -106,7 +107,8 @@ theorem integral_complex_mul_conj {S : Matrix ι ι ℝ} (hS : S.PosSemidef) (a 
     ((hI _ _).add (hI _ _)) ((hI _ _).sub (hI _ _))).trans ?_
   rw [integral_add (hI _ _) (hI _ _), integral_sub (hI _ _) (hI _ _), hE, hE, hE, hE]
 
-/-- `𝔼[(X_a + i X_b) (X_a' + i X_b')]` for a centred Gaussian vector `X` with the covariance matrix `S`. -/
+/-- `𝔼[(X_a + i X_b) (X_a' + i X_b')]` for a centred Gaussian vector `X` with the covariance matrix
+`S`. -/
 theorem integral_complex_mul {S : Matrix ι ι ℝ} (hS : S.PosSemidef) (a b a' b' : ι) :
     ∫ x : EuclideanSpace ℝ ι, ((x a : ℂ) + (x b : ℂ) * Complex.I) *
         ((x a' : ℂ) + (x b' : ℂ) * Complex.I) ∂(multivariateGaussian 0 S) =
@@ -175,8 +177,8 @@ theorem toComplexVec_apply (z : EuclideanSpace ℝ (κ ⊕ κ)) (i : κ) :
     toComplexVec κ z i = (z (Sum.inl i) : ℂ) + (z (Sum.inr i) : ℂ) * Complex.I := rfl
 
 omit [DecidableEq κ] [DecidableEq ι] in
-/-- If the rows of a real matrix are the real and the imaginary parts of the rows of `Z`, then the complex
-vector that belongs to its product with `x` is `Z x`. -/
+/-- If the rows of a real matrix are the real and the imaginary parts of the rows of `Z`, then the
+complex vector that belongs to its product with `x` is `Z x`. -/
 theorem toComplexVec_mulVec (Z : Matrix κ ι ℂ) (x : EuclideanSpace ℝ ι) :
     toComplexVec κ (mulVec (reImRows Z) x) = complexMulVec Z x := by
   ext i
@@ -190,8 +192,8 @@ theorem toComplexVec_mulVec (Z : Matrix κ ι ℂ) (x : EuclideanSpace ℝ ι) :
   push_cast
   ring
 
-/-- The image of a centred real Gaussian vector with the covariance matrix `reImCov C P` is a centred Gaussian
-vector `Z` with values in `ℂ^c` such that `𝔼[Z Z*] = C` and `𝔼[Z Zᵀ] = P`. -/
+/-- The image of a centred real Gaussian vector with the covariance matrix `reImCov C P` is a
+centred Gaussian vector `Z` with values in `ℂ^c` such that `𝔼[Z Z*] = C` and `𝔼[Z Zᵀ] = P`. -/
 theorem isComplexGaussian_map {C P : Matrix ιc ιc ℂ} (hS : (reImCov C P).PosSemidef) :
     IsComplexGaussian ((multivariateGaussian 0 (reImCov C P)).map (toComplexVec ιc)) C P := by
   have hF := (toComplexVec ιc).continuous
@@ -255,8 +257,9 @@ theorem integral_map_toBlockVec {G : Type*} [NormedAddCommGroup G] [NormedSpace 
     ∫ z, f z ∂(ν.map (toBlockVec ιs ιc ιu)) = ∫ x, f (toBlockVec ιs ιc ιu x) ∂ν :=
   integral_map (toBlockVec ιs ιc ιu).continuous.measurable.aemeasurable hf.aestronglyMeasurable
 
-/-- The image of a centred real Gaussian vector with the covariance matrix `diag(Ξs, reImCov C P, Ξu)` is a
-centred Gaussian vector with a complex component and the covariance matrix `diag(Ξs, C, Ξu)`. -/
+/-- The image of a centred real Gaussian vector with the covariance matrix
+`diag(Ξs, reImCov C P, Ξu)` is a centred Gaussian vector with a complex component and the covariance
+matrix `diag(Ξs, C, Ξu)`. -/
 theorem isBlockGaussian_map {Ξs : Matrix ιs ιs ℝ} {C P : Matrix ιc ιc ℂ} {Ξu : Matrix ιu ιu ℝ}
     (hS : (Matrix.fromBlocks Ξs 0 0 (Matrix.fromBlocks (reImCov C P) 0 0 Ξu)).PosSemidef) :
     IsBlockGaussian ((multivariateGaussian 0
@@ -284,8 +287,9 @@ theorem isBlockGaussian_map {Ξs : Matrix ιs ιs ℝ} {C P : Matrix ιc ιc ℂ
   · refine (integral_map_toBlockVec _ ((c1 i).mul (c1 j))).trans ?_
     exact hE (Sum.inl i) (Sum.inl j)
   · refine (integral_map_toBlockVec _ ((c2 i).mul (Complex.continuous_conj.comp (c2 j)))).trans ?_
-    exact (integral_complex_mul_conj hS (Sum.inr (Sum.inl (Sum.inl i))) (Sum.inr (Sum.inl (Sum.inr i)))
-      (Sum.inr (Sum.inl (Sum.inl j))) (Sum.inr (Sum.inl (Sum.inr j)))).trans (reImCov_conj_eq C P i j)
+    exact (integral_complex_mul_conj hS (Sum.inr (Sum.inl (Sum.inl i)))
+      (Sum.inr (Sum.inl (Sum.inr i))) (Sum.inr (Sum.inl (Sum.inl j)))
+        (Sum.inr (Sum.inl (Sum.inr j)))).trans (reImCov_conj_eq C P i j)
   · refine (integral_map_toBlockVec _ ((c3 i).mul (c3 j))).trans ?_
     exact hE (Sum.inr (Sum.inr i)) (Sum.inr (Sum.inr j))
   · refine (integral_map_toBlockVec _
@@ -335,8 +339,8 @@ theorem integral_center_mul_center {Ξs : Matrix ιs ιs ℝ} {C P : Matrix ιc 
   exact (integral_complex_mul hS (Sum.inr (Sum.inl (Sum.inl i))) (Sum.inr (Sum.inl (Sum.inr i)))
     (Sum.inr (Sum.inl (Sum.inl j))) (Sum.inr (Sum.inl (Sum.inr j)))).trans (reImCov_eq C P i j)
 
-/-- Convergence in distribution to `ν` implies the convergence of the images under a continuous map to the
-image of `ν`. -/
+/-- Convergence in distribution to `ν` implies the convergence of the images under a continuous map
+to the image of `ν`. -/
 theorem tendstoInDistribution_map {Ω E F : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] [TopologicalSpace E] [MeasurableSpace E] [OpensMeasurableSpace E]
     [TopologicalSpace F] [MeasurableSpace F] [BorelSpace F] {Y : ℕ → Ω → E} {ν : Measure E}

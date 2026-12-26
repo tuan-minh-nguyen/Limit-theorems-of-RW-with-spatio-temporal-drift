@@ -1,24 +1,21 @@
 module
 
-public import RWSD.Nonlinear.Critical.DiffusionApproximation
 public import RWSD.Nonlinear.CriticalWalk
+public import RWSD.Nonlinear.LimitEquation
 public import RWSD.Probability.Subsequence
-public import RWSD.SDE.Ergodicity
-public import RWSD.SDE.GaussianScheme
-public import RWSD.SDE.InitialLaw
-public import RWSD.SDE.StationaryDensity
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 public import Mathlib.Probability.Kernel.MeasurableIntegral
 
 /-! # Theorem 1.1(b): on the critical line
 
-Let `β = (α+1)/2` with `0 < α < 1`. The rescaled walk `G_n = S_n / √n` converges in distribution to the
-unique stationary distribution `π` of `dX_t = (-X_t/2 + H(X_t)) dt + Sig^(1/2) dB_t`.
+Let `β = (α+1)/2` with `0 < α < 1`. The rescaled walk `G_n = S_n / √n` converges in distribution to
+the unique stationary distribution `π` of `dX_t = (-X_t/2 + H(X_t)) dt + Sig^(1/2) dB_t`.
 
-The proof follows Section 3.2 of the manuscript. If `G_{n_k}` converges in distribution to `ν`, then for
-every `T > 0` we go back in the logarithmic time by `T`: there is a probability measure `ν_T` with
-`ν = ν_T P_T`, where `(P_t)` is the transition semigroup of the limiting equation. Since the second moments
-of the measures `ν_T` are bounded, the exponential ergodicity of `(P_t)` gives `ν = π`. -/
+The proof follows Section 2.2 of the manuscript. If `G_{n_k}` converges in distribution to `ν`, then
+for every `T > 0` we go back in the logarithmic time by `T`: there is a probability measure `ν_T`
+with `ν = ν_T P_T`, where `(P_t)` is the transition semigroup of the limiting equation. Since the
+second moments of the measures `ν_T` are bounded, the exponential ergodicity of `(P_t)` gives
+`ν = π`. -/
 
 public section
 
@@ -76,25 +73,6 @@ theorem tendsto_clock_sub_startIndex (T : ℝ≥0) :
     rfl
   linarith
 
-/-! ### The limiting equation -/
-
-/-- For every initial law the limiting equation has a weak solution. -/
-theorem hasWeakSolution_limitDrift [NeZero d] {α : ℝ} (hα : 0 < α) (hα1 : α < 1)
-    {Sig : Matrix (Fin d) (Fin d) ℝ} (hSig : Sig.PosDef) (ν : Measure (Vec d))
-    [IsProbabilityMeasure ν] : HasWeakSolution (limitDrift α) (sqrtMatrix Sig) ν := by
-  refine HasWeakSolution.of_integrable_sq (fun ν hν hν2 ↦ ?_) ν
-  obtain ⟨Ω, mΩ, P, 𝓕, G, U, hP, hG, hν'⟩ := exists_diffusionScheme_gaussian hα hα1 hSig ν hν2
-  have hGm : ∀ n, Measurable (G n n) := fun n ↦
-    (hG.measurable n n le_rfl).mono ((𝓕 n).le n) le_rfl
-  have h1 : ∀ f : Vec d →ᵇ ℝ, Tendsto (fun k ↦ ∫ ω, f (G (id k) (id k) ω) ∂P) atTop
-      (𝓝 (∫ x, f x ∂ν)) := fun f ↦ by
-    refine tendsto_const_nhds.congr fun k ↦ ?_
-    rw [← hν' k, integral_map (hGm k).aemeasurable f.continuous.measurable.aestronglyMeasurable]
-    rfl
-  obtain ⟨-, -, Ω', mΩ', P', ℱ', Y, B, hP', hY, h0, -⟩ :=
-    hG.exists_weakSolution hα hα1 hSig tendsto_id h1
-  exact ⟨Ω', mΩ', P', ℱ', Y, B, hP', hY, h0⟩
-
 /-! ### Subsequential limits -/
 
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -113,9 +91,9 @@ theorem exists_lintegral_map_rescaled_le (hα : 0 < α) (hα1 : α < 1) (hβ : �
       (ae_of_all _ fun _ ↦ by positivity)]
   exact ENNReal.ofReal_le_ofReal (hK n)
 
-/-- Equation (3.22) of the manuscript. If `G_{n_k}` converges in distribution to `ν`, then for every
-`T ≥ 0` there is a probability measure `ν_T` with `ν = ν_T P_T`, and the second moment of `ν_T` is at
-most `sup_n 𝔼[‖G_n‖²]`. -/
+/-- Equation (38) of the manuscript. If `G_{n_k}` converges in distribution to `ν`, then for every
+`T ≥ 0` there is a probability measure `ν_T` with `ν = ν_T P_T`, and the second moment of `ν_T` is
+at most `sup_n 𝔼[‖G_n‖²]`. -/
 theorem NonlinearAssumption.exists_eq_integral_semigroup [NeZero d] (hα : 0 < α) (hα1 : α < 1)
     (hβ : β = (α + 1) / 2) (hm : MomentAssumption μ X)
     (h : NonlinearAssumption μ (history X hX) X α β Sig) {Q : ℝ≥0 → Kernel (Vec d) (Vec d)}
@@ -161,8 +139,8 @@ theorem NonlinearAssumption.exists_eq_integral_semigroup [NeZero d] (hα : 0 < �
     hmeas.aestronglyMeasurable]
 
 /-- **Theorem 1.1(b).** Let `0 < α < 1` and `β = (α+1)/2`. The equation
-`dX_t = (-X_t/2 + H(X_t)) dt + Sig^(1/2) dB_t` has a unique stationary distribution `π`, and `S_n / √n`
-converges in distribution to `π`. -/
+`dX_t = (-X_t/2 + H(X_t)) dt + Sig^(1/2) dB_t` has a unique stationary distribution `π`, and
+`S_n / √n` converges in distribution to `π`. -/
 theorem exists_tendstoInDistribution_on_critical [NeZero d] (hα : 0 < α) (hα1 : α < 1)
     (hβ : β = (α + 1) / 2) (hm : MomentAssumption μ X)
     (h : NonlinearAssumption μ (history X hX) X α β Sig) :
@@ -173,9 +151,7 @@ theorem exists_tendstoInDistribution_on_critical [NeZero d] (hα : 0 < α) (hα1
       Integrable (fun x ↦ ‖x‖ ^ 2) π ∧
       TendstoInDistribution (fun (n : ℕ) ω ↦ (Real.sqrt n)⁻¹ • walk X n ω) atTop id (fun _ ↦ μ)
         π := by
-  have hex : ∀ ν : Measure (Vec d), IsProbabilityMeasure ν →
-      HasWeakSolution (limitDrift α) (sqrtMatrix Sig) ν := fun ν _ ↦
-    hasWeakSolution_limitDrift hα hα1 h.posDef ν
+  have hex := hasWeakSolution_limitDrift (d := d) hα hα1 h.posDef
   obtain ⟨Q, hQ⟩ := exists_isLimitSemigroup hα hα1 h.posDef hex
   obtain ⟨π, hπ, hinv, huniq, hπ2, C, lam, hC, hlam, herg⟩ :=
     hQ.exists_invariant hα hα1 h.posDef hex
@@ -255,22 +231,5 @@ theorem exists_tendstoInDistribution_on_critical [NeZero d] (hα : 0 < α) (hα1
   rw [h1]
   exact (hconv f).congr fun n ↦
     (integral_map (hGm n).aemeasurable f.continuous.measurable.aestronglyMeasurable).symm
-
-/-- **Theorem 1.1(b), dimension one.** For `d = 1` the stationary distribution has the density
-`p(x) = C exp(-Sig⁻¹ (x²/2 - 2/(α+1) |x|^(α+1)))` with a normalising constant `C`. -/
-theorem IsStationaryDistribution.map_eq_withDensity_of_isProbabilityMeasure {α : ℝ} (hα : 0 < α)
-    (hα1 : α < 1) {Sig : Matrix (Fin 1) (Fin 1) ℝ} (hSig : Sig.PosDef) {π : Measure (Vec 1)}
-    [IsProbabilityMeasure π] (hπ : IsStationaryDistribution (limitDrift α) (sqrtMatrix Sig) π) :
-    π.map (fun x ↦ x 0) = volume.withDensity fun x : ℝ ↦ ENNReal.ofReal
-      ((∫ y : ℝ, Real.exp (-((Sig 0 0)⁻¹ * (y ^ 2 / 2 - 2 / (α + 1) * |y| ^ (α + 1)))))⁻¹ *
-        Real.exp (-((Sig 0 0)⁻¹ * (x ^ 2 / 2 - 2 / (α + 1) * |x| ^ (α + 1))))) := by
-  have hex : ∀ ν : Measure (Vec 1), IsProbabilityMeasure ν →
-      HasWeakSolution (limitDrift α) (sqrtMatrix Sig) ν := fun ν _ ↦
-    hasWeakSolution_limitDrift hα hα1 hSig ν
-  obtain ⟨Q, hQ⟩ := exists_isLimitSemigroup hα hα1 hSig hex
-  obtain ⟨π₀, hπ₀, -, huniq, hπ₀2, -⟩ := hQ.exists_invariant hα hα1 hSig hex
-  have h1 : π = π₀ := huniq π inferInstance
-    ((hQ.isStationaryDistribution_iff hα hα1 hSig hex π).1 hπ 1)
-  exact (hπ.map_eq_withDensity hα hα1 hSig (h1 ▸ hπ₀2)).2
 
 end RWSD

@@ -9,7 +9,7 @@ public import Mathlib.Analysis.Complex.ExponentialBounds
 Let `A = Q J Q⁻¹` be a real matrix, where `J` is a complex matrix in Jordan form whose eigenvalues
 `λ_r` have the real part `1/2`, and let `D` be the diagonal matrix with the entries
 `(log n)^(m_r - 1/2), …, (log n)^(1/2)` in the block `r` of size `m_r`. The matrix
-`D_n⁻¹ k^(-A)` of Section 4 of the manuscript is `Q D⁻¹ e^{-(log k) J} Q⁻¹`. The entries of
+`D_n⁻¹ k^(-A)` of Section 3 of the manuscript is `Q D⁻¹ e^{-(log k) J} Q⁻¹`. The entries of
 `D⁻¹ e^{-(log k) J}` are explicit. They are bounded by `(k log n)^(-1/2)` for `k ≤ n`, and the
 limits of the sums of their products follow from the asymptotics of the logarithmic sums
 `∑_{k=1}^n k^(-1-iω) (log k)^q`. Only the last indices of two blocks with `λ_r = λ_s` contribute to

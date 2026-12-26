@@ -6,15 +6,16 @@ public import RWSD.Linear.Supercritical
 
 /-! # Joint convergence of the three parts
 
-Let `Rs A = As Rs`, `Rc A = Ac Rc` and `Ru A = Au Ru`, where the eigenvalues of `As` have real parts less than
-`1/2` and those of `Au` have real parts greater than `1/2`, and let `L_n` be matrices for which the critical
-array satisfies the estimate (4.42) of the manuscript. We prove that the random vectors
+Let `Rs A = As Rs`, `Rc A = Ac Rc` and `Ru A = Au Ru`, where the eigenvalues of `As` have real parts
+less than `1/2` and those of `Au` have real parts greater than `1/2`, and let `L_n` be matrices for
+which the critical array satisfies the estimate (83) of the manuscript. We prove that the random
+vectors
 
 `(Rs S_n / √n, L_n n^(-Ac) Rc S_n, (Ru S_n - n^(Au) W) / √n)`
 
-converge in distribution to a centred Gaussian vector with a block diagonal covariance matrix. This is the
-last part of Section 4 of the manuscript. We form the array with the rows of the stable, the critical and
-the unstable array; the mixed covariances tend to zero, and Lemma 4.2 applies. -/
+converge in distribution to a centred Gaussian vector with a block diagonal covariance matrix. This
+is the last part of Section 3 of the manuscript. We form the array with the rows of the stable, the
+critical and the unstable array; the mixed covariances tend to zero, and Lemma 3.2 applies. -/
 
 public section
 
@@ -60,7 +61,8 @@ theorem tendstoInMeasure_appendVec {f : ℕ → Ω → EuclideanSpace ℝ κ}
 
 /-- Convergence to zero in `L²` implies convergence to zero in measure. -/
 theorem tendstoInMeasure_zero_of_tendsto_eLpNorm {E : Type*} [NormedAddCommGroup E]
-    {f : ℕ → Ω → E} (hf : ∀ n, MemLp (f n) 2 μ) (h : Tendsto (fun n ↦ eLpNorm (f n) 2 μ) atTop (𝓝 0)) :
+    {f : ℕ → Ω → E} (hf : ∀ n, MemLp (f n) 2 μ)
+    (h : Tendsto (fun n ↦ eLpNorm (f n) 2 μ) atTop (𝓝 0)) :
     TendstoInMeasure μ f atTop 0 := by
   refine tendstoInMeasure_of_tendsto_eLpNorm two_ne_zero (fun n ↦ (hf n).aestronglyMeasurable)
     aestronglyMeasurable_zero ?_
@@ -118,10 +120,11 @@ theorem tendstoInMeasure_center_sub (hm : MomentAssumption μ X)
   have hmem : ∀ n, MemLp (fun ω ↦ mulVec (L n * natPow n (-A') * R) (walk X n ω) -
       ∑ k ∈ Finset.Icc 1 n, mulVec (centerArray A' L R n k) (noise X (linearDrift A X) k ω)) 2 μ :=
     fun n ↦ (hmem1 n).sub (hmem2 n)
-  have h1 := tendsto_eLpNorm_two_of_tendsto_integral hmem (tendsto_integral_center_sub hm h hR hA' hL)
+  have h1 := tendsto_eLpNorm_two_of_tendsto_integral hmem
+    (tendsto_integral_center_sub hm h hR hA' hL)
   exact tendstoInMeasure_zero_of_tendsto_eLpNorm hmem h1
 
-/-- If the critical array satisfies the estimate (4.42) and its covariances converge to `S`, then
+/-- If the critical array satisfies the estimate (83) and its covariances converge to `S`, then
 `L_n n^(-A') R S_n` converges in distribution to `N(0, S)`. -/
 theorem tendstoInDistribution_center (hm : MomentAssumption μ X)
     (h : LinearAssumption μ (history X hX) X A Sig) {R : Matrix ιc (Fin d) ℝ} {A' : Matrix ιc ιc ℝ}
@@ -243,7 +246,8 @@ theorem exists_tendstoInDistribution_joint (hm : MomentAssumption μ X)
         fun (n : ℕ) ω ↦ appendVec 0 (appendVec
           (mulVec (L n * natPow n (-Ac) * Rc) (walk X n ω) -
             ∑ k ∈ Finset.Icc 1 n, mulVec (centerArray Ac L Rc n k) (noise X (linearDrift A X) k ω))
-          ((Real.sqrt n)⁻¹ • (mulVec (Phi Au n) (M ω) - mulVec (natPow n Au) (mulVec Φ (M ω))))) := by
+          ((Real.sqrt n)⁻¹ •
+            (mulVec (Phi Au n) (M ω) - mulVec (natPow n Au) (mulVec Φ (M ω))))) := by
       funext n ω
       simp only [Pi.sub_apply]
       rw [appendVec_sub, appendVec_sub, sub_self, ← smul_sub]

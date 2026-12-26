@@ -7,7 +7,7 @@ public import Mathlib.Probability.Martingale.Basic
 
 /-! # The martingale problem for the weak limits
 
-This file contains the first part of the proof of Lemma 3.7 of the manuscript: if the laws of the
+This file contains the first part of the proof of Lemma 2.7 of the manuscript: if the laws of the
 interpolated paths converge weakly to a probability measure `Q` on the path space along a sequence
 of rows, then `Q` solves the martingale problem for the operator `ℒ`. This means that for every test
 function `f` the process
@@ -16,7 +16,7 @@ function `f` the process
 
 is a martingale under `Q`, where `Y` is the canonical process. The increments of this process are
 continuous functions on the path space with bounded second moments, so that the expectations
-converge, and by Lemma 3.6 the corresponding expectations for the interpolated paths tend to
+converge, and by Lemma 2.6 the corresponding expectations for the interpolated paths tend to
 zero. -/
 
 @[expose] public section
@@ -465,7 +465,7 @@ theorem exists_lintegral_sq_le_of_tendsto [IsProbabilityMeasure P]
   rw [h.lintegral_pathLaw _ hc.measurable.ennreal_ofReal]
   exact hK (φ k) (hφ1 k) u
 
-/-- The first part of **Lemma 3.7** of the manuscript: the weak limits of the laws of the
+/-- The first part of **Lemma 2.7** of the manuscript: the weak limits of the laws of the
 interpolated paths solve the martingale problem for the operator `ℒ`. -/
 theorem isMartingaleSolution_of_tendsto [IsProbabilityMeasure P]
     (h : DiffusionScheme P 𝓕 α Sig G U) (hα : 0 < α) (hα1 : α < 1) {φ : ℕ → ℕ}

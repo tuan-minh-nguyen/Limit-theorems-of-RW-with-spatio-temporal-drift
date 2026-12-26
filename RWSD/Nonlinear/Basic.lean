@@ -7,9 +7,9 @@ public import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-! # The walk with the nonlinear drift
 
-We consider the walk of Theorem 1.1 of the manuscript, whose conditional drift is `H(S_n) / n^β` with
-`H(s) = ‖s‖^(α-1) s`. This file contains the elementary properties of `H`, the martingale differences
-`U_{n+1} = X_{n+1} - H(S_n) / n^β`, and the conditional second moments. -/
+We consider the walk of Theorem 1.1 of the manuscript, whose conditional drift is `H(S_n) / n^β`
+with `H(s) = ‖s‖^(α-1) s`. This file contains the elementary properties of `H`, the martingale
+differences `U_{n+1} = X_{n+1} - H(S_n) / n^β`, and the conditional second moments. -/
 
 public section
 
@@ -102,13 +102,6 @@ theorem integrable_inner_of_memLp_two {V W : Ω → Vec d} (hV : MemLp V 2 μ) (
     (hV.aestronglyMeasurable.inner hW.aestronglyMeasurable) (ae_of_all _ fun ω ↦ ?_)
   rw [Pi.mul_apply, Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) (norm_nonneg _))]
   exact abs_real_inner_le_norm _ _
-
-/-- The walk is square integrable. -/
-theorem MomentAssumption.memLp_two_walk [IsProbabilityMeasure μ] (hm : MomentAssumption μ X)
-    (hX : ∀ n, Measurable (X n)) (n : ℕ) : MemLp (walk X n) 2 μ := by
-  have h : walk X n = fun ω ↦ ∑ k ∈ Finset.Icc 1 n, X k ω := rfl
-  rw [h]
-  exact memLp_finsetSum _ fun k hk ↦ hm.memLp_two hX (Finset.mem_Icc.1 hk).1
 
 /-- `‖x‖² = ∑ i, x_i x_i`. -/
 theorem norm_sq_eq_sum_mul (x : Vec d) : ‖x‖ ^ 2 = ∑ i, x i * x i := by

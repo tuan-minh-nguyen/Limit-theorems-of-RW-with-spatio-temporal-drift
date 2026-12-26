@@ -5,10 +5,11 @@ public import Mathlib.Probability.Moments.Variance
 
 /-! # Non-degeneracy of the limit in the supercritical case
 
-Let `M` be the limit in `L²` of the martingale `M_n = ∑_{k ≤ n} Φ(k)⁻¹ U_k`. We show that `𝔼[⟪u, M⟫] = 0` and
-`𝔼[⟪u, M⟫²] > 0` for every vector `u ≠ 0`. Since the martingale differences are orthogonal,
-`𝔼[⟪u, M_n⟫²] ≥ 𝔼[⟪u, Φ(k)⁻¹ U_k⟫²]` for all `n ≥ k`, and the right side is positive for large `k`, because the
-covariance matrices of `U_k` converge to the positive definite matrix `Sig`. -/
+Let `M` be the limit in `L²` of the martingale `M_n = ∑_{k ≤ n} Φ(k)⁻¹ U_k`. We show that
+`𝔼[⟪u, M⟫] = 0` and `𝔼[⟪u, M⟫²] > 0` for every vector `u ≠ 0`. Since the martingale differences are
+orthogonal, `𝔼[⟪u, M_n⟫²] ≥ 𝔼[⟪u, Φ(k)⁻¹ U_k⟫²]` for all `n ≥ k`, and the right side is positive for
+large `k`, because the covariance matrices of `U_k` converge to the positive definite matrix `Sig`.
+-/
 
 public section
 

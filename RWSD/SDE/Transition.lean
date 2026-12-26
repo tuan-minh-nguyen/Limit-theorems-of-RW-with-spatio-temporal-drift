@@ -5,10 +5,11 @@ public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 
 /-! # Initial laws and the transition semigroup
 
-* `HasWeakSolution b σ ν`: the equation `dX_t = b(X_t) dt + σ dB_t` has a weak solution with the initial
-  law `ν`.
-* `IsLimitSemigroup α Sig Q`: the kernels `Q t` are the transition kernels of the limiting equation of
-  Theorem 1.1(b). They are characterised as the limits of the Euler scheme with step `t / (N+1)`. -/
+* `HasWeakSolution b σ ν`: the equation `dX_t = b(X_t) dt + σ dB_t` has a weak solution with the
+  initial law `ν`.
+* `IsLimitSemigroup α Sig Q`: the kernels `Q t` are the transition kernels of the limiting equation
+  of Theorem 1.1(b). They are characterised as the limits of the Euler scheme with step `t / (N+1)`.
+  -/
 
 @[expose] public section
 

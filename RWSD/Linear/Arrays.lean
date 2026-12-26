@@ -6,18 +6,18 @@ public import RWSD.Linear.WeightArray
 
 /-! # The arrays for the three parts of the walk
 
-Let `R` be a matrix with `R A = A' R`, for instance `R = I`, or a projection onto an invariant subspace in
-the coordinates of the subspace. We consider the arrays (4.36) of the manuscript:
+Let `R` be a matrix with `R A = A' R`, for instance `R = I`, or a projection onto an invariant
+subspace in the coordinates of the subspace. We consider the arrays (79) of the manuscript:
 
-* `stableArray`: `B n k = n^(-1/2) Φ'(n) Φ'(k)⁻¹ R` for `k ≤ n`, if all eigenvalues of `A'` have real
-  parts in `(0, 1/2)`;
-* `unstableArray`: `B n k = -n^(-1/2) Φ'(n) Φ'(k)⁻¹ R` for `k > n`, if all eigenvalues of `A'` have real
-  parts greater than `1/2`;
-* `centerArray`: `B n k = L_n k^(-A') R` for `k ≤ n`, if all eigenvalues of `A'` have the real part `1/2`,
-  where `L_n = D_n⁻¹` in the application.
+* `stableArray`: `B n k = n^(-1/2) Φ'(n) Φ'(k)⁻¹ R` for `k ≤ n`, if all eigenvalues of `A'` have
+  real parts in `(0, 1/2)`;
+* `unstableArray`: `B n k = -n^(-1/2) Φ'(n) Φ'(k)⁻¹ R` for `k > n`, if all eigenvalues of `A'` have
+  real parts greater than `1/2`;
+* `centerArray`: `B n k = L_n k^(-A') R` for `k ≤ n`, if all eigenvalues of `A'` have the real part
+  `1/2`, where `L_n = D_n⁻¹` in the application.
 
-Here `Φ'` is the product for the matrix `A'`. We verify the hypotheses of Lemma 4.2 for these arrays, and
-we show that the mixed covariances tend to zero. -/
+Here `Φ'` is the product for the matrix `A'`. We verify the hypotheses of Lemma 3.2 for these
+arrays, and we show that the mixed covariances tend to zero. -/
 
 public section
 
@@ -91,7 +91,7 @@ theorem exists_norm_stableArray_sq_le {A' : Matrix ι ι ℝ} (R : Matrix ι (Fi
         ring
     _ = _ := by rw [h4]
 
-/-- The first estimate in (4.37): `∑_{k ≤ m} ‖B n k‖² ≤ C (m/n)^(1-2a)` for `m ≤ n`. -/
+/-- The first estimates in (68) and (89): `∑_{k ≤ m} ‖B n k‖² ≤ C (m/n)^(1-2a)` for `m ≤ n`. -/
 theorem exists_sum_norm_stableArray_sq_le {A' : Matrix ι ι ℝ} (R : Matrix ι (Fin d) ℝ)
     (hA' : ∀ z ∈ eigenvalues A', 0 < z.re) {a : ℝ} (ha0 : 0 < a) (ha1 : a < 1 / 2)
     (ha : ∀ z ∈ eigenvalues A', z.re < a) :
@@ -116,8 +116,8 @@ theorem exists_sum_norm_stableArray_sq_le {A' : Matrix ι ι ℝ} (R : Matrix ι
         rw [Real.div_rpow hm0 hn0, show 2 * a - 1 = -(1 - 2 * a) by ring, Real.rpow_neg hn0]
         ring
 
-/-- Equations (4.13) and (4.15) of the manuscript: the stable array satisfies the hypotheses of
-Lemma 4.2. -/
+/-- Equations (67) and (69) of the manuscript: the stable array satisfies the hypotheses of
+Lemma 3.2. -/
 theorem isWeightArray_stableArray {A' : Matrix ι ι ℝ} (R : Matrix ι (Fin d) ℝ)
     (hA' : ∀ z ∈ eigenvalues A', 0 < z.re) (hA'' : ∀ z ∈ eigenvalues A', z.re < 1 / 2)
     {Ξ : Matrix ι ι ℝ} (hΞ : Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹ • ∑ k ∈ Finset.Icc 1 n,
@@ -206,8 +206,8 @@ theorem exists_norm_unstableArray_sq_le {A' : Matrix ι ι ℝ} (R : Matrix ι (
         ring
     _ = _ := by rw [h4]
 
-/-- Equations (4.21) and (4.23) of the manuscript: the unstable array satisfies the hypotheses of
-Lemma 4.2. -/
+/-- Equations (74) and (76) of the manuscript: the unstable array satisfies the hypotheses of
+Lemma 3.2. -/
 theorem isWeightArray_unstableArray {A' : Matrix ι ι ℝ} (R : Matrix ι (Fin d) ℝ)
     (hA' : ∀ z ∈ eigenvalues A', 1 / 2 < z.re) {Ξ : Matrix ι ι ℝ}
     (hΞ : Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹ • ∑' k : ℕ,

@@ -29,7 +29,8 @@ theorem integrable_inner_of_memLp {V W : Ω → E} (hV : MemLp V 2 μ) (hW : Mem
   exact abs_real_inner_le_norm _ _
 
 /-- If `V` is `m`-measurable and `𝔼[D | m] = 0`, then `𝔼[⟪V, D⟫ | m] = 0`. -/
-theorem condExp_inner_eq_zero [CompleteSpace E] [IsFiniteMeasure μ] {m : MeasurableSpace Ω} {V D : Ω → E}
+theorem condExp_inner_eq_zero [CompleteSpace E] [IsFiniteMeasure μ] {m : MeasurableSpace Ω}
+    {V D : Ω → E}
     (hVm : StronglyMeasurable[m] V) (hV : MemLp V 2 μ) (hD : MemLp D 2 μ) (h0 : μ[D | m] =ᵐ[μ] 0) :
     μ[fun ω ↦ ⟪V ω, D ω⟫ | m] =ᵐ[μ] 0 := by
   have h1 : Integrable (fun ω ↦ innerSL ℝ (V ω) (D ω)) μ := integrable_inner_of_memLp hV hD
@@ -40,7 +41,8 @@ theorem condExp_inner_eq_zero [CompleteSpace E] [IsFiniteMeasure μ] {m : Measur
   rw [h4, Pi.zero_apply, map_zero, Pi.zero_apply]
 
 /-- If `V` is `m`-measurable and `𝔼[D | m] = 0`, then `𝔼[⟪V, D⟫] = 0`. -/
-theorem integral_inner_eq_zero [CompleteSpace E] [IsFiniteMeasure μ] {m : MeasurableSpace Ω} (hm : m ≤ m0)
+theorem integral_inner_eq_zero [CompleteSpace E] [IsFiniteMeasure μ] {m : MeasurableSpace Ω}
+    (hm : m ≤ m0)
     {V D : Ω → E} (hVm : StronglyMeasurable[m] V) (hV : MemLp V 2 μ) (hD : MemLp D 2 μ)
     (h0 : μ[D | m] =ᵐ[μ] 0) : ∫ ω, ⟪V ω, D ω⟫ ∂μ = 0 := by
   rw [← integral_condExp hm, integral_congr_ae (condExp_inner_eq_zero hVm hV hD h0)]

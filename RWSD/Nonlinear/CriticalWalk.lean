@@ -5,13 +5,13 @@ public import RWSD.Nonlinear.LimitPoints
 
 /-! # The walk on the critical line
 
-Let `β = (α+1)/2` with `0 < α < 1`. The rescaled walk `G_n = S_n / √n` satisfies the recursion (3.7) of the
-manuscript,
+Let `β = (α+1)/2` with `0 < α < 1`. The rescaled walk `G_n = S_n / √n` satisfies the recursion (11)
+of the manuscript,
 
 `G_{n+1} - G_n = (F(G_n) + R_n) / (n+1) + U_{n+1} / √(n+1)`, where `F(x) = -x/2 + H(x)`.
 
-We prove that `sup_n 𝔼[‖G_n‖²] < ∞` (Lemma 3.3), and we check that `G_n` is a diffusion scheme in the
-sense of `DiffusionScheme`. -/
+We prove that `sup_n 𝔼[‖G_n‖²] < ∞` (Lemma 2.3), and we check that `G_n` is a diffusion scheme in
+the sense of `DiffusionScheme`. -/
 
 public section
 
@@ -73,8 +73,8 @@ theorem MomentAssumption.memLp_two_rescaled (hm : MomentAssumption μ X)
   exact h1
 
 /-- The mean of the square of the norm of `G_n`: for `n ≥ 1`,
-`𝔼[‖G_{n+1}‖²] = 𝔼[‖G_n + (F(G_n) + R_n)/(n+1)‖²] + 𝔼[‖U_{n+1}‖²]/(n+1)`. We state the inequality that
-follows from the bounds for the drift. -/
+`𝔼[‖G_{n+1}‖²] = 𝔼[‖G_n + (F(G_n) + R_n)/(n+1)‖²] + 𝔼[‖U_{n+1}‖²]/(n+1)`. We state the inequality
+that follows from the bounds for the drift. -/
 theorem integral_norm_sq_rescaled_succ_le {β : ℝ} (hα : 0 < α) (hα1 : α < 1)
     (hβ : β = (α + 1) / 2) (hm : MomentAssumption μ X)
     (h : IsDrift μ X hX (nonlinearDrift α β X)) :
@@ -158,7 +158,7 @@ theorem integral_norm_sq_rescaled_succ_le {β : ℝ} (hα : 0 < α) (hα1 : α <
         exact hK _
     _ = _ := by ring
 
-/-- **Lemma 3.3.** On the critical line, `sup_n 𝔼[‖S_n / √n‖²] < ∞`. -/
+/-- **Lemma 2.3.** On the critical line, `sup_n 𝔼[‖S_n / √n‖²] < ∞`. -/
 theorem exists_integral_norm_sq_rescaled_le {β : ℝ} (hα : 0 < α) (hα1 : α < 1)
     (hβ : β = (α + 1) / 2) (hm : MomentAssumption μ X)
     (h : IsDrift μ X hX (nonlinearDrift α β X)) :

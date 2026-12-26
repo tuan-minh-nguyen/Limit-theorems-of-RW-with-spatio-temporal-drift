@@ -6,7 +6,7 @@ public import RWSD.Nonlinear.Critical.StoppingTimes
 /-! # Aldous' criterion for a diffusion scheme
 
 This file contains the two conditions of Aldous' tightness criterion, which are verified in the
-proof of Lemma 3.4 of the manuscript:
+proof of Lemma 2.4 of the manuscript:
 
 * `DiffusionScheme.exists_measureReal_max_le` (condition (i)): the maximum of `‖G_j‖` over the
   indices `j ≥ n` with `t_j - t_n ≤ T` is bounded in probability, uniformly in `n`;
@@ -153,7 +153,7 @@ theorem exists_measureReal_stopping_le_of_pos [IsProbabilityMeasure P]
     rw [sum_Ico_ite_eq _ (h1 ω) (hN ω), ← clock_sub_clock (h2 ω)]
     exact hδ ω
 
-/-- **Condition (ii) of Aldous' criterion** in the proof of Lemma 3.4 of the manuscript: for all
+/-- **Condition (ii) of Aldous' criterion** in the proof of Lemma 2.4 of the manuscript: for all
 `T, ε, η` there is `δ > 0` such that for all large `n` and all stopping times `σ ≤ τ` of the row `n`
 with `t_τ - t_n ≤ T` and `t_τ - t_σ ≤ δ` we have `P(‖G_τ - G_σ‖ > ε) ≤ η`. -/
 theorem exists_measureReal_stopping_le [IsProbabilityMeasure P]
@@ -190,7 +190,7 @@ theorem exists_measureReal_stopping_le [IsProbabilityMeasure P]
 
 /-! ### Condition (i) of Aldous' criterion -/
 
-/-- **Condition (i) of Aldous' criterion** in the proof of Lemma 3.4 of the manuscript: for all `T`
+/-- **Condition (i) of Aldous' criterion** in the proof of Lemma 2.4 of the manuscript: for all `T`
 and `η` there is `R` such that `P(max ‖G_j‖ > R) ≤ η` for all `n ≥ 1`, where the maximum is taken
 over the indices `j ≥ n` with `t_j - t_n ≤ T`. -/
 theorem exists_measureReal_max_le [IsProbabilityMeasure P] (h : DiffusionScheme P 𝓕 α Sig G U)

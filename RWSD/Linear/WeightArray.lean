@@ -6,13 +6,13 @@ public import Mathlib.Data.Matrix.ColumnRowPartitioned
 
 /-! # Arrays of matrices
 
-Lemma 4.2 of the manuscript is applied to arrays `B n k`, `n ≥ 0`, `k ≥ 1`, of deterministic matrices.
-`IsWeightArray Sig B S` collects its hypotheses: the matrices are uniformly small as `n → ∞`, the sums of
-the squares of their norms are bounded, and `∑_k B n k Sig (B n k)ᵀ → S`.
+Lemma 3.2 of the manuscript is applied to arrays `B n k`, `n ≥ 0`, `k ≥ 1`, of deterministic
+matrices. `IsWeightArray Sig B S` collects its hypotheses: the matrices are uniformly small as
+`n → ∞`, the sums of the squares of their norms are bounded, and `∑_k B n k Sig (B n k)ᵀ → S`.
 
-If two arrays have this property and the mixed sums `∑_k B n k Sig (B' n k)ᵀ` tend to zero, then the array
-of the block matrices with the rows of `B n k` and `B' n k` has this property as well, and the limit is the
-block diagonal matrix. This is used for the joint convergence in Theorem 1.3. -/
+If two arrays have this property and the mixed sums `∑_k B n k Sig (B' n k)ᵀ` tend to zero, then the
+array of the block matrices with the rows of `B n k` and `B' n k` has this property as well, and the
+limit is the block diagonal matrix. This is used for the joint convergence in Theorem 1.3. -/
 
 public section
 
@@ -25,7 +25,8 @@ variable {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω} {d : ℕ}
   {Sig : Matrix (Fin d) (Fin d) ℝ} {κ κ' : Type*} [Fintype κ] [DecidableEq κ] [Fintype κ']
   [DecidableEq κ']
 
-/-- The hypotheses of Lemma 4.2 for the array `B n k`, `k ≥ 1`, with the limit covariance matrix `S`. -/
+/-- The hypotheses of Lemma 3.2 for the array `B n k`, `k ≥ 1`, with the limit covariance matrix
+`S`. -/
 structure IsWeightArray (Sig : Matrix (Fin d) (Fin d) ℝ) (B : ℕ → ℕ → Matrix κ (Fin d) ℝ)
     (S : Matrix κ κ ℝ) : Prop where
   exists_bound : ∃ b : ℕ → ℝ, Tendsto b atTop (𝓝 0) ∧ ∀ n k, ‖B n (k + 1)‖ ≤ b n
@@ -51,7 +52,7 @@ theorem posSemidef (h : IsWeightArray Sig B S) (hSig : Sig.PosSemidef) : S.PosSe
     rwa [Matrix.conjTranspose_eq_transpose_of_trivial] at h2
   exact posSemidef_of_tendsto h.tendsto_cov (Eventually.of_forall h1)
 
-/-- **Lemma 4.2** in terms of `IsWeightArray`. If `T n` is the limit in `L²` of the partial sums
+/-- **Lemma 3.2** in terms of `IsWeightArray`. If `T n` is the limit in `L²` of the partial sums
 `∑_{k ≤ m} B n k U k`, then `T n` converges in distribution to `N(0, S)`. -/
 theorem tendstoInDistribution [IsProbabilityMeasure μ] (h : IsWeightArray Sig B S)
     {ℱ : Filtration ℕ m0} {U : ℕ → Ω → Vec d} (hU : IsNoise μ ℱ U Sig) (hSig : Sig.PosSemidef)
@@ -75,8 +76,8 @@ end IsWeightArray
 omit [DecidableEq κ] [DecidableEq κ'] in
 theorem norm_appendVec_sq (x : EuclideanSpace ℝ κ) (y : EuclideanSpace ℝ κ') :
     ‖appendVec x y‖ ^ 2 = ‖x‖ ^ 2 + ‖y‖ ^ 2 := by
-  rw [EuclideanSpace.real_norm_sq_eq, EuclideanSpace.real_norm_sq_eq, EuclideanSpace.real_norm_sq_eq,
-    Fintype.sum_sum_type]
+  rw [EuclideanSpace.real_norm_sq_eq, EuclideanSpace.real_norm_sq_eq,
+    EuclideanSpace.real_norm_sq_eq, Fintype.sum_sum_type]
   rfl
 
 omit [Fintype κ] [DecidableEq κ] [Fintype κ'] [DecidableEq κ'] in
@@ -172,7 +173,8 @@ theorem IsWeightArray.fromRows {B : ℕ → ℕ → Matrix κ (Fin d) ℝ} {S : 
     {B' : ℕ → ℕ → Matrix κ' (Fin d) ℝ} {S' : Matrix κ' κ' ℝ} (h : IsWeightArray Sig B S)
     (h' : IsWeightArray Sig B' S') (hSig : Sig.transpose = Sig)
     (hmix : Tendsto (fun n ↦ ∑' k, B n (k + 1) * Sig * (B' n (k + 1)).transpose) atTop (𝓝 0)) :
-    IsWeightArray Sig (fun n k ↦ Matrix.fromRows (B n k) (B' n k)) (Matrix.fromBlocks S 0 0 S') := by
+    IsWeightArray Sig (fun n k ↦ Matrix.fromRows (B n k) (B' n k))
+      (Matrix.fromBlocks S 0 0 S') := by
   have hsum : ∀ n, Summable fun k ↦ ‖B n (k + 1)‖ ^ 2 + ‖B' n (k + 1)‖ ^ 2 := fun n ↦
     (h.summable n).add (h'.summable n)
   have hsq : ∀ n, Summable fun k ↦ ‖Matrix.fromRows (B n (k + 1)) (B' n (k + 1))‖ ^ 2 := fun n ↦

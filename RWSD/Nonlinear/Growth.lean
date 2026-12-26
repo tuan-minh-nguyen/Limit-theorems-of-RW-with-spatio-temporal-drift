@@ -8,7 +8,7 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-! # Almost sure bounds for the walk
 
-This file contains Lemma 3.1 and Lemma 3.8 of the manuscript. In both lemmas the Robbins–Siegmund
+This file contains Lemma 2.1 and Lemma 2.8 of the manuscript. In both lemmas the Robbins–Siegmund
 theorem is applied to `Z_n = ‖S_n‖² / n^θ`, with `θ = 1 + 2ε` above the critical line and with
 `θ = 2γ + 2ε` below it. The estimate of the drift by Young's inequality is the same, and we carry it
 out for every exponent `θ > 1` such that `θ + (2β - 1 - α) / (1 - α) > 1`. -/
@@ -238,7 +238,7 @@ theorem NonlinearAssumption.ae_norm_walk_sq_le (hα : 0 < α) (hα1 : α < 1)
   have h1 : Z n ω ≤ max C 0 := (hC ⟨n, rfl⟩).trans (le_max_left _ _)
   rwa [hZ, div_le_iff₀ (Real.rpow_pos_of_pos hn0 θ)] at h1
 
-/-- **Lemma 3.1.** Let `α < 2β - 1`. For every `ε > 0` there is almost surely a constant `C` with
+/-- **Lemma 2.1.** Let `α < 2β - 1`. For every `ε > 0` there is almost surely a constant `C` with
 `‖S_n‖ ≤ C n^(1/2 + ε)` for all `n ≥ 1`. -/
 theorem NonlinearAssumption.ae_norm_walk_le_above (hα : 0 < α) (hα1 : α < 1)
     (hαβ : α < 2 * β - 1) (hm : MomentAssumption μ X)
@@ -255,7 +255,7 @@ theorem NonlinearAssumption.ae_norm_walk_le_above (hα : 0 < α) (hα1 : α < 1)
   congr 2
   ring
 
-/-- **Lemma 3.8.** Let `2β - 1 < α` and `γ = (1 - β) / (1 - α)`. For every `ε > 0` there is almost
+/-- **Lemma 2.8.** Let `2β - 1 < α` and `γ = (1 - β) / (1 - α)`. For every `ε > 0` there is almost
 surely a constant `C` with `‖n^(-γ) S_n‖ ≤ C n^ε` for all `n ≥ 1`. -/
 theorem NonlinearAssumption.ae_norm_walk_le_below (hα : 0 < α) (hα1 : α < 1)
     (hαβ : 2 * β - 1 < α) (hm : MomentAssumption μ X)

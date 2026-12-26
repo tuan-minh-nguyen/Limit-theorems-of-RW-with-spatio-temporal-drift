@@ -6,12 +6,12 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 /-! # The Robbins–Siegmund theorem
 
 This is Proposition C.1 of the manuscript. Let `Z n`, `Y n`, `a n` and `b n` be nonnegative adapted
-random variables such that `𝔼[Z (n+1) | ℱ n] ≤ (1 + a n) Z n + b n - Y n`. Then, almost surely on the
-event `{∑ a n < ∞, ∑ b n < ∞}`, the sequence `Z n` converges to a finite limit and `∑ Y n < ∞`.
+random variables such that `𝔼[Z (n+1) | ℱ n] ≤ (1 + a n) Z n + b n - Y n`. Then, almost surely on
+the event `{∑ a n < ∞, ∑ b n < ∞}`, the sequence `Z n` converges to a finite limit and `∑ Y n < ∞`.
 
-We divide `Z n` by the product `(1 + a 0) ⋯ (1 + a (n-1))`, which removes the factor `1 + a n`, and we
-stop the process when the sum of the rescaled `b k` exceeds a level `m`. After adding the partial sums
-of the rescaled `Y k - b k` we obtain a supermartingale that is bounded from below. -/
+We divide `Z n` by the product `(1 + a 0) ⋯ (1 + a (n-1))`, which removes the factor `1 + a n`, and
+we stop the process when the sum of the rescaled `b k` exceeds a level `m`. After adding the partial
+sums of the rescaled `Y k - b k` we obtain a supermartingale that is bounded from below. -/
 
 public section
 
@@ -186,7 +186,8 @@ theorem robbins_siegmund [IsFiniteMeasure μ] {Z a b Y : ℕ → Ω → ℝ}
           have h4 : μ[S (n + 1) | ℱ n] = S (n + 1) :=
             condExp_of_stronglyMeasurable (ℱ.le n) (hSm n).stronglyMeasurable (hSi (n + 1))
           filter_upwards [h2, h3] with ω h5 h6
-          have h7 : (μ[U (n + 1) | ℱ n]) ω = (μ[(E n).indicator (Z' (n + 1)) + S (n + 1) | ℱ n]) ω :=
+          have h7 : (μ[U (n + 1) | ℱ n]) ω =
+              (μ[(E n).indicator (Z' (n + 1)) + S (n + 1) | ℱ n]) ω :=
             rfl
           rw [h7, h5, Pi.add_apply, h6, h4]
         filter_upwards [h1, h' n] with ω h2 h3

@@ -6,7 +6,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-! # Convergence of the generators
 
-This file contains Lemma 3.6 of the manuscript. Let `f` be a function of class `C²` with compact
+This file contains Lemma 2.6 of the manuscript. Let `f` be a function of class `C²` with compact
 support, or more generally a test function. Then
 
 `sup_{t ≤ T} ‖∑_{n ≤ j < m(n,t)} 𝔼[f(G_{j+1}) - f(G_j) | ℱ_j] - ∫_0^t ℒ f(G_{m(n,s)}) ds‖ → 0`
@@ -132,7 +132,7 @@ theorem isBetween_path (G : ℕ → ℕ → Ω → Vec d) (n : ℕ) (ω : Ω) :
   exact path_apply G hj (by rw [Real.coe_toNNReal s h0]; exact hs.1)
     (by rw [Real.coe_toNNReal s h0]; exact hs.2) ω
 
-/-- The main estimate in the proof of Lemma 3.6: for large `n` the errors for all `t ≤ T` and for
+/-- The main estimate in the proof of Lemma 2.6: for large `n` the errors for all `t ≤ T` and for
 all processes `V` between the points of the scheme are bounded by one random variable with a small
 expectation. -/
 theorem exists_generator_error_le [IsProbabilityMeasure P] (h : DiffusionScheme P 𝓕 α Sig G U)
@@ -292,7 +292,7 @@ theorem exists_generator_error_le [IsProbabilityMeasure P] (h : DiffusionScheme 
           add_le_add le_rfl (Finset.sum_le_sum_of_subset_of_nonneg
             (Finset.Ico_subset_Ico_right (by omega)) fun j _ _ ↦ hY0 j ω)
 
-/-! ### Lemma 3.6 -/
+/-! ### Lemma 2.6 -/
 
 omit [CompleteSpace F] in
 /-- Along the interpolated path the function `ℒ f` is integrable on bounded intervals. -/
@@ -319,7 +319,7 @@ theorem intervalIntegrable_generator_lastIndex (f : Vec d → F) (G : ℕ → �
   exact Finset.single_le_sum (f := fun j ↦ ‖generator α Sig f (G n j ω)‖)
     (fun j _ ↦ norm_nonneg _) (Finset.mem_range.2 (Nat.lt_succ_of_le (lastIndex_mono n hs.1 hs.2)))
 
-/-- Lemma 3.6 of the manuscript for general test functions. -/
+/-- Lemma 2.6 of the manuscript for general test functions. -/
 theorem tendsto_generator_of_isTestFunction [IsProbabilityMeasure P]
     (h : DiffusionScheme P 𝓕 α Sig G U) (hα : 0 < α) (hα1 : α < 1) {f : Vec d → F}
     (hf : IsTestFunction f) {T : ℝ} (hT : 0 ≤ T) :
@@ -350,7 +350,7 @@ theorem tendsto_generator_of_isTestFunction [IsProbabilityMeasure P]
         (ofReal_integral_eq_lintegral_ofReal hX (ae_of_all _ hX0)).symm
     _ ≤ ε := (ENNReal.ofReal_le_ofReal hXε).trans hε'1
 
-/-- **Lemma 3.6** of the manuscript: let `φ` be a function of class `C²` with compact support and
+/-- **Lemma 2.6** of the manuscript: let `φ` be a function of class `C²` with compact support and
 let `T ≥ 0`. Then
 
 `sup_{0 ≤ t ≤ T} |∑_{n ≤ j < m(n,t)} 𝔼[φ(G_{j+1}) - φ(G_j) | ℱ_j] - ∫_0^t ℒ φ(G_{m(n,s)}) ds| → 0`

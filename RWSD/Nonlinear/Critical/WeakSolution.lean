@@ -189,7 +189,7 @@ theorem IsMartingaleSolution.isBrownianMotion_limitNoise (hQ : IsMartingaleSolut
       at h2
     rw [h2, mul_comm]
 
-/-- The second part of **Lemma 3.7** of the manuscript: under a solution `Q` of the martingale
+/-- The second part of **Lemma 2.7** of the manuscript: under a solution `Q` of the martingale
 problem with bounded second moments the canonical process is a weak solution of
 `dY_t = (-Y_t/2 + H(Y_t)) dt + Sig^(1/2) dB_t`. -/
 theorem IsMartingaleSolution.isWeakSolution (hQ : IsMartingaleSolution α Sig Q)

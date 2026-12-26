@@ -6,10 +6,10 @@ public import Mathlib.Algebra.Order.Chebyshev
 
 /-! # Theorem 1.1(a): above the critical line
 
-Let `0 < α ≤ β ≤ 1` and `α < 2β - 1`. We write `S_n = M_n + ∑_{k < n} D_k`, where `D_k = H(S_k) / k^β`
-is the conditional drift and `M_n = U_1 + ⋯ + U_n` is a martingale. By Lemma 3.1 the sum of the drift
-terms is of a smaller order than `√n`, and `M_n / √n` converges in distribution to `N(0, Sig)` by the
-martingale central limit theorem. -/
+Let `0 < α ≤ β ≤ 1` and `α < 2β - 1`. We write `S_n = M_n + ∑_{k < n} D_k`, where
+`D_k = H(S_k) / k^β` is the conditional drift and `M_n = U_1 + ⋯ + U_n` is a martingale. By Lemma
+2.1 the sum of the drift terms is of a smaller order than `√n`, and `M_n / √n` converges in
+distribution to `N(0, Sig)` by the martingale central limit theorem. -/
 
 public section
 

@@ -9,7 +9,8 @@ public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 This is Proposition B.1 of the manuscript. As there, the theorem is reduced to real-valued
 martingale difference arrays by considering the scalar products with a fixed vector; the scalar
 theorem is Corollary 3.1 in Hall and Heyde, *Martingale Limit Theory and Its Application*, which is
-proved in `RWSD.Probability.ScalarCLT`. The conditions are stated for the entries of the matrices. -/
+proved in `RWSD.Probability.ScalarCLT`. The conditions are stated for the entries of the matrices.
+-/
 
 public section
 

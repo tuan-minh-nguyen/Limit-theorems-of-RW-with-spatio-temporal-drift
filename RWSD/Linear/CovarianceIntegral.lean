@@ -8,7 +8,7 @@ public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 /-! # Convergence of the covariance sums to an integral
 
 Let `g(n, k) = Φ(n) Φ(k)⁻¹ K (Φ(n) Φ(k)⁻¹)ᵀ`. The sum of the terms `g(n, k) / n` over a range of
-indices `k` is the integral of the step function `t ↦ g(n, ⌈nt⌉)`. By Lemma 4.1 of the manuscript,
+indices `k` is the integral of the step function `t ↦ g(n, ⌈nt⌉)`. By Lemma 3.1 of the manuscript,
 this function converges to `t^(-A) K t^(-Aᵀ)` for every `t > 0`. We apply the dominated convergence
 theorem, with a bound of the form `C t^(-2c)`. -/
 

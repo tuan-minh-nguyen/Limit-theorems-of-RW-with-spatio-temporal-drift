@@ -2,20 +2,21 @@ module
 
 public import RWSD.Linear.Product
 public import RWSD.MulVec
-public import RWSD.Nonlinear.Basic
+public import RWSD.Noise
 public import RWSD.Probability.MartingaleL2
 public import RWSD.Probability.WeightedArray
 public import Mathlib.Analysis.PSeries
 
 /-! # The walk with the linear drift
 
-We consider the walk of Theorems 1.2 and 1.3 of the manuscript, whose conditional drift is `A S_n / n`.
-Let `U_{n+1} = X_{n+1} - A S_n / n`. Iterating `S_{n+1} = (I + A/n) S_n + U_{n+1}` we obtain
+We consider the walk of Theorems 1.2 and 1.3 of the manuscript, whose conditional drift is
+`A S_n / n`. Let `U_{n+1} = X_{n+1} - A S_n / n`. Iterating `S_{n+1} = (I + A/n) S_n + U_{n+1}` we
+obtain
 
 `S_n = ∑_{k ≤ n} Φ(n) Φ(k)⁻¹ U_k`, where `Φ(n) = ∏_{j=1}^{n-1} (I + A/j)`.
 
-By the orthogonality of martingale differences `𝔼[‖S_n‖²] ≤ C n^(2a)` for some `a < 1`, and it follows
-that the conditional covariance matrices of `U_k` converge to `Sig` in `L¹`. -/
+By the orthogonality of martingale differences `𝔼[‖S_n‖²] ≤ C n^(2a)` for some `a < 1`, and it
+follows that the conditional covariance matrices of `U_k` converge to `Sig` in `L¹`. -/
 
 public section
 
@@ -48,16 +49,28 @@ theorem LinearAssumption.re_lt_one (h : LinearAssumption μ (history X hX) X A S
     ∀ z ∈ eigenvalues A, z.re < 1 :=
   re_lt_of_lambdaMax_lt h.lambdaMax_lt_one
 
+/-- Assumption 3 excludes the dimension zero, because `λ_min(A) > 0`. -/
+theorem LinearAssumption.neZero (h : LinearAssumption μ (history X hX) X A Sig) : NeZero d := by
+  refine ⟨fun hd ↦ ?_⟩
+  subst hd
+  have h1 : eigenvalues A = ∅ := by
+    rw [eigenvalues, spectrum.of_subsingleton]
+  have h2 := h.lambdaMin_pos
+  rw [lambdaMin, h1, Set.image_empty, Real.sInf_empty] at h2
+  exact lt_irrefl _ h2
+
 /-- `S_{n+1} = (I + A/n) S_n + U_{n+1}`. -/
 theorem walk_succ_eq (A : Matrix (Fin d) (Fin d) ℝ) (X : ℕ → Ω → Vec d) (n : ℕ) (ω : Ω) :
-    walk X (n + 1) ω = mulVec (1 + (n : ℝ)⁻¹ • A) (walk X n ω) + noise X (linearDrift A X) (n + 1) ω := by
+    walk X (n + 1) ω =
+      mulVec (1 + (n : ℝ)⁻¹ • A) (walk X n ω) + noise X (linearDrift A X) (n + 1) ω := by
   rw [walk_succ, noise_succ, linearDrift, add_mulVec, one_mulVec, smul_mulVec]
   abel
 
-/-- Let `R A = A' R`. Then `R S_n = ∑_{k ≤ n} Φ'(n) Φ'(k)⁻¹ R U_k`, where `Φ'` is the product for the
-matrix `A'`. For `R = I` this is equation (4.8) of the manuscript. -/
+/-- Let `R A = A' R`. Then `R S_n = ∑_{k ≤ n} Φ'(n) Φ'(k)⁻¹ R U_k`, where `Φ'` is the product for
+the matrix `A'`. For `R = I` this is equation (58) of the manuscript. -/
 theorem mulVec_walk_eq_sum {ι : Type*} [Fintype ι] [DecidableEq ι] {R : Matrix ι (Fin d) ℝ}
-    {A' : Matrix ι ι ℝ} (hR : R * A = A' * R) (hA' : ∀ z ∈ eigenvalues A', 0 < z.re) (n : ℕ) (ω : Ω) :
+    {A' : Matrix ι ι ℝ} (hR : R * A = A' * R) (hA' : ∀ z ∈ eigenvalues A', 0 < z.re) (n : ℕ)
+    (ω : Ω) :
     mulVec R (walk X n ω) = ∑ k ∈ Finset.Icc 1 n,
       mulVec (Phi A' n * (Phi A' k)⁻¹ * R) (noise X (linearDrift A X) k ω) := by
   induction n with
@@ -142,7 +155,7 @@ theorem exists_sum_div_rpow_sq_le {a : ℝ} (ha : 1 / 2 < a) :
         gcongr
         exact hs.sum_le_tsum _ fun _ _ ↦ by positivity
 
-/-- Equation (4.9) of the manuscript: `𝔼[‖S_n‖²] ≤ C n^(2a)` for some `a < 1`. -/
+/-- Equation (59) of the manuscript: `𝔼[‖S_n‖²] ≤ C n^(2a)` for some `a < 1`. -/
 theorem LinearAssumption.exists_integral_walk_sq_le (hm : MomentAssumption μ X)
     (h : LinearAssumption μ (history X hX) X A Sig) :
     ∃ a C : ℝ, a < 1 ∧ 0 ≤ C ∧ ∀ n : ℕ, ∫ ω, ‖walk X n ω‖ ^ 2 ∂μ ≤ C * (n : ℝ) ^ (2 * a) := by
@@ -209,7 +222,7 @@ theorem LinearAssumption.tendsto_integral_linearDrift_sq (hm : MomentAssumption 
         rw [h2, ← Real.rpow_add hn0]
         ring_nf
 
-/-- Equation (4.10) of the manuscript: the conditional covariance matrices of the noise converge to
+/-- Equation (60) of the manuscript: the conditional covariance matrices of the noise converge to
 `Sig` in `L¹`. -/
 theorem LinearAssumption.isNoise (hm : MomentAssumption μ X)
     (h : LinearAssumption μ (history X hX) X A Sig) :

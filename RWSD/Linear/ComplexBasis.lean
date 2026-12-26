@@ -5,11 +5,12 @@ public import RWSD.Linear.MainTheorem
 
 /-! # Theorem 1.3 for an arbitrary complex Jordan basis
 
-The Jordan form `A_c = Q J Q⁻¹` in Theorem 1.3 of the manuscript is a decomposition over `ℂ`. If the Jordan basis
-is compatible with the complex conjugation, then `D_n = Q diag(…) Q⁻¹` is a real matrix; this is the case that is
-treated in `exists_tendstoInDistribution_spectral`. For an arbitrary matrix `Q` the matrix `D_n` is complex, and
-`D_n⁻¹ n^(-A_c) Pc S_n` is a random vector in `ℂ^c`. We prove the joint convergence in this case as well. The limit
-is a centred Gaussian vector `(Zs, Zc, Zu)` with values in `ℝ^s × ℂ^c × ℝ^u` and with the covariance matrix
+The Jordan form `A_c = Q J Q⁻¹` in Theorem 1.3 of the manuscript is a decomposition over `ℂ`. If the
+Jordan basis is compatible with the complex conjugation, then `D_n = Q diag(…) Q⁻¹` is a real
+matrix; this is the case that is treated in `exists_tendstoInDistribution_spectral`. For an
+arbitrary matrix `Q` the matrix `D_n` is complex, and `D_n⁻¹ n^(-A_c) Pc S_n` is a random vector in
+`ℂ^c`. We prove the joint convergence in this case as well. The limit is a centred Gaussian vector
+`(Zs, Zc, Zu)` with values in `ℝ^s × ℂ^c × ℝ^u` and with the covariance matrix
 `diag(Ξs, Q 𝒱 Q*, Ξu)`, where the covariance matrix of the complex component is `𝔼[Zc Zc*]`. -/
 
 public section
@@ -26,10 +27,11 @@ variable {Ω : Type*} {m0 : MeasurableSpace Ω} {d : ℕ} {μ : Measure Ω} [IsP
   {Q' : Matrix (Σ r, Fin (m r)) ιc ℂ}
 
 /-- **Theorem 1.3** for an arbitrary Jordan basis. The assumptions are those of
-`exists_tendstoInDistribution_spectral`, but the matrices `D_n = Q diag(…) Q⁻¹` are not assumed to be real. The
-random vectors `(Ps S_n / √n, D_n⁻¹ n^(-A_c) Pc S_n, (Pu S_n - n^(A_u) W) / √n)` converge in distribution to a centred
-Gaussian vector with the covariance matrix `diag(Ξs, Q 𝒱 Q*, Ξu)`. The second moments `𝔼[Zc Zcᵀ]` of the complex
-component are also determined. -/
+`exists_tendstoInDistribution_spectral`, but the matrices `D_n = Q diag(…) Q⁻¹` are not assumed to
+be real. The random vectors `(Ps S_n / √n, D_n⁻¹ n^(-A_c) Pc S_n, (Pu S_n - n^(A_u) W) / √n)`
+converge in distribution to a centred Gaussian vector with the covariance matrix
+`diag(Ξs, Q 𝒱 Q*, Ξu)`. The second moments `𝔼[Zc Zcᵀ]` of the complex component are also determined.
+-/
 theorem exists_tendstoInDistribution_spectral_complex (hm : MomentAssumption μ X)
     (h : LinearAssumption μ (history X hX) X A Sig) (hP : IsSpectralProjections A Ps Pc Pu)
     (bs : OrthonormalBasis ιs ℝ (spectralSubspace A (Set.Iio (1 / 2))))
@@ -73,7 +75,8 @@ theorem exists_tendstoInDistribution_spectral_complex (hm : MomentAssumption μ 
       (Q * criticalMatrix m lam lam (Q' * (basisMatrix bc * Pc * Sig *
         (basisMatrix bc * Pc).transpose).map (algebraMap ℝ ℂ) * Q'.conjTranspose) * Q.conjTranspose)
       (Q * criticalMatrix m lam (fun r ↦ conj (lam r)) (Q' * (basisMatrix bc * Pc * Sig *
-        (basisMatrix bc * Pc).transpose).map (algebraMap ℝ ℂ) * Q'.transpose) * Q.transpose)) 0 0 Ξu)))
+        (basisMatrix bc * Pc).transpose).map (algebraMap ℝ ℂ) * Q'.transpose) * Q.transpose))
+          0 0 Ξu)))
     hF.measurable.aemeasurable
   refine ⟨W, Ξs, Ξu, _, hprob, hWm, hW2, hWlim, hΞs, hΞs', hΞu, hΞu', isBlockGaussian_map hpsd,
     integral_center_mul_center hpsd, ?_⟩

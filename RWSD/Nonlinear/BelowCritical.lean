@@ -5,9 +5,9 @@ public import RWSD.Nonlinear.LimitPoints
 
 /-! # Theorem 1.1(c): below the critical line
 
-Let `0 < α ≤ β < 1`, `2β - 1 < α`, `γ = (1 - β) / (1 - α)` and `r = γ^(-1/(1-α))`. By Proposition 3.13 the
-norm of `G_n = n^(-γ) S_n` converges almost surely to `0` or to `r`. The non-convergence theorem
-(Proposition A.2 of the manuscript), applied to the recursion
+Let `0 < α ≤ β < 1`, `2β - 1 < α`, `γ = (1 - β) / (1 - α)` and `r = γ^(-1/(1-α))`. By Proposition
+2.13 the norm of `G_n = n^(-γ) S_n` converges almost surely to `0` or to `r`. The non-convergence
+theorem (Proposition A.2 of the manuscript), applied to the recursion
 
 `G_{n+1} - G_n = F(G_n) / (n+1) + (n+1)^(-γ) (U_{n+1} + (n+1)^(γ-1) R_n)`,
 
@@ -251,5 +251,41 @@ theorem ae_tendsto_below_critical [NeZero d] (hα : 0 < α) (hαβ : α ≤ β) 
       rw [Real.sqrt_eq_rpow, ← Real.rpow_mul (by linarith)]
       ring_nf
     rwa [h3] at h2
+
+/-- In the situation of **Theorem 1.1(c)** the rescaled walk `n^(-γ) S_n` localises on the sphere
+`{x : ‖x‖ = r}`: its distance to the sphere tends to zero almost surely. -/
+theorem ae_tendsto_infDist_sphere_below_critical [NeZero d] (hα : 0 < α) (hαβ : α ≤ β) (hβ : β < 1)
+    (hcrit : 2 * β - 1 < α) (hm : MomentAssumption μ X)
+    (h : NonlinearAssumption μ (history X hX) X α β Sig) :
+    ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ ↦ Metric.infDist
+      ((n : ℝ) ^ (-((1 - β) / (1 - α))) • walk X n ω)
+        (Metric.sphere (0 : Vec d) (((1 - β) / (1 - α)) ^ (-(1 / (1 - α)))))) atTop (𝓝 0) := by
+  have h1α : 0 < 1 - α := by linarith
+  have hr : 0 < ((1 - β) / (1 - α)) ^ (-(1 / (1 - α))) :=
+    Real.rpow_pos_of_pos (div_pos (by linarith) h1α) _
+  set r := ((1 - β) / (1 - α)) ^ (-(1 / (1 - α)))
+  filter_upwards [ae_tendsto_below_critical hα hαβ hβ hcrit hm h] with ω hω
+  have h1 : ∀ x : Vec d, x ≠ 0 → Metric.infDist x (Metric.sphere 0 r) ≤ |‖x‖ - r| := by
+    intro x hx
+    have hx0 : 0 < ‖x‖ := norm_pos_iff.2 hx
+    have hy : (r / ‖x‖) • x ∈ Metric.sphere (0 : Vec d) r := by
+      rw [mem_sphere_zero_iff_norm, norm_smul, Real.norm_of_nonneg (by positivity),
+        div_mul_cancel₀ _ hx0.ne']
+    refine (Metric.infDist_le_dist_of_mem hy).trans (le_of_eq ?_)
+    have h2 : x - (r / ‖x‖) • x = ((‖x‖ - r) / ‖x‖) • x := by
+      rw [sub_div, div_self hx0.ne', sub_smul, one_smul]
+    rw [dist_eq_norm, h2, norm_smul, Real.norm_eq_abs, abs_div, abs_of_pos hx0,
+      div_mul_cancel₀ _ hx0.ne']
+  have h2 : Tendsto (fun n : ℕ ↦ |(n : ℝ) ^ (-((1 - β) / (1 - α))) * ‖walk X n ω‖ - r|) atTop
+      (𝓝 0) := by
+    have h3 := (hω.sub_const r).abs
+    rwa [sub_self, abs_zero] at h3
+  refine squeeze_zero' (Eventually.of_forall fun n ↦ Metric.infDist_nonneg) ?_ h2
+  filter_upwards [hω.eventually (lt_mem_nhds hr)] with n hn
+  have h3 : ‖(n : ℝ) ^ (-((1 - β) / (1 - α))) • walk X n ω‖ =
+      (n : ℝ) ^ (-((1 - β) / (1 - α))) * ‖walk X n ω‖ := by
+    rw [norm_smul, Real.norm_of_nonneg (by positivity)]
+  rw [← h3] at hn ⊢
+  exact h1 _ (norm_pos_iff.1 hn)
 
 end RWSD

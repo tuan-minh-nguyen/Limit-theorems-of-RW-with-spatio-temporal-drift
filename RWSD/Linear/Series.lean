@@ -9,10 +9,10 @@ Let `R` be a matrix with `R A = A' R`. By `mulVec_walk_eq_sum` we have `R S_n = 
 martingale `M_n = ∑_{k ≤ n} Φ'(k)⁻¹ R U_k`.
 
 * `IsSumInL2 μ U B T`: the random vector `T` is the sum in `L²` of the series `∑_{k ≥ 1} B k U k`.
-* If the eigenvalues of `A'` have real parts greater than `1/2`, then `M_n` converges almost surely and in
-  `L²` to a random vector `M`, and `(R S_n - Φ'(n) M) / √n` is the sum of the unstable array.
+* If the eigenvalues of `A'` have real parts greater than `1/2`, then `M_n` converges almost surely
+  and in `L²` to a random vector `M`, and `(R S_n - Φ'(n) M) / √n` is the sum of the unstable array.
 * For the critical part, `L_n n^(-A') R S_n` differs from the sum of the critical array by a random
-  vector that tends to zero in `L²` (equation (4.53) of the manuscript). -/
+  vector that tends to zero in `L²` (equation (92) of the manuscript). -/
 
 public section
 
@@ -115,14 +115,15 @@ theorem isSumInL2_stableArray [IsProbabilityMeasure μ] (hm : MomentAssumption �
   ∑ k ∈ Finset.Icc 1 n, mulVec ((Phi A' k)⁻¹ * R) (noise X (linearDrift A X) k ω)
 
 /-- `R S_n = Φ'(n) M_n`. -/
-theorem mulVec_walk_eq (hR : R * A = A' * R) (hA' : ∀ z ∈ eigenvalues A', 0 < z.re) (n : ℕ) (ω : Ω) :
+theorem mulVec_walk_eq (hR : R * A = A' * R) (hA' : ∀ z ∈ eigenvalues A', 0 < z.re) (n : ℕ)
+    (ω : Ω) :
     mulVec R (walk X n ω) = mulVec (Phi A' n) (linearMartingale A A' R X n ω) := by
   rw [mulVec_walk_eq_sum hR hA' n ω, linearMartingale, mulVec_sum]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [mulVec_mulVec, Matrix.mul_assoc]
 
-/-- Equation (4.18): if the eigenvalues of `A'` have real parts greater than `1/2`, the martingale `M_n`
-converges almost surely and in `L²`. -/
+/-- Equation (72): if the eigenvalues of `A'` have real parts greater than `1/2`, the martingale
+`M_n` converges almost surely and in `L²`. -/
 theorem exists_tendsto_linearMartingale [IsProbabilityMeasure μ] (hm : MomentAssumption μ X)
     (h : LinearAssumption μ (history X hX) X A Sig) (R : Matrix ι (Fin d) ℝ)
     (hA' : ∀ z ∈ eigenvalues A', 1 / 2 < z.re) :
@@ -165,8 +166,8 @@ theorem exists_tendsto_linearMartingale [IsProbabilityMeasure μ] (hm : MomentAs
   refine (hMtail n).trans (le_of_eq (tsum_congr fun k ↦ ?_))
   rw [add_comm n k]
 
-/-- The random vector `(R S_n - Φ'(n) M) / √n` is the sum of the unstable array, where `M` is the limit of
-the martingale `M_n`. -/
+/-- The random vector `(R S_n - Φ'(n) M) / √n` is the sum of the unstable array, where `M` is the
+limit of the martingale `M_n`. -/
 theorem isSumInL2_unstableArray [IsProbabilityMeasure μ] (hm : MomentAssumption μ X)
     (h : LinearAssumption μ (history X hX) X A Sig) (hR : R * A = A' * R)
     (hA' : ∀ z ∈ eigenvalues A', 0 < z.re) {M : Ω → EuclideanSpace ℝ ι} (hM2 : MemLp M 2 μ)
@@ -228,7 +229,7 @@ theorem isSumInL2_unstableArray [IsProbabilityMeasure μ] (hm : MomentAssumption
             (((hMm.sub hM2).integrable_norm_pow two_ne_zero).const_mul _) (ae_of_all _ h5)
       _ = _ := integral_const_mul _ _
 
-/-- Equations (4.17) and (4.19) of the manuscript: `n^(-A') R S_n → Φ_∞ M` almost surely and in `L²`,
+/-- Equations (73) and (78) of the manuscript: `n^(-A') R S_n → Φ_∞ M` almost surely and in `L²`,
 where `Φ_∞` is the limit of `n^(-A') Φ'(n)`. -/
 theorem tendsto_natPow_neg_mulVec_walk [IsProbabilityMeasure μ] (hm : MomentAssumption μ X)
     (h : LinearAssumption μ (history X hX) X A Sig) (hR : R * A = A' * R)
@@ -291,11 +292,12 @@ theorem tendsto_natPow_neg_mulVec_walk [IsProbabilityMeasure μ] (hm : MomentAss
           rw [integral_add i1 i2, integral_const_mul, integral_const_mul]
           ring
 
-/-- Equation (4.24) of the manuscript: `(Φ'(n) - n^(A') Φ_∞) x / √n → 0`. -/
+/-- Equation (77) of the manuscript: `(Φ'(n) - n^(A') Φ_∞) x / √n → 0`. -/
 theorem tendsto_Phi_sub_natPow_mulVec (hA' : ∀ z ∈ eigenvalues A', z.re < 1) {Φ : Matrix ι ι ℝ}
     {C : ℝ} (hΦ : ∀ n : ℕ, 1 ≤ n → ‖natPow n (-A') * Phi A' n - Φ‖ ≤ C / n)
     (x : EuclideanSpace ℝ ι) :
-    Tendsto (fun n : ℕ ↦ (Real.sqrt n)⁻¹ • (mulVec (Phi A' n) x - mulVec (natPow n A') (mulVec Φ x)))
+    Tendsto (fun n : ℕ ↦
+      (Real.sqrt n)⁻¹ • (mulVec (Phi A' n) x - mulVec (natPow n A') (mulVec Φ x)))
       atTop (𝓝 0) := by
   obtain ⟨C', hC'0, hC'⟩ := exists_norm_natPow_le hA'
   have h1 : Tendsto (fun n : ℕ ↦ C' * C * ‖x‖ * (Real.sqrt n)⁻¹) atTop (𝓝 0) := by
@@ -323,7 +325,7 @@ theorem tendsto_Phi_sub_natPow_mulVec (hA' : ∀ z ∈ eigenvalues A', z.re < 1)
 
 /-! ### The critical part -/
 
-/-- Equation (4.53) of the manuscript: `L_n n^(-A') R S_n - ∑_{k ≤ n} B n k U_k → 0` in `L²` for the
+/-- Equation (92) of the manuscript: `L_n n^(-A') R S_n - ∑_{k ≤ n} B n k U_k → 0` in `L²` for the
 critical array. -/
 theorem tendsto_integral_center_sub [IsProbabilityMeasure μ] (hm : MomentAssumption μ X)
     (h : LinearAssumption μ (history X hX) X A Sig) (hR : R * A = A' * R)
@@ -387,7 +389,8 @@ theorem tendsto_integral_center_sub [IsProbabilityMeasure μ] (hm : MomentAssump
     rw [mul_pow, mul_pow, div_pow, Real.sq_sqrt (by positivity), h5]
     field_simp
   calc ∫ ω, ‖mulVec (L n * natPow n (-A') * R) (walk X n ω) -
-        ∑ k ∈ Finset.Icc 1 n, mulVec (centerArray A' L R n k) (noise X (linearDrift A X) k ω)‖ ^ 2 ∂μ
+        ∑ k ∈ Finset.Icc 1 n,
+          mulVec (centerArray A' L R n k) (noise X (linearDrift A X) k ω)‖ ^ 2 ∂μ
       = ∫ ω, ‖∑ k ∈ Finset.Icc 1 n, mulVec (E k) (noise X (linearDrift A X) k ω)‖ ^ 2 ∂μ := by
         simp only [h1]
     _ ≤ (∑ k ∈ Finset.Icc 1 n, ‖E k‖ ^ 2) * K := hD.integral_norm_sq_sum_mulVec_le hm hK E n

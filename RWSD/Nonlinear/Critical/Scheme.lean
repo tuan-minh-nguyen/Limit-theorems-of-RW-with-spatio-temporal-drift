@@ -45,7 +45,7 @@ structure DiffusionScheme (P : Measure Ω) (𝓕 : ℕ → Filtration ℕ m0) (�
   /-- The noise is bounded in `L^p` for some `p > 2`. -/
   noise_moment : ∃ p : ℝ, 2 < p ∧ ∃ K : ℝ, 0 ≤ K ∧ ∀ n ≥ 1, ∀ j ≥ n,
     Integrable (fun ω ↦ ‖U n (j + 1) ω‖ ^ p) P ∧ ∫ ω, ‖U n (j + 1) ω‖ ^ p ∂P ≤ K
-  /-- The process is bounded in `L²`; for the walk this is Lemma 3.3 of the manuscript. -/
+  /-- The process is bounded in `L²`; for the walk this is Lemma 2.3 of the manuscript. -/
   moment : ∃ K : ℝ, 0 ≤ K ∧ ∀ n ≥ 1, ∀ j ≥ n,
     Integrable (fun ω ↦ ‖G n j ω‖ ^ 2) P ∧ ∫ ω, ‖G n j ω‖ ^ 2 ∂P ≤ K
 

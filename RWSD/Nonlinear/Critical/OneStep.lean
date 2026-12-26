@@ -11,7 +11,7 @@ Let `f` be a test function and let `(G n j)` be a diffusion scheme. We show that
 `𝔼[f(G_{j+1}) - f(G_j) | ℱ_j] = ℒ f(G_j) / (j+1) + η_{j+1}`,
 
 where for every `ε > 0` the errors satisfy `𝔼‖η_{j+1}‖ ≤ ε / (j+1) + c_j` with a convergent series
-`∑ c_j` that does not depend on the row. This is the main step in the proof of Lemma 3.6 of the
+`∑ c_j` that does not depend on the row. This is the main step in the proof of Lemma 2.6 of the
 manuscript: `f(G_{j+1})` is expanded at `G_j` by Taylor's formula, and the conditional expectations
 of the terms of the first and the second order are computed. -/
 

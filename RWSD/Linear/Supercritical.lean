@@ -5,10 +5,11 @@ public import RWSD.Linear.SupercriticalCovariance
 
 /-! # Theorem 1.2(b): the supercritical case
 
-If the real parts of all eigenvalues of `A` are greater than `1/2`, then `n^(-A) S_n` converges almost surely
-and in `L²` to a non-degenerate random vector `W`, and `(S_n - n^A W) / √n` converges in distribution to
-`N(0, -Ξ)`, where `Ξ` is the solution of the Lyapunov equation `(I/2 - A) Ξ + Ξ (I/2 - Aᵀ) = Sig`. The
-fluctuations are the sums of the array `B n k = -n^(-1/2) Φ(n) Φ(k)⁻¹`, `k > n`. -/
+If the real parts of all eigenvalues of `A` are greater than `1/2`, then `n^(-A) S_n` converges
+almost surely and in `L²` to a non-degenerate random vector `W`, and `(S_n - n^A W) / √n` converges
+in distribution to `N(0, -Ξ)`, where `Ξ` is the solution of the Lyapunov equation
+`(I/2 - A) Ξ + Ξ (I/2 - Aᵀ) = Sig`. The fluctuations are the sums of the array
+`B n k = -n^(-1/2) Φ(n) Φ(k)⁻¹`, `k > n`. -/
 
 public section
 
@@ -34,16 +35,17 @@ theorem tendsto_eLpNorm_two_of_tendsto_integral {E : Type*} [NormedAddCommGroup 
 variable [IsProbabilityMeasure μ] {X : ℕ → Ω → Vec d} {hX : ∀ n, Measurable (X n)}
   {A Sig : Matrix (Fin d) (Fin d) ℝ}
 
-/-- **Theorem 1.2(b).** Let `lambdaMin A > 1/2`. There is a square integrable random vector `W` such that
-`Var ⟪v, W⟫ > 0` for all `v ≠ 0`, and `n^(-A) S_n → W` almost surely and in `L²`. The Lyapunov equation has a
-unique solution `Ξ`, the matrix `-Ξ` is positive definite, and `(S_n - n^A W) / √n` converges in
-distribution to `N(0, -Ξ)`. -/
+/-- **Theorem 1.2(b).** Let `lambdaMin A > 1/2`. There is a square integrable random vector `W` such
+that `Var ⟪v, W⟫ > 0` for all `v ≠ 0`, and `n^(-A) S_n → W` almost surely and in `L²`. The Lyapunov
+equation has a unique solution `Ξ`, the matrix `-Ξ` is positive definite, and `(S_n - n^A W) / √n`
+converges in distribution to `N(0, -Ξ)`. -/
 theorem exists_tendsto_supercritical (hm : MomentAssumption μ X)
     (h : LinearAssumption μ (history X hX) X A Sig) (hA : 1 / 2 < lambdaMin A) :
     ∃ W : Ω → Vec d, Measurable W ∧ MemLp W 2 μ ∧
       (∀ v : Vec d, v ≠ 0 → 0 < Var[fun ω ↦ ⟪v, W ω⟫; μ]) ∧
       (∀ᵐ ω ∂μ, Tendsto (fun n ↦ mulVec (natPow n (-A)) (walk X n ω)) atTop (𝓝 (W ω))) ∧
-      Tendsto (fun n ↦ eLpNorm (fun ω ↦ mulVec (natPow n (-A)) (walk X n ω) - W ω) 2 μ) atTop (𝓝 0) ∧
+      Tendsto (fun n ↦ eLpNorm (fun ω ↦ mulVec (natPow n (-A)) (walk X n ω) - W ω) 2 μ) atTop
+        (𝓝 0) ∧
       ∃ Ξ : Matrix (Fin d) (Fin d) ℝ, (-Ξ).PosDef ∧ lyapunov A Ξ = Sig ∧
         (∀ Ξ' : Matrix (Fin d) (Fin d) ℝ, lyapunov A Ξ' = Sig → Ξ' = Ξ) ∧
         TendstoInDistribution
@@ -88,7 +90,8 @@ theorem exists_tendsto_supercritical (hm : MomentAssumption μ X)
   have hclt := harr.tendstoInDistribution (h.isNoise hm) h.posDef.posSemidef
     (fun n ↦ (hsum n).memLp_two) fun n ↦ (hsum n).tendsto
   have hwalkm : ∀ n, Measurable (walk X n) := measurable_walk hX
-  have hSm : ∀ n, MemLp (fun ω ↦ mulVec (natPow n (-A)) (walk X n ω) - mulVec Φ (M ω)) 2 μ := fun n ↦
+  have hSm : ∀ n, MemLp (fun ω ↦ mulVec (natPow n (-A)) (walk X n ω) - mulVec Φ (M ω)) 2 μ :=
+    fun n ↦
     ((mulVecCLM (natPow n (-A))).comp_memLp' (hm.memLp_two_walk hX n)).sub hW2
   refine ⟨fun ω ↦ mulVec Φ (M ω), hWm, hW2, hvar, hae,
     tendsto_eLpNorm_two_of_tendsto_integral hSm hL2, -Ξ, ?_, ?_, ?_, ?_⟩

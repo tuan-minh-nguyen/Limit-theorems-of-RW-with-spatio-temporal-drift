@@ -9,8 +9,8 @@ Let `γ = (1 - β) / (1 - α)`. The rescaled walk `G_n = n^(-γ) S_n` satisfies
 
 `G_{n+1} = G_n + (F(G_n) + R_n) / (n+1) + U_{n+1} / (n+1)^γ`, where `F(x) = -γ x + H(x)`
 
-and `‖R_n‖ ≤ (‖G_n‖ + ‖G_n‖^α) / n`. On the critical line `β = (α+1)/2` we have `γ = 1/2`, and this is the
-recursion (3.7) of the manuscript; below the critical line it is the recursion (3.23). -/
+and `‖R_n‖ ≤ (‖G_n‖ + ‖G_n‖^α) / n`. On the critical line `β = (α+1)/2` we have `γ = 1/2`, and this
+is the recursion (11) of the manuscript; below the critical line it is the recursion (40). -/
 
 public section
 

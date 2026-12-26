@@ -5,7 +5,7 @@ public import Mathlib.Probability.Process.Stopping
 
 /-! # Sums over random windows
 
-This file prepares the verification of Aldous' tightness criterion in the proof of Lemma 3.4 of the
+This file prepares the verification of Aldous' tightness criterion in the proof of Lemma 2.4 of the
 manuscript. Let `(G n j)` be a diffusion scheme, and let `A_j`, `j ≥ n`, be events of the row `n`
 such that `A_j` belongs to the past at the time `j` and `∑_j 1_{A_j} / (j+1) ≤ δ`. The main example
 is `A_j = {σ ≤ j < τ}` with two stopping times `σ ≤ τ` such that `t_τ - t_σ ≤ δ`. We estimate the

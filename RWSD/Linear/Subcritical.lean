@@ -5,9 +5,9 @@ public import RWSD.Linear.SubcriticalCovariance
 
 /-! # Theorem 1.2(a): the subcritical case
 
-If the real parts of all eigenvalues of `A` are less than `1/2`, then `S_n / √n` converges in distribution to
-`N(0, Ξ)`, where `Ξ` is the unique solution of the Lyapunov equation
-`(I/2 - A) Ξ + Ξ (I/2 - Aᵀ) = Sig`. The proof applies Lemma 4.2 to the array
+If the real parts of all eigenvalues of `A` are less than `1/2`, then `S_n / √n` converges in
+distribution to `N(0, Ξ)`, where `Ξ` is the unique solution of the Lyapunov equation
+`(I/2 - A) Ξ + Ξ (I/2 - Aᵀ) = Sig`. The proof applies Lemma 3.2 to the array
 `B n k = n^(-1/2) Φ(n) Φ(k)⁻¹`, `k ≤ n`. -/
 
 public section
@@ -20,8 +20,8 @@ namespace RWSD
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} {d : ℕ} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {X : ℕ → Ω → Vec d} {hX : ∀ n, Measurable (X n)} {A Sig : Matrix (Fin d) (Fin d) ℝ}
 
-/-- **Theorem 1.2(a).** Let `lambdaMax A < 1/2`. The Lyapunov equation has a unique solution `Ξ`, it is
-positive definite, and `S_n / √n` converges in distribution to `N(0, Ξ)`. -/
+/-- **Theorem 1.2(a).** Let `lambdaMax A < 1/2`. The Lyapunov equation has a unique solution `Ξ`, it
+is positive definite, and `S_n / √n` converges in distribution to `N(0, Ξ)`. -/
 theorem exists_tendstoInDistribution_subcritical (hm : MomentAssumption μ X)
     (h : LinearAssumption μ (history X hX) X A Sig) (hA : lambdaMax A < 1 / 2) :
     ∃ Ξ : Matrix (Fin d) (Fin d) ℝ, Ξ.PosDef ∧ lyapunov A Ξ = Sig ∧

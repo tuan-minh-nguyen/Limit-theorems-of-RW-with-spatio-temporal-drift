@@ -6,11 +6,11 @@ public import Mathlib.NumberTheory.Harmonic.Bounds
 
 /-! # The array for the critical part and the mixed covariances
 
-Suppose that `‖L_n k^(-A')‖ ≤ C / √(k log n)` for `1 ≤ k ≤ n` and `n ≥ 3`. This is the estimate (4.42) of the
-manuscript with `L_n = D_n⁻¹`. We show that the array `B n k = L_n k^(-A') R`, `k ≤ n`, satisfies the
-hypotheses of Lemma 4.2, and that the mixed covariances of this array and of the stable array tend to zero.
-As in the manuscript, the sum is split at `k = δ n`, and the Cauchy–Schwarz inequality is applied to both
-parts (equations (4.49) and (4.50)). -/
+Suppose that `‖L_n k^(-A')‖ ≤ C / √(k log n)` for `1 ≤ k ≤ n` and `n ≥ 3`. This is the estimate (83)
+of the manuscript with `L_n = D_n⁻¹`. We show that the array `B n k = L_n k^(-A') R`, `k ≤ n`,
+satisfies the hypotheses of Lemma 3.2, and that the mixed covariances of this array and of the
+stable array tend to zero. As in the manuscript, the sum is split at `k = δ n`, and the
+Cauchy–Schwarz inequality is applied to both parts (equations (89) and (90)). -/
 
 public section
 
@@ -27,7 +27,7 @@ variable {d : ℕ} {Sig : Matrix (Fin d) (Fin d) ℝ} {ι ι' κ : Type*} [Finty
     (R : Matrix ι (Fin d) ℝ) (n k : ℕ) : Matrix κ (Fin d) ℝ :=
   if 3 ≤ n ∧ k ≤ n then L n * natPow k (-A') * R else 0
 
-/-- The estimate (4.42) of the manuscript for the normalising matrices `L_n`. -/
+/-- The estimate (83) of the manuscript for the normalising matrices `L_n`. -/
 @[expose] def HasCriticalBound (A' : Matrix ι ι ℝ) (L : ℕ → Matrix κ ι ℝ) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∀ n k : ℕ, 3 ≤ n → 1 ≤ k → k ≤ n →
     ‖L n * natPow k (-A')‖ ≤ C / Real.sqrt (k * Real.log n)
@@ -72,7 +72,7 @@ theorem centerArray_eq_zero_of_lt_three (R : Matrix ι (Fin d) ℝ) {n : ℕ} (h
   if_neg fun h ↦ absurd h.1 (not_le.2 hn)
 
 omit [DecidableEq κ] in
-/-- Equation (4.43): the squares of the norms of the critical array are bounded. -/
+/-- Equation (84): the squares of the norms of the critical array are bounded. -/
 theorem HasCriticalBound.exists_sum_norm_sq_le (hL : HasCriticalBound A' L)
     (R : Matrix ι (Fin d) ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, ∑ k ∈ Finset.Icc 1 n, ‖centerArray A' L R n k‖ ^ 2 ≤ C := by
@@ -99,7 +99,7 @@ theorem HasCriticalBound.exists_sum_norm_sq_le (hL : HasCriticalBound A' L)
         field_simp
 
 omit [DecidableEq κ] in
-/-- The critical array satisfies the hypotheses of Lemma 4.2. -/
+/-- The critical array satisfies the hypotheses of Lemma 3.2. -/
 theorem isWeightArray_centerArray (hL : HasCriticalBound A' L) (R : Matrix ι (Fin d) ℝ)
     {S : Matrix κ κ ℝ} (hS : Tendsto (fun n : ℕ ↦ ∑ k ∈ Finset.Icc 1 n,
       (L n * natPow k (-A')) * (R * Sig * R.transpose) * (L n * natPow k (-A')).transpose) atTop
@@ -139,7 +139,7 @@ theorem isWeightArray_centerArray (hL : HasCriticalBound A' L) (R : Matrix ι (F
 /-! ### The mixed covariances -/
 
 omit [DecidableEq κ] in
-/-- The second estimate in (4.49): for `1 ≤ m ≤ n` and `n ≥ 3`,
+/-- The second estimate in (89): for `1 ≤ m ≤ n` and `n ≥ 3`,
 `∑_{m < k ≤ n} ‖B n k‖² ≤ C (log n - log m) / log n`. -/
 theorem HasCriticalBound.exists_sum_Ioc_norm_sq_le (hL : HasCriticalBound A' L)
     (R : Matrix ι (Fin d) ℝ) :
@@ -183,7 +183,7 @@ theorem norm_sum_mul_mul_transpose_le (s : Finset ℕ) (M : ℕ → Matrix ι (F
         gcongr
         exact Real.sum_mul_le_sqrt_mul_sqrt _ _ _
 
-/-- Equation (4.50): the mixed covariances of the stable and of the critical array tend to zero. -/
+/-- Equation (90): the mixed covariances of the stable and of the critical array tend to zero. -/
 theorem tendsto_mixed_stable_center {A₁ : Matrix ι' ι' ℝ} (R₁ : Matrix ι' (Fin d) ℝ)
     (h₁ : ∀ z ∈ eigenvalues A₁, 0 < z.re) (h₁' : ∀ z ∈ eigenvalues A₁, z.re < 1 / 2)
     (hL : HasCriticalBound A' L) (R : Matrix ι (Fin d) ℝ) :
@@ -260,7 +260,8 @@ theorem tendsto_mixed_stable_center {A₁ : Matrix ι' ι' ℝ} (R₁ : Matrix �
       exact h3.mono_left nhdsWithin_le_nhds
     have h3 := (((h2.const_mul C₁).sqrt.mul_const (Real.sqrt C₂)).const_mul ‖Sig‖)
     simpa using h3
-  have h1 : ∀ᶠ δ : ℝ in 𝓝[>] 0, δ < 1 := eventually_nhdsWithin_of_eventually_nhds (gt_mem_nhds one_pos)
+  have h1 : ∀ᶠ δ : ℝ in 𝓝[>] 0, δ < 1 :=
+    eventually_nhdsWithin_of_eventually_nhds (gt_mem_nhds one_pos)
   obtain ⟨δ, hδε, hδ1, hδ0⟩ := ((hδ.eventually (gt_mem_nhds (half_pos hε))).and
     (h1.and self_mem_nhdsWithin)).exists
   have hn : Tendsto (fun n : ℕ ↦ ‖Sig‖ * (Real.sqrt C₁ *

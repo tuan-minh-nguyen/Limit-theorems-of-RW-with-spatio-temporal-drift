@@ -6,10 +6,10 @@ public import RWSD.Probability.MultivariateCLT
 
 /-! # Weighted sums of martingale differences
 
-This file contains Lemma 4.2 of the manuscript: a central limit theorem for the sums
-`∑ k, B n k U k`, where `(U k)` is a sequence of martingale differences in `ℝ^d` with bounded moments
-of an order `p > 2` whose conditional covariance matrices converge to `Sig` in `L¹`, and `B n k` are
-deterministic matrices. -/
+This file contains Lemma 3.2 of the manuscript: a central limit theorem for the sums
+`∑ k, B n k U k`, where `(U k)` is a sequence of martingale differences in `ℝ^d` with bounded
+moments of an order `p > 2` whose conditional covariance matrices converge to `Sig` in `L¹`, and
+`B n k` are deterministic matrices. -/
 
 public section
 
@@ -171,7 +171,7 @@ theorem tendsto_sum_cov (h : IsNoise μ ℱ U Sig) : Tendsto (fun k ↦ ∑ q : 
     fun q _ ↦ h.tendsto_cov q.1 q.2
   simpa using h1
 
-/-- **Lemma 4.2** of the manuscript for finite sums. If the matrices `B n k`, `1 ≤ k ≤ r n`, are
+/-- **Lemma 3.2** of the manuscript for finite sums. If the matrices `B n k`, `1 ≤ k ≤ r n`, are
 uniformly small, the sums of the squares of their norms are bounded, and
 `∑ k, B n k Sig (B n k)ᵀ → S`, then `∑ k, B n k U k` converges in distribution to `N(0, S)`. -/
 theorem tendstoInDistribution_sum [IsProbabilityMeasure μ] (h : IsNoise μ ℱ U Sig)
@@ -409,7 +409,7 @@ theorem _root_.RWSD.norm_mul_mul_transpose_le (B : Matrix κ (Fin d) ℝ)
         exact Matrix.l2_opNorm_mul _ _
     _ = ‖B‖ ^ 2 * ‖Sig‖ := by ring
 
-/-- **Lemma 4.2** of the manuscript for infinite series. For every `n` the series
+/-- **Lemma 3.2** of the manuscript for infinite series. For every `n` the series
 `∑ k ≥ 1, B n k U k` converges in `L²` to `T n`. If the matrices `B n k` are uniformly small, the
 sums of the squares of their norms are bounded, and `∑ k ≥ 1, B n k Sig (B n k)ᵀ → S`, then `T n`
 converges in distribution to `N(0, S)`. -/

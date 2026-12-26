@@ -5,13 +5,14 @@ public import RWSD.Linear.Critical
 
 /-! # The normalising matrices in the critical case
 
-Suppose that `A = Q J Q⁻¹`, where `J` is a complex matrix in Jordan form whose eigenvalues have the real part
-`1/2`. The manuscript uses the matrices `D_n = Q diag((log n)^(m_r - 1/2), …, (log n)^(1/2)) Q⁻¹`.
+Suppose that `A = Q J Q⁻¹`, where `J` is a complex matrix in Jordan form whose eigenvalues have the
+real part `1/2`. The manuscript uses the matrices
+`D_n = Q diag((log n)^(m_r - 1/2), …, (log n)^(1/2)) Q⁻¹`.
 
-* If `D_n` is a real matrix, we show that `L_n = D_n⁻¹` satisfies the estimate (4.42) and that the covariances
-  of the critical array converge to `Ξ_c = Q 𝒱 Q*` (equation (4.48)).
-* For a general matrix `Q` the matrix `D_n` is complex. We then consider the real and the imaginary parts of
-  `D_n⁻¹`, that is, the matrix `L_n = (Re D_n⁻¹; Im D_n⁻¹)`. -/
+* If `D_n` is a real matrix, we show that `L_n = D_n⁻¹` satisfies the estimate (83) and that the
+  covariances of the critical array converge to `Ξ_c = Q 𝒱 Q*` (equation (88)).
+* For a general matrix `Q` the matrix `D_n` is complex. We then consider the real and the imaginary
+  parts of `D_n⁻¹`, that is, the matrix `L_n = (Re D_n⁻¹; Im D_n⁻¹)`. -/
 
 public section
 
@@ -22,8 +23,8 @@ namespace RWSD
 
 variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
 
-/-- `A = Q J Q⁻¹`, where `J` is the matrix in Jordan form with the blocks `lam r I + N` of size `m r`, and
-`Re (lam r) = 1/2` for all `r`. The matrix `Q'` is the inverse of `Q`. -/
+/-- `A = Q J Q⁻¹`, where `J` is the matrix in Jordan form with the blocks `lam r I + N` of size
+`m r`, and `Re (lam r) = 1/2` for all `r`. The matrix `Q'` is the inverse of `Q`. -/
 structure IsCriticalJordanForm {R : ℕ} (A : Matrix ι ι ℝ) (m : Fin R → ℕ) (lam : Fin R → ℂ)
     (Q : Matrix ι (Σ r, Fin (m r)) ℂ) (Q' : Matrix (Σ r, Fin (m r)) ι ℂ) : Prop where
   mul_inv : Q * Q' = 1
@@ -35,7 +36,7 @@ variable {R : ℕ} {A : Matrix ι ι ℝ} {m : Fin R → ℕ} {lam : Fin R → �
   {Q : Matrix ι (Σ r, Fin (m r)) ℂ} {Q' : Matrix (Σ r, Fin (m r)) ι ℂ}
 
 omit [DecidableEq κ] in
-/-- Bounds for the entries give the estimate (4.42). -/
+/-- Bounds for the entries give the estimate (83). -/
 theorem hasCriticalBound_of_entry_le {L : ℕ → Matrix κ ι ℝ} {C : ℝ} (hC0 : 0 ≤ C)
     (h : ∀ n k : ℕ, 3 ≤ n → 1 ≤ k → k ≤ n → ∀ i j,
       |(L n * natPow k (-A)) i j| ≤ C / Real.sqrt (k * Real.log n)) : HasCriticalBound A L := by
@@ -56,8 +57,8 @@ theorem logScale_mul_inv (m : Fin R → ℕ) {n : ℕ} (hn : 3 ≤ n) :
   have h1 : 0 < Real.log n := one_pos.trans (one_lt_log hn)
   exact_mod_cast (Real.rpow_pos_of_pos h1 _).ne'
 
-/-- If `Q'` is the inverse of `Q`, then `(Q S Q')⁻¹ = Q S⁻¹ Q'`. This holds for singular matrices `S` as well,
-where the inverse is zero by convention. -/
+/-- If `Q'` is the inverse of `Q`, then `(Q S Q')⁻¹ = Q S⁻¹ Q'`. This holds for singular matrices
+`S` as well, where the inverse is zero by convention. -/
 theorem inv_mul_mul (hQ : Q * Q' = 1) (hQ' : Q' * Q = 1)
     (S : Matrix (Σ r, Fin (m r)) (Σ r, Fin (m r)) ℂ) : (Q * S * Q')⁻¹ = Q * S⁻¹ * Q' := by
   by_cases hS : IsUnit S.det
@@ -105,7 +106,7 @@ theorem map_inv_eq_of_map_eq (hJ : IsCriticalJordanForm A m lam Q Q') {D : Matri
         rw [h1, Matrix.mul_one]
     _ = Q * (logScale m n)⁻¹ * Q' := by rw [← Matrix.mul_assoc, h3, Matrix.one_mul]
 
-/-- Equation (4.42) of the manuscript for real matrices `D_n`. -/
+/-- Equation (83) of the manuscript for real matrices `D_n`. -/
 theorem hasCriticalBound_inv (hJ : IsCriticalJordanForm A m lam Q Q') {D : ℕ → Matrix ι ι ℝ}
     (hD : ∀ n, (D n).map (algebraMap ℝ ℂ) = Q * logScale m n * Q') :
     HasCriticalBound A fun n ↦ (D n)⁻¹ := by
@@ -188,8 +189,8 @@ theorem reImRows_mul (Z : Matrix κ ι ℂ) (P : Matrix ι ι ℝ) :
     reImRows Z * P = reImRows (Z * P.map (algebraMap ℝ ℂ)) := by
   rw [reImRows, reImRows, Matrix.fromRows_mul, map_re_mul_map, map_im_mul_map]
 
-/-- The covariance matrix of the real vector `(Re Z, Im Z)`, where `Z` is a centred complex random vector with
-`𝔼[Z Z*] = C` and `𝔼[Z Zᵀ] = P`. -/
+/-- The covariance matrix of the real vector `(Re Z, Im Z)`, where `Z` is a centred complex random
+vector with `𝔼[Z Z*] = C` and `𝔼[Z Zᵀ] = P`. -/
 @[expose] noncomputable def reImCov (C P : Matrix ι ι ℂ) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ :=
   Matrix.fromBlocks ((1 / 2 : ℝ) • (C + P).map Complex.re) ((1 / 2 : ℝ) • (P - C).map Complex.im)
     ((1 / 2 : ℝ) • (C + P).map Complex.im) ((1 / 2 : ℝ) • (C - P).map Complex.re)
@@ -206,18 +207,19 @@ theorem reImRows_mul_mul_transpose (Z : Matrix ι ι ℂ) (K : Matrix ι ι ℝ)
   have h2 : ∀ i j, (Z * K.map (algebraMap ℝ ℂ) * Z.transpose) i j =
       ∑ b, ∑ a, Z i a * (K a b : ℂ) * Z j b := fun i j ↦ by
     simp [Matrix.mul_apply, Finset.sum_mul]
-  rw [reImRows, reImCov, Matrix.transpose_fromRows, Matrix.fromRows_mul, Matrix.fromRows_mul_fromCols]
+  rw [reImRows, reImCov, Matrix.transpose_fromRows, Matrix.fromRows_mul,
+    Matrix.fromRows_mul_fromCols]
   congr 1 <;> ext i j <;>
     simp only [Matrix.mul_apply, Matrix.map_apply, Matrix.transpose_apply, Matrix.smul_apply,
       Matrix.add_apply, Matrix.sub_apply, h1, h2, Complex.add_re, Complex.sub_re, Complex.add_im,
       Complex.sub_im, Complex.re_sum, Complex.im_sum, smul_eq_mul, Finset.sum_mul,
       ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib, Finset.mul_sum] <;>
     refine Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl fun a _ ↦ ?_ <;>
-    simp only [Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.conj_re,
-      Complex.conj_im] <;>
+    simp only [Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+      Complex.conj_re, Complex.conj_im] <;>
     ring
 
-/-- Equation (4.42) of the manuscript for the real and the imaginary parts of `D_n⁻¹`. -/
+/-- Equation (83) of the manuscript for the real and the imaginary parts of `D_n⁻¹`. -/
 theorem hasCriticalBound_reImRows (hJ : IsCriticalJordanForm A m lam Q Q') :
     HasCriticalBound A fun n ↦ reImRows (invScale m Q Q' n) := by
   obtain ⟨C, hC0, hC⟩ := exists_norm_critical_le hJ.re_eq hJ.mul_inv hJ.inv_mul hJ.eq_mul

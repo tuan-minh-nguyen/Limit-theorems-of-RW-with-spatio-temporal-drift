@@ -9,7 +9,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Let `z` be a complex number with `Re z = 1`, and let `q ∈ ℕ`. We show that
 `∑_{k=1}^n k^(-z) (log k)^q` is `(log n)^(q+1) / (q+1) + O(1)` if `z = 1`, and `O(1 + (log n)^q)` if
-`z ≠ 1`. This is the estimate of the logarithmic sums in the critical case in Section 4 of the
+`z ≠ 1`. This is the estimate of the logarithmic sums in the critical case in Section 3 of the
 manuscript, where `z = 1 + iω`.
 
 The derivative of `t^(-z) (log t)^q` is `O(t^(-3/2))`, and hence the sum differs from the integral

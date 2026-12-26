@@ -62,6 +62,7 @@ public import RWSD.Nonlinear.Critical.WeakSolution
 public import RWSD.Nonlinear.CriticalWalk
 public import RWSD.Nonlinear.Excursion
 public import RWSD.Nonlinear.Growth
+public import RWSD.Nonlinear.LimitEquation
 public import RWSD.Nonlinear.LimitPoints
 public import RWSD.Nonlinear.OnCritical
 public import RWSD.Nonlinear.Rescaled

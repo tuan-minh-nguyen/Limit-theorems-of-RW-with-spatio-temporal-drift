@@ -6,13 +6,14 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-! # The matrices in the linear case
 
-* `Phi A n` is the product `Φ(n) = ∏_{j=1}^{n-1} (I + A/j)` of Section 4 of the manuscript.
+* `Phi A n` is the product `Φ(n) = ∏_{j=1}^{n-1} (I + A/j)` of Section 3 of the manuscript.
 * `lyapunov A Ξ` is the matrix `(I/2 - A) Ξ + Ξ (I/2 - Aᵀ)` in the Lyapunov equation of Theorem 1.2.
-* `jordanMatrix m lam` is the complex matrix in Jordan form whose blocks are `lam r I + N`, where `N` is
-  the nilpotent matrix of size `m r` with ones on the superdiagonal. The rows and columns are indexed by
-  the pairs `⟨r, i⟩` with `i : Fin (m r)`, so that `i` runs from `0` to `m r - 1`.
-* `logScale m n` is the diagonal matrix with the entries `(log n)^(m_r - 1/2), …, (log n)^(1/2)` in the
-  block `r`. In the row `⟨r, i⟩` the exponent is `coIndex i + 1/2`, where `coIndex i = m_r - 1 - i`.
+* `jordanMatrix m lam` is the complex matrix in Jordan form whose blocks are `lam r I + N`, where
+  `N` is the nilpotent matrix of size `m r` with ones on the superdiagonal. The rows and columns are
+  indexed by the pairs `⟨r, i⟩` with `i : Fin (m r)`, so that `i` runs from `0` to `m r - 1`.
+* `logScale m n` is the diagonal matrix with the entries `(log n)^(m_r - 1/2), …, (log n)^(1/2)` in
+  the block `r`. In the row `⟨r, i⟩` the exponent is `coIndex i + 1/2`, where
+  `coIndex i = m_r - 1 - i`.
 * `criticalMatrix m lam K` is the matrix `𝒱` of Theorem 1.3, where `K` stands for the matrix
   `Q⁻¹ P_c Σ P_cᵀ (Q⁻¹)*`. -/
 
@@ -52,15 +53,15 @@ def jordanMatrix (m : Fin R → ℕ) (lam : Fin R → ℂ) :
     Matrix (Σ r, Fin (m r)) (Σ r, Fin (m r)) ℂ :=
   Matrix.blockDiagonal' fun r ↦ jordanBlock (m r) (lam r)
 
-/-- The diagonal matrix with the entries `(log n)^(m_r - 1/2), …, (log n)^(3/2), (log n)^(1/2)` in the
-block `r`. -/
+/-- The diagonal matrix with the entries `(log n)^(m_r - 1/2), …, (log n)^(3/2), (log n)^(1/2)` in
+the block `r`. -/
 noncomputable def logScale (m : Fin R → ℕ) (n : ℕ) :
     Matrix (Σ r, Fin (m r)) (Σ r, Fin (m r)) ℂ :=
   Matrix.diagonal fun q ↦ ((Real.log n ^ ((coIndex q.2 : ℝ) + 1 / 2) : ℝ) : ℂ)
 
 /-- The matrix `𝒱` of Theorem 1.3 of the manuscript: with `p = m_r - i` and `q = m_s - j` for the
-indices `i, j` counted from one, its entry is `(-1)^(p+q) / (p! q! (p+q+1))` times the entry of `K` at the
-last indices of the blocks `r` and `s` if `lam r = lam' s`, and `0` otherwise. In the theorem
+indices `i, j` counted from one, its entry is `(-1)^(p+q) / (p! q! (p+q+1))` times the entry of `K`
+at the last indices of the blocks `r` and `s` if `lam r = lam' s`, and `0` otherwise. In the theorem
 `lam' = lam`. -/
 noncomputable def criticalMatrix (m : Fin R → ℕ) (lam lam' : Fin R → ℂ)
     (K : Matrix (Σ r, Fin (m r)) (Σ r, Fin (m r)) ℂ) :

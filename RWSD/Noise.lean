@@ -167,6 +167,13 @@ theorem MomentAssumption.memLp_two [IsProbabilityMeasure μ] (hm : MomentAssumpt
   exact MemLp.mono_exponent ⟨(hX n).aestronglyMeasurable, (hK n hn).trans_lt ENNReal.coe_lt_top⟩
     hp.le
 
+/-- The walk is square integrable. -/
+theorem MomentAssumption.memLp_two_walk [IsProbabilityMeasure μ] (hm : MomentAssumption μ X)
+    (hX : ∀ n, Measurable (X n)) (n : ℕ) : MemLp (walk X n) 2 μ := by
+  have h : walk X n = fun ω ↦ ∑ k ∈ Finset.Icc 1 n, X k ω := rfl
+  rw [h]
+  exact memLp_finsetSum _ fun k hk ↦ hm.memLp_two hX (Finset.mem_Icc.1 hk).1
+
 theorem IsDrift.memLp_two_drift [IsProbabilityMeasure μ] (h : IsDrift μ X hX D)
     (hm : MomentAssumption μ X) (n : ℕ) : MemLp (D n) 2 μ :=
   ⟨((h.measurable n).mono ((history X hX).le n) le_rfl).aestronglyMeasurable,
@@ -225,7 +232,8 @@ theorem IsDrift.condExp_noise_mul [IsProbabilityMeasure μ] (h : IsDrift μ X hX
   have hD2 : ∀ i, MemLp (fun ω ↦ D n ω i) 2 μ := fun i ↦
     (EuclideanSpace.proj (𝕜 := ℝ) i).comp_memLp' (h.memLp_two_drift hm n)
   have hDm : ∀ i, StronglyMeasurable[history X hX n] (fun ω ↦ D n ω i) := fun i ↦
-    ((EuclideanSpace.proj (𝕜 := ℝ) i).continuous.measurable.comp (h.measurable n)).stronglyMeasurable
+    ((EuclideanSpace.proj (𝕜 := ℝ) i).continuous.measurable.comp
+      (h.measurable n)).stronglyMeasurable
   have hc : ∀ i, μ[fun ω ↦ X (n + 1) ω i | history X hX n] =ᵐ[μ] fun ω ↦ D n ω i := fun i ↦ by
     have h1 := (EuclideanSpace.proj (𝕜 := ℝ) i).comp_condExp_comm (m := history X hX n)
       ((hm.memLp_two hX n.succ_pos).integrable one_le_two)

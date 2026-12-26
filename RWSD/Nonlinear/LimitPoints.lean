@@ -8,14 +8,15 @@ public import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
 
 /-! # Convergence of the norm below the critical line
 
-Let `2β - 1 < α ≤ β < 1`, `γ = (1 - β) / (1 - α)` and `G_n = n^(-γ) S_n`. We show that `V_n = ‖G_n‖²`
-satisfies the recursion of Lemma 3.9 of the manuscript,
+Let `2β - 1 < α ≤ β < 1`, `γ = (1 - β) / (1 - α)` and `G_n = n^(-γ) S_n`. We show that
+`V_n = ‖G_n‖²` satisfies the recursion of Lemma 2.9 of the manuscript,
 
 `V_{n+1} = V_n + h(V_n) / (n+1) + Q_{n+1} - Q_n` with `h(v) = 2 v^((α+1)/2) - 2 γ v`,
 
-where `Q_n` converges almost surely on the events `{‖G_n‖ ≤ m n^ε for all n ≥ 1}`. The increments of `V_n`
-tend to zero on these events (Lemma 3.10), and the pathwise results of `RWSD.Nonlinear.Excursion` show
-that `V_n` converges to `0` or to `r²`, where `r = γ^(-1/(1-α))` (Proposition 3.13). -/
+where `Q_n` converges almost surely on the events `{‖G_n‖ ≤ m n^ε for all n ≥ 1}`. The increments of
+`V_n` tend to zero on these events (Lemma 2.10), and the pathwise results of
+`RWSD.Nonlinear.Excursion` show that `V_n` converges to `0` or to `r²`, where `r = γ^(-1/(1-α))`
+(Proposition 2.13). -/
 
 public section
 
@@ -128,7 +129,8 @@ noncomputable def noiseFactor (α γ : ℝ) (n : ℕ) (x : Vec d) : Vec d :=
   (2 * ((n : ℝ) + 1) ^ (-γ)) •
     (x + ((n : ℝ) + 1)⁻¹ • (rescaledField α γ x + remainder α γ n x))
 
-/-- The part of the remainder in the recursion for the squared norm that depends only on `x = G_n`. -/
+/-- The part of the remainder in the recursion for the squared norm that depends only on `x = G_n`.
+-/
 noncomputable def driftError (α γ : ℝ) (n : ℕ) (x : Vec d) : ℝ :=
   2 * ((n : ℝ) + 1)⁻¹ * ⟪x, remainder α γ n x⟫ +
     ((n : ℝ) + 1)⁻¹ ^ 2 * ‖rescaledField α γ x + remainder α γ n x‖ ^ 2
@@ -161,7 +163,8 @@ theorem norm_noiseFactor_le {α γ : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) (hγ0
     (hn : 1 ≤ n) (x : Vec d) :
     ‖noiseFactor α γ n x‖ ≤ 2 * ((n : ℝ) + 1) ^ (-γ) * (2 + 5 * ‖x‖) := by
   have h1 := norm_rescaledField_add_remainder_le hα hα1 hγ0 hγ1 hn x
-  have h2 : ((n : ℝ) + 1)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith [(Nat.cast_nonneg n : (0:ℝ) ≤ n)])
+  have h2 : ((n : ℝ) + 1)⁻¹ ≤ 1 :=
+    inv_le_one_of_one_le₀ (by linarith [(Nat.cast_nonneg n : (0:ℝ) ≤ n)])
   rw [noiseFactor, norm_smul, Real.norm_of_nonneg (by positivity)]
   gcongr
   calc ‖x + ((n : ℝ) + 1)⁻¹ • (rescaledField α γ x + remainder α γ n x)‖
@@ -206,7 +209,7 @@ theorem abs_driftError_le {α γ : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) (hγ0 :
         gcongr
         nlinarith
 
-/-- The recursion (3.25) for the squared norm of the rescaled walk. -/
+/-- Equation (45), the recursion for the squared norm of the rescaled walk. -/
 theorem norm_sq_rescaled_succ {α β γ : ℝ} (hα : 0 < α) (hγ : γ * (1 - α) = 1 - β) {n : ℕ}
     (hn : 1 ≤ n) (ω : Ω) :
     ‖rescaled γ X (n + 1) ω‖ ^ 2 = ‖rescaled γ X n ω‖ ^ 2 +
@@ -295,10 +298,10 @@ theorem IsDrift.ae_exists_tendsto_sum_inner [IsProbabilityMeasure μ] {hX : ∀ 
   rw [Finset.range_eq_Ico, Finset.sum_Ico_add' (fun k ↦ ξ k ω) 0 n 1, zero_add]
   rfl
 
-/-! ### Lemma 3.9 -/
+/-! ### Lemma 2.9 -/
 
-/-- The process `Q_n` of Lemma 3.9: the sum of the martingale differences and of the remainders in the
-recursion for the squared norm. -/
+/-- The process `Q_n` of Lemma 2.9: the sum of the martingale differences and of the remainders in
+the recursion for the squared norm. -/
 noncomputable def pathNoise (α β γ : ℝ) (X : ℕ → Ω → Vec d) (n : ℕ) (ω : Ω) : ℝ :=
   ∑ k ∈ Finset.Ico 1 n,
     (⟪noiseFactor α γ k (rescaled γ X k ω), noise X (nonlinearDrift α β X) (k + 1) ω⟫ +
@@ -328,7 +331,7 @@ theorem IsDrift.ae_summable_noise_sq {D : ℕ → Ω → Vec d} (h : IsDrift μ 
   gcongr
   exact hK _
 
-/-- **Lemma 3.9.** Let `0 < ε < min(1/2, γ - 1/2)`. Almost surely on the event
+/-- **Lemma 2.9.** Let `0 < ε < min(1/2, γ - 1/2)`. Almost surely on the event
 `{‖G_n‖ ≤ m n^ε for all n ≥ 1}`, the process `Q_n` converges. -/
 theorem ae_exists_tendsto_pathNoise (hα : 0 < α) (hα1 : α ≤ 1) (hγ1 : γ ≤ 1) (hε0 : 0 < ε)
     (hε : ε < 1 / 2) (hεγ : ε < γ - 1 / 2) (hm : MomentAssumption μ X)
@@ -440,8 +443,8 @@ theorem pathNoise_succ_sub {n : ℕ} (hn : 1 ≤ n) (ω : Ω) :
           (((n : ℝ) + 1) ^ (-γ)) ^ 2 * ‖noise X (nonlinearDrift α β X) (n + 1) ω‖ ^ 2) := by
   rw [pathNoise, pathNoise, Finset.sum_Ico_succ_top hn, add_sub_cancel_left]
 
-/-- **Lemmas 3.9 and 3.10.** If `‖G_n‖ ≤ m n^ε` for all `n ≥ 1` and `Q_n` converges, then `V_n = ‖G_n‖²`
-satisfies the recursion with vanishing increments. -/
+/-- **Lemmas 2.9 and 2.10.** If `‖G_n‖ ≤ m n^ε` for all `n ≥ 1` and `Q_n` converges, then
+`V_n = ‖G_n‖²` satisfies the recursion with vanishing increments. -/
 theorem pathRecursion_norm_sq (hα : 0 < α) (hα1 : α ≤ 1) (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1)
     (hγ : γ * (1 - α) = 1 - β) (hε0 : 0 < ε) (hε : ε < 1 / 2) {m : ℝ} {ω : Ω}
     (hω : ∀ n : ℕ, 1 ≤ n → ‖rescaled γ X n ω‖ ≤ m * (n : ℝ) ^ ε)
@@ -491,8 +494,8 @@ theorem pathRecursion_norm_sq (hα : 0 < α) (hα1 : α ≤ 1) (hγ0 : 0 ≤ γ)
     rw [pathNoise_succ_sub hn, norm_sq_rescaled_succ hα hγ hn ω]
     ring
 
-/-- **Proposition 3.13.** Below the critical line, `‖n^(-γ) S_n‖²` converges almost surely to `0` or to
-`r² = γ^(-2/(1-α))`. -/
+/-- **Proposition 2.13.** Below the critical line, `‖n^(-γ) S_n‖²` converges almost surely to `0` or
+to `r² = γ^(-2/(1-α))`. -/
 theorem NonlinearAssumption.ae_tendsto_norm_sq_rescaled {Sig : Matrix (Fin d) (Fin d) ℝ}
     (hα : 0 < α) (hα1 : α < 1) (hαβ : α ≤ β) (hcrit : 2 * β - 1 < α)
     (hγ : γ = (1 - β) / (1 - α)) (hm : MomentAssumption μ X)

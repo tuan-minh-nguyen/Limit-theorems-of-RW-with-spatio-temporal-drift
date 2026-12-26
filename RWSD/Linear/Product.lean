@@ -4,7 +4,7 @@ public import RWSD.Linear.Spectrum
 
 /-! # The products `Φ(n) = ∏_{j=1}^{n-1} (I + A/j)`
 
-This file contains Lemma 4.1 of the manuscript. Let `A` be a real matrix whose eigenvalues have
+This file contains Lemma 3.1 of the manuscript. Let `A` be a real matrix whose eigenvalues have
 positive real parts, and set `Ψ(n) = n^(-A) Φ(n)`. All matrices in question commute, and
 `Ψ(n+1) = (1 + E_n) Ψ(n)` with `1 + E_n = (1 + 1/n)^(-A) (1 + A/n)` and `‖E_n‖ ≤ C / n²`.
 Therefore `Ψ(n)` converges with the rate `1/n`. The inverses satisfy a recursion of the same form,
@@ -439,7 +439,7 @@ theorem Phi_mul_inv_eq (A : Matrix ι ι ℝ) (n k : ℕ) :
   simp only [← mul_assoc] at h1 ⊢
   rw [h1, one_mul]
 
-/-- **Lemma 4.1** of the manuscript, the limit: `n^(-A) Φ(n)` converges to an invertible matrix,
+/-- **Lemma 3.1** of the manuscript, the limit: `n^(-A) Φ(n)` converges to an invertible matrix,
 which commutes with `A`, with an error of order `1/n`, and
 `‖k^A n^(-A) Φ(n) Φ(k)⁻¹ - I‖ ≤ C (1/n + 1/k)`. -/
 theorem exists_Phi_limit {A : Matrix ι ι ℝ} (hA : ∀ z ∈ eigenvalues A, 0 < z.re) :
@@ -476,7 +476,7 @@ theorem exists_norm_scaledPhi_mul_inv_le {A : Matrix ι ι ℝ}
   exact ⟨C * C, by positivity, fun n k hn hk ↦ (norm_mul_le _ _).trans
     (mul_le_mul (hC₁ n hn) (hC₂ k hk) (norm_nonneg _) hC0)⟩
 
-/-- **Lemma 4.1** of the manuscript, the bound for `k ≤ n`: if the eigenvalues of `A` have real
+/-- **Lemma 3.1** of the manuscript, the bound for `k ≤ n`: if the eigenvalues of `A` have real
 parts in `(0, a)`, then `‖Φ(n) Φ(k)⁻¹‖ ≤ C (n/k)^a`. -/
 theorem exists_norm_Phi_mul_inv_le {A : Matrix ι ι ℝ} (hA : ∀ z ∈ eigenvalues A, 0 < z.re) {a : ℝ}
     (ha : ∀ z ∈ eigenvalues A, z.re < a) :
@@ -497,7 +497,7 @@ theorem exists_norm_Phi_mul_inv_le {A : Matrix ι ι ℝ} (hA : ∀ z ∈ eigenv
           (hD n k (hk.trans hkn) hk) (norm_nonneg _) (by positivity)
     _ = _ := by ring
 
-/-- **Lemma 4.1** of the manuscript, the bound for `k ≥ n`: if the eigenvalues of `A` have real
+/-- **Lemma 3.1** of the manuscript, the bound for `k ≥ n`: if the eigenvalues of `A` have real
 parts greater than `b ≥ 0`, then `‖Φ(n) Φ(k)⁻¹‖ ≤ C (k/n)^(-b)`. -/
 theorem exists_norm_Phi_mul_inv_le_of_ge {A : Matrix ι ι ℝ} {b : ℝ} (hb0 : 0 ≤ b)
     (hb : ∀ z ∈ eigenvalues A, b < z.re) :

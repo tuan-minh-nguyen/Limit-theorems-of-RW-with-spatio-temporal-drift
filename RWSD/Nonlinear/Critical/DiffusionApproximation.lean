@@ -5,7 +5,7 @@ public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 
 /-! # The diffusion approximation
 
-This file contains Lemma 3.7 of the manuscript. Let `(G n j)` be a diffusion scheme and suppose that
+This file contains Lemma 2.7 of the manuscript. Let `(G n j)` be a diffusion scheme and suppose that
 the starting points `G_n` converge in distribution to `ν` along a sequence of rows. Then along a
 subsequence the interpolated processes converge weakly to a process `Y`, which is a weak solution of
 
@@ -13,7 +13,7 @@ subsequence the interpolated processes converge weakly to a process `Y`, which i
 
 In particular `G_m` converges in distribution to `Y_T` along this subsequence if `t_m - t_n → T`.
 
-By Lemma 3.4 and Prokhorov's theorem there is a weakly convergent subsequence. Its limit solves the
+By Lemma 2.4 and Prokhorov's theorem there is a weakly convergent subsequence. Its limit solves the
 martingale problem for the operator `ℒ`, and therefore the canonical process is a weak solution of
 the equation. -/
 
@@ -128,11 +128,11 @@ theorem exists_subseq_tendsto_pathLaw (h : DiffusionScheme P 𝓕 α Sig G U) (h
 
 end DiffusionScheme
 
-/-- **Lemma 3.7** of the manuscript. Suppose that `G_n` converges in distribution to `ν` along the
+/-- **Lemma 2.7** of the manuscript. Suppose that `G_n` converges in distribution to `ν` along the
 rows `n = φ k`. Then there are a subsequence and a weak solution `(Y, B)` of the equation
 `dY_t = (-Y_t/2 + H(Y_t)) dt + Sig^(1/2) dB_t` with `Y_0 ∼ ν` such that along this subsequence `G_m`
 converges in distribution to `Y_T` whenever `t_m - t_n → T`. -/
-theorem DiffusionScheme.exists_weakSolution [NeZero d] {Ω : Type*} {m0 : MeasurableSpace Ω}
+theorem DiffusionScheme.exists_weakSolution {Ω : Type*} {m0 : MeasurableSpace Ω}
     {P : Measure Ω} [IsProbabilityMeasure P] {𝓕 : ℕ → Filtration ℕ m0} {α : ℝ} (hα : 0 < α)
     (hα1 : α < 1) {Sig : Matrix (Fin d) (Fin d) ℝ} (hSig : Sig.PosDef) {G U : ℕ → ℕ → Ω → Vec d}
     (h : DiffusionScheme P 𝓕 α Sig G U) {φ : ℕ → ℕ} (hφ : Tendsto φ atTop atTop)

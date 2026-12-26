@@ -1,4 +1,5 @@
--- Reused from RWs-in-randomly-oriented-environments, OrientedLines/Whitt/Scalar/MartingaleCLTIngredients.lean; see THIRD_PARTY_NOTICES.md.
+-- Reused from RWs-in-randomly-oriented-environments,
+-- OrientedLines/Whitt/Scalar/MartingaleCLTIngredients.lean; see THIRD_PARTY_NOTICES.md.
 /-
 Copyright (c) 2026 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
@@ -6,8 +7,7 @@ Authors: Rémy Degenne
 
 Adapted for Lean 4.33.1 from
 https://github.com/RemyDegenne/Yagouti2026Response/blob/f2dc9ff7e3f13296be80e8cbf9edfef608fe9189/AlphaRAR/ForLMLExplore/Probability/Martingale/MartingaleCLTIngredients.lean
-We keep only the results used in the proof of the scalar martingale CLT.
--/
+We keep only the results used in the proof of the scalar martingale CLT. -/
 module
 
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.CondJensen

@@ -4,7 +4,7 @@ public import RWSD.Nonlinear.Critical.Moments
 
 /-! # Small jumps
 
-This file contains Lemma 3.5 of the manuscript: the largest jump of the process `t ↦ G_{m(n,t)}`
+This file contains Lemma 2.5 of the manuscript: the largest jump of the process `t ↦ G_{m(n,t)}`
 tends to zero in probability as `n → ∞`. The jumps of this process are the increments
 `G_{j+1} - G_j` with `j ≥ n`. -/
 
@@ -45,7 +45,7 @@ theorem exists_measureReal_increment_gt_le [IsProbabilityMeasure P]
   change _ ≤ (ε ^ 2)⁻¹ * c j
   rwa [inv_mul_eq_div, le_div_iff₀ (by positivity), mul_comm]
 
-/-- **Lemma 3.5** of the manuscript: the largest increment `‖G_{j+1} - G_j‖`, `j ≥ n`, of the row
+/-- **Lemma 2.5** of the manuscript: the largest increment `‖G_{j+1} - G_j‖`, `j ≥ n`, of the row
 `n` tends to zero in probability. These increments are the jumps of the process `t ↦ G_{m(n,t)}`. -/
 theorem tendsto_small_jumps [IsProbabilityMeasure P] (h : DiffusionScheme P 𝓕 α Sig G U)
     (hα : 0 < α) (hα1 : α < 1) {ε : ℝ} (hε : 0 < ε) :
@@ -74,7 +74,7 @@ theorem tendsto_small_jumps [IsProbabilityMeasure P] (h : DiffusionScheme P 𝓕
     _ = ENNReal.ofReal (∑' k, c (k + n)) :=
         (ENNReal.ofReal_tsum_of_nonneg (fun k ↦ hc0 _) ((summable_nat_add_iff n).2 hc)).symm
 
-/-- Lemma 3.5 of the manuscript in terms of `ε` and `η`. -/
+/-- Lemma 2.5 of the manuscript in terms of `ε` and `η`. -/
 theorem exists_measureReal_jump_le [IsProbabilityMeasure P] (h : DiffusionScheme P 𝓕 α Sig G U)
     (hα : 0 < α) (hα1 : α < 1) {ε η : ℝ} (hε : 0 < ε) (hη : 0 < η) :
     ∃ n₀ : ℕ, 1 ≤ n₀ ∧ ∀ n ≥ n₀, P.real {ω | ∃ j ≥ n, ε < ‖G n (j + 1) ω - G n j ω‖} ≤ η := by
