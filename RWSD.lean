@@ -3,8 +3,17 @@ module
 public import RWSD.Model
 public import RWSD.MulVec
 public import RWSD.Noise
+public import RWSD.NonConvergence.Cantelli
+public import RWSD.NonConvergence.KeyEstimate
+public import RWSD.NonConvergence.Main
+public import RWSD.NonConvergence.Phases
+public import RWSD.NonConvergence.Recursion
+public import RWSD.NonConvergence.Truncation
 public import RWSD.Nonlinear.AboveCritical
 public import RWSD.Nonlinear.Basic
+public import RWSD.Nonlinear.BelowCritical
+public import RWSD.Nonlinear.Critical.Scheme
+public import RWSD.Nonlinear.CriticalWalk
 public import RWSD.Nonlinear.Excursion
 public import RWSD.Nonlinear.Growth
 public import RWSD.Nonlinear.LimitPoints
