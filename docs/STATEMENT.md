@@ -418,7 +418,7 @@ The table refers to [Lemmas.lean](../StatementCheck/Lemmas.lean). The correspond
 | Manuscript | Lean | Differences |
 | --- | --- | --- |
 | [Lemma 2.1](../paper/main.tex#L382) | [`lemma_2_1`](../StatementCheck/Lemmas.lean) | none |
-| [Lemma 2.2](../paper/main.tex#L649) | [`lemma_2_2`](../StatementCheck/Lemmas.lean) | The semigroup is described by $P_0=\mathrm{id}$, $P_{s+t}=P_sP_t$, the law of the solution that starts at $x$, and the Markov property. The estimate is stated with any bound $K\ge\lvert f\rvert$ instead of $\lVert f\rVert_\infty$. The filtrations need not be complete or right-continuous. |
+| [Lemma 2.2](../paper/main.tex#L649) | [`lemma_2_2`](../StatementCheck/Lemmas.lean) | The semigroup is described by $P_0=\mathrm{id}$, $P_{s+t}=P_sP_t$, the law of the solution that starts at $x$, and the Markov property. The estimate is stated with any bound $K\ge\lvert f\rvert$ instead of $\lVert f\rVert_\infty$. The filtrations need not be complete or right-continuous. The probability spaces of the solutions are of the type `Type`; in the library the uniqueness in law holds for all probability spaces ([`IsWeakSolution.map_eq_of_limitDrift`](../RWSD/Nonlinear/LimitEquation.lean)). |
 | [Lemma 2.3](../paper/main.tex#L702) | [`lemma_2_3`](../StatementCheck/Lemmas.lean) | none |
 | [Lemma 2.4](../paper/main.tex#L779) | [`lemma_2_4`](../StatementCheck/Lemmas.lean) | none. The two conditions of Aldous' criterion, which the manuscript verifies in the proof, are [`lemma_2_4_conditions`](../StatementCheck/Lemmas.lean). |
 | [Lemma 2.5](../paper/main.tex#L1022) | [`lemma_2_5`](../StatementCheck/Lemmas.lean) | The supremum is over $0\lt t\le T$, since there is no jump at the time $0$. |

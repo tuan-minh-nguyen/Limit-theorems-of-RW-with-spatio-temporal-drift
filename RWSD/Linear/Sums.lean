@@ -6,7 +6,8 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-! # Elementary estimates for sums of powers
 
-These estimates are used for the coefficients in Section 3 of the manuscript:
+These estimates are used for the coefficients in Section 3 of the manuscript, and the first one also
+for equation (8) in the proof of Theorem 1.1(a):
 
 * `∑_{k ≤ n} k^(-s) ≤ n^(1-s) / (1-s)` for `0 ≤ s < 1`;
 * `∑_{k > n} k^(-s) ≤ n^(1-s) / (s-1)` for `s > 1`;
