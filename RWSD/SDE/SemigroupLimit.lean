@@ -1,6 +1,6 @@
 module
 
-public import RWSD.SDE.EulerSmallSet
+public import RWSD.SDE.EulerMinorisation
 public import RWSD.SDE.Transition
 public import Mathlib.MeasureTheory.Measure.Portmanteau
 public import Mathlib.MeasureTheory.Measure.Regular
@@ -13,10 +13,9 @@ estimates for the Euler scheme, which are uniform in the number of steps, carry 
 * `IsLimitSemigroup.exists_lintegral_norm_sq_le`: the Lyapunov estimate
   `∫ ‖y‖² Q_t(x, dy) ≤ e^(-ct) ‖x‖² + K`. The integral of a nonnegative continuous function is lower
   semicontinuous with respect to weak convergence.
-* `IsLimitSemigroup.exists_small`: bounded sets are small for `Q_1`, that is,
-  `κ ≤ Q_1(x, A) + Q_1(y, Aᶜ)` for all measurable sets `A` and all `x`, `y` in a given ball. For the
-  proof we choose open sets `O ⊇ A` and `O' ⊇ Aᶜ` whose measures are close to those of `A` and `Aᶜ`,
-  separate the disjoint closed sets `Oᶜ` and `O'ᶜ` by open sets and use the portmanteau theorem. -/
+* `IsLimitSemigroup.exists_minorisation`: the minorisation condition `Q_1(x, ·) ≥ κ ν` for all `x` in
+  a given ball. By the portmanteau theorem the inequality carries over to closed sets, and hence to
+  all measurable sets. -/
 
 public section
 
@@ -32,8 +31,8 @@ variable {d : ℕ}
 section WeakLimits
 
 variable {E : Type*} [PseudoEMetricSpace E] [MeasurableSpace E] [BorelSpace E]
-  {μ ν : Measure E} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
-  {μs νs : ℕ → Measure E} [∀ n, IsProbabilityMeasure (μs n)] [∀ n, IsProbabilityMeasure (νs n)]
+  {μ : Measure E} [IsProbabilityMeasure μ] {μs : ℕ → Measure E}
+  [∀ n, IsProbabilityMeasure (μs n)]
 
 /-- Let `μ_n` converge weakly to `μ`, and let `f ≥ 0` be continuous. If `∫ f dμ_n ≤ c` for all large
 `n`, then `∫ f dμ ≤ c`. -/
@@ -48,47 +47,20 @@ theorem lintegral_ofReal_le_of_forall_tendsto_integral
     fun G hG ↦ ProbabilityMeasure.le_liminf_measure_open_of_tendsto hμ' hG).trans
       (liminf_le_of_frequently_le' h.frequently)
 
-/-- Let `μ_n` and `ν_n` converge weakly to `μ` and `ν`. If `κ ≤ μ_n(A) + ν_n(Aᶜ)` for all `n` and
-all measurable sets `A`, then `κ ≤ μ(A) + ν(Aᶜ)` for all sets `A`. -/
-theorem le_measure_add_measure_compl_of_forall_tendsto_integral
+/-- Let `μ_n` converge weakly to `μ`, and let `ρ` be a finite measure. If `ρ(A) ≤ μ_n(A)` for all `n`
+and all measurable sets `A`, then `ρ(A) ≤ μ(A)` for all measurable sets `A`. -/
+theorem le_measure_of_forall_tendsto_integral
     (hμ : ∀ f : E →ᵇ ℝ, Tendsto (fun n ↦ ∫ y, f y ∂(μs n)) atTop (𝓝 (∫ y, f y ∂μ)))
-    (hν : ∀ f : E →ᵇ ℝ, Tendsto (fun n ↦ ∫ y, f y ∂(νs n)) atTop (𝓝 (∫ y, f y ∂ν)))
-    {κ : ℝ≥0∞} (h : ∀ n, ∀ A, MeasurableSet A → κ ≤ μs n A + νs n Aᶜ) (A : Set E) :
-    κ ≤ μ A + ν Aᶜ := by
+    {ρ : Measure E} [IsFiniteMeasure ρ] (h : ∀ n, ∀ A, MeasurableSet A → ρ A ≤ μs n A) {A : Set E}
+    (hA : MeasurableSet A) : ρ A ≤ μ A := by
   have hμ' : Tendsto (β := ProbabilityMeasure E) (fun n ↦ ⟨μs n, inferInstance⟩) atTop
       (𝓝 ⟨μ, inferInstance⟩) := ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.2 hμ
-  have hν' : Tendsto (β := ProbabilityMeasure E) (fun n ↦ ⟨νs n, inferInstance⟩) atTop
-      (𝓝 ⟨ν, inferInstance⟩) := ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.2 hν
-  refine ENNReal.le_of_forall_pos_le_add fun ε hε _ ↦ ?_
-  have hδ : (ε : ℝ≥0∞) / 2 / 2 ≠ 0 := by simpa using hε.ne'
-  have hδt : (ε : ℝ≥0∞) / 2 / 2 ≠ ∞ :=
-    ENNReal.div_ne_top (ENNReal.div_ne_top ENNReal.coe_ne_top two_ne_zero) two_ne_zero
-  set δ : ℝ≥0∞ := (ε : ℝ≥0∞) / 2 / 2 with hδ'
-  have hδε : δ + δ + (δ + δ) = ε := by rw [hδ', ENNReal.add_halves, ENNReal.add_halves]
-  obtain ⟨O, hAO, hO, hμO⟩ := A.exists_isOpen_le_add μ hδ
-  obtain ⟨O', hAO', hO', hνO⟩ := Aᶜ.exists_isOpen_le_add ν hδ
-  have hd : Disjoint Oᶜ O'ᶜ := Set.disjoint_left.2 fun x hx hx' ↦
-    hx' (hAO' fun hxA ↦ hx (hAO hxA))
-  obtain ⟨U, W, hU, hW, hOU, hOW, hUW⟩ :=
-    normal_separation hO.isClosed_compl hO'.isClosed_compl hd
-  have h1 : ∀ᶠ n in atTop, μs n Uᶜ < μ A + δ + δ :=
-    eventually_lt_of_limsup_lt (((ProbabilityMeasure.limsup_measure_closed_le_of_tendsto hμ'
-      hU.isClosed_compl).trans ((measure_mono (Set.compl_subset_comm.1 hOU)).trans hμO)).trans_lt
-        (ENNReal.lt_add_right (ENNReal.add_ne_top.2 ⟨measure_ne_top _ _, hδt⟩) hδ))
-  have h2 : ∀ᶠ n in atTop, νs n Wᶜ < ν Aᶜ + δ + δ :=
-    eventually_lt_of_limsup_lt (((ProbabilityMeasure.limsup_measure_closed_le_of_tendsto hν'
-      hW.isClosed_compl).trans ((measure_mono (Set.compl_subset_comm.1 hOW)).trans hνO)).trans_lt
-        (ENNReal.lt_add_right (ENNReal.add_ne_top.2 ⟨measure_ne_top _ _, hδt⟩) hδ))
-  obtain ⟨n, hn1, hn2⟩ := (h1.and h2).exists
-  calc κ ≤ μs n Uᶜ + νs n Uᶜᶜ := h n Uᶜ hU.measurableSet.compl
-    _ ≤ μs n Uᶜ + νs n Wᶜ := by
-        rw [compl_compl]
-        gcongr
-        exact hUW.subset_compl_right
-    _ ≤ μ A + δ + δ + (ν Aᶜ + δ + δ) := add_le_add hn1.le hn2.le
-    _ = μ A + ν Aᶜ + ε := by
-        rw [← hδε]
-        ring
+  rw [hA.measure_eq_iSup_isClosed_of_ne_top (measure_ne_top ρ A)]
+  refine iSup_le fun F ↦ iSup₂_le fun hFA hF ↦ ?_
+  calc ρ F ≤ limsup (fun n ↦ μs n F) atTop :=
+        le_limsup_of_frequently_le' (Frequently.of_forall fun n ↦ h n F hF.measurableSet)
+    _ ≤ μ F := ProbabilityMeasure.limsup_measure_closed_le_of_tendsto hμ' hF
+    _ ≤ μ A := measure_mono hFA
 
 end WeakLimits
 
@@ -119,17 +91,20 @@ theorem IsLimitSemigroup.exists_lintegral_norm_sq_le (hα : 0 < α) (hα1 : α <
   have h3 := h _ (by positivity) hN (N + 1) x
   rwa [h2] at h3
 
-/-- **Small sets** for the kernel `Q_1`: for every `R` there is `κ > 0` such that
-`κ ≤ Q_1(x, A) + Q_1(y, Aᶜ)` for all measurable sets `A` and all `x`, `y` with `‖x‖² ≤ R` and
-`‖y‖² ≤ R`. -/
-theorem IsLimitSemigroup.exists_small (hα : 0 < α) (hα1 : α < 1) (hSig : Sig.PosDef)
+/-- **The minorisation condition** for the kernel `Q_1`: for every `R` there are `κ > 0` and a
+probability measure `ν` such that `Q_1(x, A) ≥ κ ν(A)` for all measurable sets `A` and all `x` with
+`‖x‖² ≤ R`. -/
+theorem IsLimitSemigroup.exists_minorisation (hα : 0 < α) (hα1 : α < 1) (hSig : Sig.PosDef)
     (hQ : IsLimitSemigroup α Sig Q) (R : ℝ) :
-    ∃ κ > 0, ∀ x y : Vec d, ‖x‖ ^ 2 ≤ R → ‖y‖ ^ 2 ≤ R → ∀ A, MeasurableSet A →
-      ENNReal.ofReal κ ≤ Q 1 x A + Q 1 y Aᶜ := by
-  obtain ⟨κ, hκ, h⟩ := exists_eulerKernel_small hα hα1 hSig R
+    ∃ (κ : ℝ) (ν : Measure (Vec d)), 0 < κ ∧ IsProbabilityMeasure ν ∧
+      ∀ x : Vec d, ‖x‖ ^ 2 ≤ R → ∀ A, MeasurableSet A → ENNReal.ofReal κ * ν A ≤ Q 1 x A := by
+  obtain ⟨κ, ν, hκ, hν, h⟩ := exists_eulerKernel_minorisation hα hα1 hSig R
   have := hQ.isMarkovKernel 1
-  exact ⟨κ, hκ, fun x y hx hy A _ ↦ le_measure_add_measure_compl_of_forall_tendsto_integral
-    (hQ.tendsto_euler 1 x) (hQ.tendsto_euler 1 y) (fun N ↦ h N x y hx hy) A⟩
+  have hfin : IsFiniteMeasure (ENNReal.ofReal κ • ν) := Measure.smul_finite ν ENNReal.ofReal_ne_top
+  refine ⟨κ, ν, hκ, hν, fun x hx A hA ↦ ?_⟩
+  have h1 := le_measure_of_forall_tendsto_integral (hQ.tendsto_euler 1 x)
+    (ρ := ENNReal.ofReal κ • ν) (fun N B hB ↦ by simpa using h N x hx B hB) hA
+  simpa using h1
 
 end Semigroup
 

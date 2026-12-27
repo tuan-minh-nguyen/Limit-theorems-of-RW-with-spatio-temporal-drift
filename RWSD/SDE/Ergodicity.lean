@@ -45,10 +45,10 @@ theorem IsLimitSemigroup.exists_invariant_one {α : ℝ} (hα : 0 < α) (hα1 : 
           |∫ y, f y ∂((Q 1 ^ n) x) - ∫ y, f y ∂π| ≤ M * q ^ n * (1 + ‖x‖ ^ 2) := by
   have := hQ.isMarkovKernel 1
   obtain ⟨c, hc, K, hK, hdrift⟩ := hQ.exists_lintegral_norm_sq_le hα hα1 hSig
-  obtain ⟨κ, hκ, hsmall⟩ := hQ.exists_small hα hα1 hSig (2 * K / (1 - Real.exp (-c)) + 1)
-  exact exists_invariant_of_drift_of_small (Q 1) (V := fun x ↦ ‖x‖ ^ 2) (by fun_prop)
+  exact exists_invariant_of_drift_of_minorisation (Q 1) (V := fun x ↦ ‖x‖ ^ 2) (by fun_prop)
     (fun x ↦ by positivity) (Real.exp_pos _).le (Real.exp_lt_one_iff.2 (by linarith)) hK
-    (fun x ↦ by simpa using hdrift 1 one_pos x) (lt_add_one _) hκ hsmall
+    (fun x ↦ by simpa using hdrift 1 one_pos x) (lt_add_one _)
+    (hQ.exists_minorisation hα hα1 hSig (2 * K / (1 - Real.exp (-c)) + 1))
 
 /-- If `π` is the only invariant probability measure of `Q_1`, then `π` is invariant for the whole
 semigroup. -/

@@ -89,8 +89,8 @@ public import RWSD.SDE.DriftEstimate
 public import RWSD.SDE.Ergodicity
 public import RWSD.SDE.EulerConvergence
 public import RWSD.SDE.EulerKernel
+public import RWSD.SDE.EulerMinorisation
 public import RWSD.SDE.EulerMoments
-public import RWSD.SDE.EulerSmallSet
 public import RWSD.SDE.GaussianScheme
 public import RWSD.SDE.Harris
 public import RWSD.SDE.Harris.Contraction
