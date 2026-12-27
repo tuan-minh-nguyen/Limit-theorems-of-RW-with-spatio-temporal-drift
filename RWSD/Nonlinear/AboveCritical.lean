@@ -1,15 +1,17 @@
 module
 
 public import RWSD.Nonlinear.Growth
-public import RWSD.Probability.WeightedArray
+public import RWSD.Probability.NormalizedMartingale
 public import Mathlib.Algebra.Order.Chebyshev
 
 /-! # Theorem 1.1(a): above the critical line
 
 Let `0 < α ≤ β ≤ 1` and `α < 2β - 1`. We write `S_n = M_n + ∑_{k < n} D_k`, where
 `D_k = H(S_k) / k^β` is the conditional drift and `M_n = U_1 + ⋯ + U_n` is a martingale. By Lemma
-2.1 the sum of the drift terms is of a smaller order than `√n`, and `M_n / √n` converges in
-distribution to `N(0, Sig)` by the martingale central limit theorem. -/
+2.1 the sum of the drift terms is of a smaller order than `√n`, and the conditional covariance
+matrices of `U_k` converge to `Sig` almost surely. Moreover `𝔼[‖D_k‖²] → 0`, so that the covariance
+matrices of `U_k` converge to `Sig`. Hence `M_n / √n` converges in distribution to `N(0, Sig)` by
+the central limit theorem for the normalised martingale `Λ_n^(-1/2) M_n`. -/
 
 public section
 
@@ -223,96 +225,90 @@ theorem tendsto_sum_drift_div_sqrt {D : ℕ → Vec d} (hD0 : D 0 = 0)
             exact sum_inv_sqrt_le n
         _ = 2 := by field_simp
 
+/-- Equation (7) of the manuscript: `√n ‖H(S_n)‖ / n^β → 0` almost surely, by Lemma 2.1. -/
+theorem NonlinearAssumption.ae_tendsto_sqrt_mul_norm_drift (hα : 0 < α) (hα1 : α < 1)
+    (hcrit : α < 2 * β - 1) (hm : MomentAssumption μ X)
+    (h : NonlinearAssumption μ (history X hX) X α β Sig) :
+    ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ ↦ √n * ‖nonlinearDrift α β X n ω‖) atTop (𝓝 0) := by
+  have hε : 0 < (2 * β - 1 - α) / (4 * α) := div_pos (by linarith) (by linarith)
+  filter_upwards [h.ae_norm_walk_le_above hα hα1 hcrit hm hε] with ω ⟨C, hC0, hC⟩
+  have h1 : Tendsto (fun n : ℕ ↦ C ^ α * (n : ℝ) ^ (-((2 * β - 1 - α) / 4))) atTop (𝓝 0) := by
+    have h2 := (tendsto_rpow_neg_atTop (y := (2 * β - 1 - α) / 4) (by linarith)).comp
+      tendsto_natCast_atTop_atTop
+    simpa using h2.const_mul (C ^ α)
+  refine squeeze_zero' (Eventually.of_forall fun n ↦ by positivity) ?_ h1
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  rw [norm_nonlinearDrift hα]
+  calc √n * (((n : ℝ) ^ β)⁻¹ * ‖walk X n ω‖ ^ α)
+      ≤ √n * (((n : ℝ) ^ β)⁻¹ * (C * (n : ℝ) ^ (1 / 2 + (2 * β - 1 - α) / (4 * α))) ^ α) := by
+        gcongr
+        exact hC n hn
+    _ = C ^ α * ((n : ℝ) ^ (1 / 2 : ℝ) * (n : ℝ) ^ (-β) *
+          (n : ℝ) ^ ((1 / 2 + (2 * β - 1 - α) / (4 * α)) * α)) := by
+        rw [Real.mul_rpow hC0 (by positivity), ← Real.rpow_mul hn0.le, Real.sqrt_eq_rpow,
+          Real.rpow_neg hn0.le]
+        ring
+    _ = C ^ α * (n : ℝ) ^ (-((2 * β - 1 - α) / 4)) := by
+        rw [← Real.rpow_add hn0, ← Real.rpow_add hn0]
+        congr 2
+        field_simp
+        ring
+
+/-- The conditional covariance matrices of the noise converge to `Sig` almost surely. -/
+theorem NonlinearAssumption.ae_tendsto_condExp_noise_mul (hα : 0 < α) (hα1 : α < 1)
+    (hcrit : α < 2 * β - 1) (hm : MomentAssumption μ X)
+    (h : NonlinearAssumption μ (history X hX) X α β Sig) (i j : Fin d) :
+    ∀ᵐ ω ∂μ, Tendsto (fun n ↦ (μ[fun ω ↦ noise X (nonlinearDrift α β X) (n + 1) ω i *
+      noise X (nonlinearDrift α β X) (n + 1) ω j | history X hX n]) ω) atTop (𝓝 (Sig i j)) := by
+  have h1 : ∀ᵐ ω ∂μ, ∀ n ≥ 1, (μ[fun ω ↦ noise X (nonlinearDrift α β X) (n + 1) ω i *
+      noise X (nonlinearDrift α β X) (n + 1) ω j | history X hX n]) ω =
+        Sig i j - nonlinearDrift α β X n ω i * nonlinearDrift α β X n ω j := by
+    refine ae_all_iff.2 fun n ↦ ?_
+    by_cases hn : 1 ≤ n
+    · exact (h.condExp_noise_mul hm hn i j).mono fun ω hω _ ↦ hω
+    · exact ae_of_all _ fun ω h2 ↦ absurd h2 hn
+  filter_upwards [h1, h.ae_tendsto_sqrt_mul_norm_drift hα hα1 hcrit hm] with ω hω h2
+  have h3 : Tendsto (fun n ↦ nonlinearDrift α β X n ω) atTop (𝓝 0) := by
+    rw [tendsto_zero_iff_norm_tendsto_zero]
+    refine squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _) ?_ h2
+    filter_upwards [eventually_ge_atTop 1] with n hn
+    refine le_mul_of_one_le_left (norm_nonneg _) ?_
+    rw [Real.one_le_sqrt]
+    exact_mod_cast hn
+  have h4 : ∀ a : Fin d, Tendsto (fun n ↦ nonlinearDrift α β X n ω a) atTop (𝓝 0) := fun a ↦
+    ((EuclideanSpace.proj (𝕜 := ℝ) a).continuous.tendsto 0).comp h3
+  have h5 := ((h4 i).mul (h4 j)).const_sub (Sig i j)
+  rw [mul_zero, sub_zero] at h5
+  exact h5.congr' ((eventually_ge_atTop 1).mono fun n hn ↦ (hω n hn).symm)
+
 /-- **Theorem 1.1(a).** Let `0 < α ≤ β ≤ 1` and `α < 2β - 1`. Then `S_n / √n` converges in
 distribution to `N(0, Sig)`. -/
 theorem tendstoInDistribution_above_critical (hα : 0 < α) (_hαβ : α ≤ β) (hβ : β ≤ 1)
     (hcrit : α < 2 * β - 1) (hm : MomentAssumption μ X)
     (h : NonlinearAssumption μ (history X hX) X α β Sig) :
-    TendstoInDistribution (fun (n : ℕ) ω ↦ (Real.sqrt n)⁻¹ • walk X n ω) atTop id (fun _ ↦ μ)
+    TendstoInDistribution (fun (n : ℕ) ω ↦ (√n)⁻¹ • walk X n ω) atTop id (fun _ ↦ μ)
       (multivariateGaussian 0 Sig) := by
   have hα1 : α < 1 := by linarith
   have hαβ' : α < β := by linarith
   set D := nonlinearDrift α β X with hD
-  have hnoise := h.isNoise hα hα1.le hαβ' hm
   -- the martingale part
-  have hM : TendstoInDistribution (fun (n : ℕ) ω ↦ ∑ k ∈ Finset.Icc 1 n,
-      mulVec ((Real.sqrt n)⁻¹ • (1 : Matrix (Fin d) (Fin d) ℝ)) (noise X D k ω)) atTop id
-      (fun _ ↦ μ) (multivariateGaussian 0 Sig) := by
-    have hnorm : ∀ n : ℕ, ‖(Real.sqrt n)⁻¹ • (1 : Matrix (Fin d) (Fin d) ℝ)‖ ≤
-        (Real.sqrt n)⁻¹ := fun n ↦ by
-      refine (norm_smul_le _ _).trans ?_
-      rw [Real.norm_of_nonneg (by positivity)]
-      refine mul_le_of_le_one_right (by positivity) ?_
-      rw [Matrix.l2_opNorm_def]
-      refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x ↦ ?_
-      change ‖mulVec (1 : Matrix (Fin d) (Fin d) ℝ) x‖ ≤ 1 * ‖x‖
-      rw [one_mulVec, one_mul]
-    refine hnoise.tendstoInDistribution_sum (r := fun n ↦ n) (b := fun n ↦ (Real.sqrt n)⁻¹)
-      (B := fun n _ ↦ (Real.sqrt n)⁻¹ • 1)
-      (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).inv_tendsto_atTop
-      (fun n k _ ↦ hnorm n) (C := 1) (fun n ↦ ?_) h.posDef.posSemidef ?_
-    · rw [Finset.sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul]
-      rcases Nat.eq_zero_or_pos n with rfl | hn
-      · simp
-      · have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-        calc (n : ℝ) * ‖(Real.sqrt n)⁻¹ • (1 : Matrix (Fin d) (Fin d) ℝ)‖ ^ 2
-            ≤ (n : ℝ) * (Real.sqrt n)⁻¹ ^ 2 := by
-              gcongr
-              exact hnorm n
-          _ = 1 := by
-              rw [inv_pow, Real.sq_sqrt hn0.le, mul_inv_cancel₀ hn0.ne']
-    · refine tendsto_const_nhds.congr' ?_
-      filter_upwards [eventually_ge_atTop 1] with n hn
-      have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-      rw [Finset.sum_const, Nat.card_Icc, Nat.add_sub_cancel, Matrix.transpose_smul,
-        Matrix.transpose_one, Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul, Matrix.mul_one,
-        smul_smul, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, ← mul_inv, Real.mul_self_sqrt hn0.le,
-        mul_inv_cancel₀ hn0.ne', one_smul]
+  have hM := (h.isNoise hα hα1.le hαβ' hm).tendstoInDistribution_inv_sqrt_smul_sum h.posDef
+    (h.ae_tendsto_condExp_noise_mul hα hα1 hcrit hm)
   refine tendstoInDistribution_of_tendstoInMeasure_sub _ id hM ?_
     fun n ↦ (Measurable.const_smul (M := ℝ) (measurable_walk hX n) _).aemeasurable
-  -- the drift part
-  have hdiff : ∀ (n : ℕ) ω, (Real.sqrt n)⁻¹ • walk X n ω - ∑ k ∈ Finset.Icc 1 n,
-      mulVec ((Real.sqrt n)⁻¹ • (1 : Matrix (Fin d) (Fin d) ℝ)) (noise X D k ω) =
-      (Real.sqrt n)⁻¹ • ∑ k ∈ Finset.range n, D k ω := fun n ω ↦ by
-    simp only [smul_mulVec, one_mulVec]
-    rw [← Finset.smul_sum, ← smul_sub, walk_eq_sum_noise_add X D n ω, add_sub_cancel_left]
+  -- the drift part, equation (8)
+  have hfun : ((fun (n : ℕ) ω ↦ (√n)⁻¹ • walk X n ω) - fun (n : ℕ) ω ↦
+      (√n)⁻¹ • ∑ k ∈ Finset.Icc 1 n, noise X D k ω) =
+        fun (n : ℕ) ω ↦ (√n)⁻¹ • ∑ k ∈ Finset.range n, D k ω := by
+    funext n ω
+    rw [Pi.sub_apply, Pi.sub_apply, ← smul_sub, walk_eq_sum_noise_add X D n ω, add_sub_cancel_left]
   have hDm : ∀ k, Measurable (D k) := fun k ↦
     ((h.isDrift hm).measurable k).mono ((history X hX).le k) le_rfl
-  have hlim : ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ ↦ (Real.sqrt n)⁻¹ • ∑ k ∈ Finset.range n, D k ω) atTop
-      (𝓝 0) := by
-    have hε : 0 < (2 * β - 1 - α) / (4 * α) := div_pos (by linarith) (by linarith)
-    filter_upwards [h.ae_norm_walk_le_above hα hα1 hcrit hm hε] with ω ⟨C, hC0, hC⟩
-    refine tendsto_sum_drift_div_sqrt (by simp [hD, nonlinearDrift]) ?_
-    have h1 : Tendsto (fun n : ℕ ↦ C ^ α * (n : ℝ) ^ (-((2 * β - 1 - α) / 4))) atTop (𝓝 0) := by
-      have h2 := (tendsto_rpow_neg_atTop (y := (2 * β - 1 - α) / 4) (by linarith)).comp
-        tendsto_natCast_atTop_atTop
-      simpa using h2.const_mul (C ^ α)
-    refine squeeze_zero' (Eventually.of_forall fun n ↦ by positivity) ?_ h1
-    filter_upwards [eventually_ge_atTop 1] with n hn
-    have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-    rw [hD, norm_nonlinearDrift hα]
-    calc Real.sqrt n * (((n : ℝ) ^ β)⁻¹ * ‖walk X n ω‖ ^ α)
-        ≤ Real.sqrt n * (((n : ℝ) ^ β)⁻¹ *
-            (C * (n : ℝ) ^ (1 / 2 + (2 * β - 1 - α) / (4 * α))) ^ α) := by
-          gcongr
-          exact hC n hn
-      _ = C ^ α * ((n : ℝ) ^ (1 / 2 : ℝ) * (n : ℝ) ^ (-β) *
-            (n : ℝ) ^ ((1 / 2 + (2 * β - 1 - α) / (4 * α)) * α)) := by
-          rw [Real.mul_rpow hC0 (by positivity), ← Real.rpow_mul hn0.le, Real.sqrt_eq_rpow,
-            Real.rpow_neg hn0.le]
-          ring
-      _ = C ^ α * (n : ℝ) ^ (-((2 * β - 1 - α) / 4)) := by
-          rw [← Real.rpow_add hn0, ← Real.rpow_add hn0]
-          congr 2
-          field_simp
-          ring
-  have hfun : ((fun (n : ℕ) ω ↦ (Real.sqrt n)⁻¹ • walk X n ω) - fun (n : ℕ) ω ↦
-      ∑ k ∈ Finset.Icc 1 n, mulVec ((Real.sqrt n)⁻¹ • (1 : Matrix (Fin d) (Fin d) ℝ))
-        (noise X D k ω)) = fun (n : ℕ) ω ↦ (Real.sqrt n)⁻¹ • ∑ k ∈ Finset.range n, D k ω := by
-    funext n ω
-    exact hdiff n ω
   rw [hfun]
-  exact tendstoInMeasure_of_tendsto_ae (fun n ↦ (Measurable.const_smul (M := ℝ)
-    (Finset.measurable_fun_sum _ fun k _ ↦ hDm k) _).aestronglyMeasurable) hlim
+  refine tendstoInMeasure_of_tendsto_ae (fun n ↦ (Measurable.const_smul (M := ℝ)
+    (Finset.measurable_fun_sum _ fun k _ ↦ hDm k) _).aestronglyMeasurable) ?_
+  filter_upwards [h.ae_tendsto_sqrt_mul_norm_drift hα hα1 hcrit hm] with ω hω
+  exact tendsto_sum_drift_div_sqrt (by simp [hD, nonlinearDrift]) hω
 
 end RWSD

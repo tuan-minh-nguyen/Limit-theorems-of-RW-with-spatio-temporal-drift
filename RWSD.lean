@@ -72,6 +72,8 @@ public import RWSD.Probability.CharFunBounds
 public import RWSD.Probability.InMeasure
 public import RWSD.Probability.MartingaleL2
 public import RWSD.Probability.MultivariateCLT
+public import RWSD.Probability.NormalizedCLT
+public import RWSD.Probability.NormalizedMartingale
 public import RWSD.Probability.RobbinsSiegmund
 public import RWSD.Probability.ScalarCLT
 public import RWSD.Probability.Subsequence

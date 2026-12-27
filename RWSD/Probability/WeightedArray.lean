@@ -171,6 +171,113 @@ theorem tendsto_sum_cov (h : IsNoise μ ℱ U Sig) : Tendsto (fun k ↦ ∑ q : 
     fun q _ ↦ h.tendsto_cov q.1 q.2
   simpa using h1
 
+omit [DecidableEq κ] in
+/-- The conditional Lindeberg condition for the array `B n k U k`, equation (64) of the manuscript.
+It is stated for the entries of the matrices. -/
+theorem tendstoInMeasure_lindeberg [IsProbabilityMeasure μ] (h : IsNoise μ ℱ U Sig)
+    {B : ℕ → ℕ → Matrix κ (Fin d) ℝ} {r : ℕ → ℕ} {b : ℕ → ℝ} (hb : Tendsto b atTop (𝓝 0))
+    (hB : ∀ n, ∀ k ∈ Finset.Icc 1 (r n), ‖B n k‖ ≤ b n) {C : ℝ}
+    (hC : ∀ n, ∑ k ∈ Finset.Icc 1 (r n), ‖B n k‖ ^ 2 ≤ C) {ε : ℝ} (hε : 0 < ε) (a c : κ) :
+    TendstoInMeasure μ (fun n ω ↦ ∑ i ∈ Finset.range (r n),
+      (μ[{ω | ε < ‖mulVec (B n (i + 1)) (U (i + 1) ω)‖}.indicator (fun ω ↦
+        mulVec (B n (i + 1)) (U (i + 1) ω) a * mulVec (B n (i + 1)) (U (i + 1) ω) c) | ℱ i]) ω)
+      atTop (fun _ ↦ 0) := by
+  have hB' : ∀ n i, i < r n → ‖B n (i + 1)‖ ≤ b n := fun n i hi ↦
+    hB n (i + 1) (Finset.mem_Icc.2 ⟨Nat.succ_pos i, hi⟩)
+  have hC' : ∀ n, ∑ i ∈ Finset.range (r n), ‖B n (i + 1)‖ ^ 2 ≤ C := fun n ↦ by
+    rw [← sum_Icc_one_eq_sum_range (fun k ↦ ‖B n k‖ ^ 2) (r n)]
+    exact hC n
+  set x : ℕ → ℕ → Ω → EuclideanSpace ℝ κ := fun n i ω ↦ mulVec (B n (i + 1)) (U (i + 1) ω) with hx
+  have hxL2 : ∀ n i, MemLp (x n i) 2 μ := fun n i ↦
+    (mulVecCLM (B n (i + 1))).comp_memLp' (h.memLp_two (i + 1))
+  have hxm : ∀ n i, Measurable (x n i) := fun n i ↦
+    (measurable_mulVec _).comp (h.measurable' (i + 1))
+  have hxa : ∀ n i a, MemLp (fun ω ↦ x n i ω a) 2 μ := fun n i a ↦
+    (EuclideanSpace.proj (𝕜 := ℝ) a).comp_memLp' (hxL2 n i)
+  obtain ⟨p, hp, K, hK0, hK⟩ := h.exists_moment
+  have hp0 : 0 < p := by linarith
+  have hset : ∀ n i, MeasurableSet {ω | ε < ‖x n i ω‖} := fun n i ↦
+    measurableSet_lt measurable_const (hxm n i).norm
+  have hxp : ∀ n i, Integrable (fun ω ↦ ‖x n i ω‖ ^ p) μ ∧
+      ∫ ω, ‖x n i ω‖ ^ p ∂μ ≤ ‖B n (i + 1)‖ ^ p * K := by
+    intro n i
+    have hle : ∀ ω, ‖x n i ω‖ ^ p ≤ ‖B n (i + 1)‖ ^ p * ‖U (i + 1) ω‖ ^ p := fun ω ↦ by
+      rw [← Real.mul_rpow (norm_nonneg _) (norm_nonneg _)]
+      exact Real.rpow_le_rpow (norm_nonneg _) (norm_mulVec_le _ _) hp0.le
+    have hi : Integrable (fun ω ↦ ‖x n i ω‖ ^ p) μ :=
+      ((hK (i + 1)).1.const_mul (‖B n (i + 1)‖ ^ p)).mono'
+        ((hxm n i).norm.pow_const p).aestronglyMeasurable (ae_of_all _ fun ω ↦ by
+          rw [Real.norm_of_nonneg (by positivity)]
+          exact hle ω)
+    refine ⟨hi, ?_⟩
+    calc ∫ ω, ‖x n i ω‖ ^ p ∂μ ≤ ∫ ω, ‖B n (i + 1)‖ ^ p * ‖U (i + 1) ω‖ ^ p ∂μ :=
+          integral_mono hi ((hK (i + 1)).1.const_mul _) hle
+      _ = ‖B n (i + 1)‖ ^ p * ∫ ω, ‖U (i + 1) ω‖ ^ p ∂μ := integral_const_mul _ _
+      _ ≤ ‖B n (i + 1)‖ ^ p * K := by gcongr; exact (hK (i + 1)).2
+  have hterm : ∀ n i, ∫ ω, ‖(μ[{ω | ε < ‖x n i ω‖}.indicator
+      (fun ω ↦ x n i ω a * x n i ω c) | ℱ i]) ω‖ ∂μ ≤
+      ε ^ (2 - p) * K * ‖B n (i + 1)‖ ^ p := by
+    intro n i
+    have hi1 : Integrable ({ω | ε < ‖x n i ω‖}.indicator (fun ω ↦ x n i ω a * x n i ω c)) μ :=
+      ((hxa n i a).integrable_mul (hxa n i c)).indicator (hset n i)
+    calc ∫ ω, ‖(μ[{ω | ε < ‖x n i ω‖}.indicator
+            (fun ω ↦ x n i ω a * x n i ω c) | ℱ i]) ω‖ ∂μ
+        ≤ ∫ ω, ‖{ω | ε < ‖x n i ω‖}.indicator (fun ω ↦ x n i ω a * x n i ω c) ω‖ ∂μ := by
+          simp only [Real.norm_eq_abs]
+          exact integral_abs_condExp_le _
+      _ ≤ ∫ ω, {ω | ε < ‖x n i ω‖}.indicator (fun ω ↦ ‖x n i ω‖ ^ 2) ω ∂μ := by
+          refine integral_mono hi1.norm
+            (((hxL2 n i).integrable_norm_pow two_ne_zero).indicator (hset n i)) fun ω ↦ ?_
+          by_cases hω : ω ∈ {ω | ε < ‖x n i ω‖}
+          · simp only [Set.indicator_of_mem hω]
+            rw [norm_mul, sq]
+            exact mul_le_mul (PiLp.norm_apply_le _ _) (PiLp.norm_apply_le _ _)
+              (norm_nonneg _) (norm_nonneg _)
+          · simp only [Set.indicator_of_notMem hω, norm_zero, le_refl]
+      _ ≤ ε ^ (2 - p) * (‖B n (i + 1)‖ ^ p * K) :=
+          integral_indicator_sq_le hp (hxp n i).1 (hxp n i).2 hε
+      _ = ε ^ (2 - p) * K * ‖B n (i + 1)‖ ^ p := by ring
+  have hbp : Tendsto (fun n ↦ ε ^ (2 - p) * K * (|b n| ^ (p - 2) * C)) atTop (𝓝 0) := by
+    have h1 : Tendsto (fun n ↦ |b n| ^ (p - 2)) atTop (𝓝 0) := by
+      have h2 := hb.abs.rpow_const (p := p - 2) (Or.inr (by linarith))
+      rwa [abs_zero, Real.zero_rpow (by linarith)] at h2
+    simpa using (h1.mul_const C).const_mul (ε ^ (2 - p) * K)
+  have hint : ∀ n, Integrable (fun ω ↦ ∑ i ∈ Finset.range (r n),
+      (μ[{ω | ε < ‖x n i ω‖}.indicator (fun ω ↦ x n i ω a * x n i ω c) | ℱ i]) ω) μ :=
+    fun n ↦ integrable_finsetSum _ fun i _ ↦ integrable_condExp
+  refine tendstoInMeasure_of_integral_norm (fun n ↦ by
+    simp only [sub_zero]
+    exact (hint n).norm) ?_
+  refine squeeze_zero (fun n ↦ integral_nonneg fun _ ↦ norm_nonneg _) (fun n ↦ ?_) hbp
+  simp only [sub_zero]
+  calc ∫ ω, ‖∑ i ∈ Finset.range (r n), (μ[{ω | ε < ‖x n i ω‖}.indicator
+          (fun ω ↦ x n i ω a * x n i ω c) | ℱ i]) ω‖ ∂μ
+      ≤ ∫ ω, ∑ i ∈ Finset.range (r n), ‖(μ[{ω | ε < ‖x n i ω‖}.indicator
+          (fun ω ↦ x n i ω a * x n i ω c) | ℱ i]) ω‖ ∂μ :=
+        integral_mono (hint n).norm
+          (integrable_finsetSum _ fun i _ ↦ integrable_condExp.norm) fun ω ↦ norm_sum_le _ _
+    _ = ∑ i ∈ Finset.range (r n), ∫ ω, ‖(μ[{ω | ε < ‖x n i ω‖}.indicator
+          (fun ω ↦ x n i ω a * x n i ω c) | ℱ i]) ω‖ ∂μ :=
+        integral_finsetSum _ fun i _ ↦ integrable_condExp.norm
+    _ ≤ ∑ i ∈ Finset.range (r n), ε ^ (2 - p) * K * (|b n| ^ (p - 2) * ‖B n (i + 1)‖ ^ 2) := by
+        refine Finset.sum_le_sum fun i hi ↦ (hterm n i).trans ?_
+        gcongr
+        have hn : ‖B n (i + 1)‖ ≤ |b n| :=
+          (hB' n i (Finset.mem_range.1 hi)).trans (le_abs_self _)
+        rcases (norm_nonneg (B n (i + 1))).eq_or_lt with h0 | h0
+        · rw [← h0, Real.zero_rpow hp0.ne']
+          positivity
+        · calc ‖B n (i + 1)‖ ^ p = ‖B n (i + 1)‖ ^ (p - 2) * ‖B n (i + 1)‖ ^ 2 := by
+                rw [← Real.rpow_two, ← Real.rpow_add h0, sub_add_cancel]
+            _ ≤ |b n| ^ (p - 2) * ‖B n (i + 1)‖ ^ 2 := by
+                gcongr ?_ * _
+                exact Real.rpow_le_rpow h0.le hn (by linarith)
+    _ = ε ^ (2 - p) * K * (|b n| ^ (p - 2) * ∑ i ∈ Finset.range (r n), ‖B n (i + 1)‖ ^ 2) := by
+        rw [Finset.mul_sum, Finset.mul_sum]
+    _ ≤ ε ^ (2 - p) * K * (|b n| ^ (p - 2) * C) := by
+        gcongr
+        exact hC' n
+
 /-- **Lemma 3.2** of the manuscript for finite sums. If the matrices `B n k`, `1 ≤ k ≤ r n`, are
 uniformly small, the sums of the squares of their norms are bounded, and
 `∑ k, B n k Sig (B n k)ᵀ → S`, then `∑ k, B n k U k` converges in distribution to `N(0, S)`. -/
@@ -219,89 +326,7 @@ theorem tendstoInDistribution_sum [IsProbabilityMeasure μ] (h : IsNoise μ ℱ 
     change (μ[⇑(mulVecCLM (B n (i + 1))) ∘ U (i + 1) | ℱ i]) ω = 0
     rw [← h2, Function.comp_apply, h3]
     simp
-  · -- the conditional Lindeberg condition
-    obtain ⟨p, hp, K, hK0, hK⟩ := h.exists_moment
-    intro ε hε a c
-    have hp0 : 0 < p := by linarith
-    have hset : ∀ n i, MeasurableSet {ω | ε < ‖x n i ω‖} := fun n i ↦
-      measurableSet_lt measurable_const (hxm n i).norm
-    have hxp : ∀ n i, Integrable (fun ω ↦ ‖x n i ω‖ ^ p) μ ∧
-        ∫ ω, ‖x n i ω‖ ^ p ∂μ ≤ ‖B n (i + 1)‖ ^ p * K := by
-      intro n i
-      have hle : ∀ ω, ‖x n i ω‖ ^ p ≤ ‖B n (i + 1)‖ ^ p * ‖U (i + 1) ω‖ ^ p := fun ω ↦ by
-        rw [← Real.mul_rpow (norm_nonneg _) (norm_nonneg _)]
-        exact Real.rpow_le_rpow (norm_nonneg _) (norm_mulVec_le _ _) hp0.le
-      have hi : Integrable (fun ω ↦ ‖x n i ω‖ ^ p) μ :=
-        ((hK (i + 1)).1.const_mul (‖B n (i + 1)‖ ^ p)).mono'
-          ((hxm n i).norm.pow_const p).aestronglyMeasurable (ae_of_all _ fun ω ↦ by
-            rw [Real.norm_of_nonneg (by positivity)]
-            exact hle ω)
-      refine ⟨hi, ?_⟩
-      calc ∫ ω, ‖x n i ω‖ ^ p ∂μ ≤ ∫ ω, ‖B n (i + 1)‖ ^ p * ‖U (i + 1) ω‖ ^ p ∂μ :=
-            integral_mono hi ((hK (i + 1)).1.const_mul _) hle
-        _ = ‖B n (i + 1)‖ ^ p * ∫ ω, ‖U (i + 1) ω‖ ^ p ∂μ := integral_const_mul _ _
-        _ ≤ ‖B n (i + 1)‖ ^ p * K := by gcongr; exact (hK (i + 1)).2
-    have hterm : ∀ n i, ∫ ω, ‖(μ[{ω | ε < ‖x n i ω‖}.indicator
-        (fun ω ↦ x n i ω a * x n i ω c) | ℱ i]) ω‖ ∂μ ≤
-        ε ^ (2 - p) * K * ‖B n (i + 1)‖ ^ p := by
-      intro n i
-      have hi1 : Integrable ({ω | ε < ‖x n i ω‖}.indicator (fun ω ↦ x n i ω a * x n i ω c)) μ :=
-        ((hxa n i a).integrable_mul (hxa n i c)).indicator (hset n i)
-      calc ∫ ω, ‖(μ[{ω | ε < ‖x n i ω‖}.indicator
-              (fun ω ↦ x n i ω a * x n i ω c) | ℱ i]) ω‖ ∂μ
-          ≤ ∫ ω, ‖{ω | ε < ‖x n i ω‖}.indicator (fun ω ↦ x n i ω a * x n i ω c) ω‖ ∂μ := by
-            simp only [Real.norm_eq_abs]
-            exact integral_abs_condExp_le _
-        _ ≤ ∫ ω, {ω | ε < ‖x n i ω‖}.indicator (fun ω ↦ ‖x n i ω‖ ^ 2) ω ∂μ := by
-            refine integral_mono hi1.norm
-              (((hxL2 n i).integrable_norm_pow two_ne_zero).indicator (hset n i)) fun ω ↦ ?_
-            by_cases hω : ω ∈ {ω | ε < ‖x n i ω‖}
-            · simp only [Set.indicator_of_mem hω]
-              rw [norm_mul, sq]
-              exact mul_le_mul (PiLp.norm_apply_le _ _) (PiLp.norm_apply_le _ _)
-                (norm_nonneg _) (norm_nonneg _)
-            · simp only [Set.indicator_of_notMem hω, norm_zero, le_refl]
-        _ ≤ ε ^ (2 - p) * (‖B n (i + 1)‖ ^ p * K) :=
-            integral_indicator_sq_le hp (hxp n i).1 (hxp n i).2 hε
-        _ = ε ^ (2 - p) * K * ‖B n (i + 1)‖ ^ p := by ring
-    have hbp : Tendsto (fun n ↦ ε ^ (2 - p) * K * (|b n| ^ (p - 2) * C)) atTop (𝓝 0) := by
-      have h1 : Tendsto (fun n ↦ |b n| ^ (p - 2)) atTop (𝓝 0) := by
-        have h2 := hb.abs.rpow_const (p := p - 2) (Or.inr (by linarith))
-        rwa [abs_zero, Real.zero_rpow (by linarith)] at h2
-      simpa using (h1.mul_const C).const_mul (ε ^ (2 - p) * K)
-    have hint : ∀ n, Integrable (fun ω ↦ ∑ i ∈ Finset.range (r n),
-        (μ[{ω | ε < ‖x n i ω‖}.indicator (fun ω ↦ x n i ω a * x n i ω c) | ℱ i]) ω) μ :=
-      fun n ↦ integrable_finsetSum _ fun i _ ↦ integrable_condExp
-    refine tendstoInMeasure_of_integral_norm (fun n ↦ by simpa using (hint n).norm) ?_
-    refine squeeze_zero (fun n ↦ integral_nonneg fun _ ↦ norm_nonneg _) (fun n ↦ ?_) hbp
-    simp only [sub_zero]
-    calc ∫ ω, ‖∑ i ∈ Finset.range (r n), (μ[{ω | ε < ‖x n i ω‖}.indicator
-            (fun ω ↦ x n i ω a * x n i ω c) | ℱ i]) ω‖ ∂μ
-        ≤ ∫ ω, ∑ i ∈ Finset.range (r n), ‖(μ[{ω | ε < ‖x n i ω‖}.indicator
-            (fun ω ↦ x n i ω a * x n i ω c) | ℱ i]) ω‖ ∂μ :=
-          integral_mono (hint n).norm
-            (integrable_finsetSum _ fun i _ ↦ integrable_condExp.norm) fun ω ↦ norm_sum_le _ _
-      _ = ∑ i ∈ Finset.range (r n), ∫ ω, ‖(μ[{ω | ε < ‖x n i ω‖}.indicator
-            (fun ω ↦ x n i ω a * x n i ω c) | ℱ i]) ω‖ ∂μ :=
-          integral_finsetSum _ fun i _ ↦ integrable_condExp.norm
-      _ ≤ ∑ i ∈ Finset.range (r n), ε ^ (2 - p) * K * (|b n| ^ (p - 2) * ‖B n (i + 1)‖ ^ 2) := by
-          refine Finset.sum_le_sum fun i hi ↦ (hterm n i).trans ?_
-          gcongr
-          have hn : ‖B n (i + 1)‖ ≤ |b n| :=
-            (hB' n i (Finset.mem_range.1 hi)).trans (le_abs_self _)
-          rcases (norm_nonneg (B n (i + 1))).eq_or_lt with h0 | h0
-          · rw [← h0, Real.zero_rpow hp0.ne']
-            positivity
-          · calc ‖B n (i + 1)‖ ^ p = ‖B n (i + 1)‖ ^ (p - 2) * ‖B n (i + 1)‖ ^ 2 := by
-                  rw [← Real.rpow_two, ← Real.rpow_add h0, sub_add_cancel]
-              _ ≤ |b n| ^ (p - 2) * ‖B n (i + 1)‖ ^ 2 := by
-                  gcongr ?_ * _
-                  exact Real.rpow_le_rpow h0.le hn (by linarith)
-      _ = ε ^ (2 - p) * K * (|b n| ^ (p - 2) * ∑ i ∈ Finset.range (r n), ‖B n (i + 1)‖ ^ 2) := by
-          rw [Finset.mul_sum, Finset.mul_sum]
-      _ ≤ ε ^ (2 - p) * K * (|b n| ^ (p - 2) * C) := by
-          gcongr
-          exact hC' n
+  · exact fun ε hε a c ↦ h.tendstoInMeasure_lindeberg hb hB hC hε a c
   · -- the conditional covariance matrices
     intro a c
     set e : ℕ → ℝ := fun k ↦ ∑ q : Fin d × Fin d, ∫ ω,

@@ -1095,6 +1095,74 @@ theorem proposition_B_1 {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω
     rw [hsum]
     exact Finset.sum_congr rfl fun i hi ↦ by rw [hx1 n i hi, Nat.add_sub_cancel]
 
+/-- **Corollary B.2** of the paper. Here `root n` is the matrix `Λ_n^(-1/2)`, that is, the positive
+semidefinite matrix whose square is the inverse of the covariance matrix `Λ_n = 𝔼[M_n M_nᵀ]`. The
+conditions are stated for the entries of the matrices. -/
+theorem corollary_B_2 {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P]
+    {d : ℕ} (ℱ : Filtration ℕ 𝒜)
+    -- the martingale `M_n` with `M_0 = 0` and its differences `Δ_k = M_k - M_(k-1)`
+    (M : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (M_measurable : ∀ n, Measurable[ℱ n] (M n))
+    (M_memLp : ∀ n, MemLp (M n) 2 P) (M_condExp : ∀ n, P[M (n + 1) | ℱ n] =ᵐ[P] M n)
+    (M_zero : ∀ ω, M 0 ω = 0)
+    (Δ : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (Δ_def : ∀ k ≥ 1, ∀ ω, Δ k ω = M k ω - M (k - 1) ω)
+    -- the covariance matrices, their smallest eigenvalues, and `root n = Λ_n^(-1/2)`
+    (Λ : ℕ → Matrix (Fin d) (Fin d) ℝ) (Λ_def : ∀ n i j, Λ n i j = ∫ ω, M n ω i * M n ω j ∂P)
+    (lmin : ℕ → ℝ) (lmin_def : ∀ n, IsLeast (spectrum ℝ (Λ n)) (lmin n))
+    (lmin_tendsto : Tendsto lmin atTop atTop) (posDef : ∀ᶠ n in atTop, (Λ n).PosDef)
+    (root : ℕ → Matrix (Fin d) (Fin d) ℝ) (root_posSemidef : ∀ᶠ n in atTop, (root n).PosSemidef)
+    (root_sq : ∀ᶠ n in atTop, root n * root n = (Λ n)⁻¹)
+    (lindeberg : ∀ ε > 0, ∀ a b, TendstoInMeasure P (fun n ω ↦ (root n *
+      (of fun i j ↦ ∑ k ∈ Finset.Icc 1 n, (P[{ω | ε < ‖toEuclideanLin (root n) (Δ k ω)‖}.indicator
+        (fun ω ↦ Δ k ω i * Δ k ω j) | ℱ (k - 1)]) ω) * root n) a b) atTop (fun _ ↦ 0))
+    (covariance : ∀ a b, TendstoInMeasure P (fun n ω ↦ (root n *
+      (of fun i j ↦ ∑ k ∈ Finset.Icc 1 n, (P[fun ω ↦ Δ k ω i * Δ k ω j | ℱ (k - 1)]) ω) *
+        root n) a b) atTop (fun _ ↦ (1 : Matrix (Fin d) (Fin d) ℝ) a b)) :
+    TendstoInDistribution (fun n ω ↦ toEuclideanLin (root n) (M n ω)) atTop id (fun _ ↦ P)
+      (multivariateGaussian 0 1) := by
+  -- the differences with the value `0` at the time `0`
+  set D : ℕ → Ω → Vec d := fun k ↦ if k = 0 then 0 else Δ k with hD
+  have hD1 : ∀ k, D (k + 1) = fun ω ↦ M (k + 1) ω - M k ω := fun k ↦ by
+    funext ω
+    simp [hD, Δ_def (k + 1) (by omega)]
+  have hD2 : ∀ k, D (k + 1) = Δ (k + 1) := fun k ↦ by simp [hD]
+  have h : IsMartingaleDiff P ℱ D := by
+    refine ⟨fun k ↦ ?_, fun k ↦ ?_, fun k ↦ ?_⟩
+    · cases k with
+      | zero => exact measurable_const
+      | succ k =>
+        rw [hD1]
+        exact (M_measurable (k + 1)).sub ((M_measurable k).mono (ℱ.mono k.le_succ) le_rfl)
+    · cases k with
+      | zero => exact MemLp.zero
+      | succ k =>
+        rw [hD1]
+        exact (M_memLp (k + 1)).sub (M_memLp k)
+    · have h1 : P[M k | ℱ k] = M k := condExp_of_stronglyMeasurable (ℱ.le k)
+        (M_measurable k).stronglyMeasurable ((M_memLp k).integrable one_le_two)
+      rw [show D (k + 1) = M (k + 1) - M k from hD1 k]
+      filter_upwards [condExp_sub ((M_memLp (k + 1)).integrable one_le_two)
+        ((M_memLp k).integrable one_le_two) (ℱ k), M_condExp k] with ω h2 h3
+      rw [h2, Pi.sub_apply, h1, h3, sub_self, Pi.zero_apply]
+  have hsum : ∀ n ω, ∑ k ∈ Finset.Icc 1 n, D k ω = M n ω := fun n ω ↦ by
+    induction n with
+    | zero => simp [M_zero]
+    | succ n ih =>
+      rw [Finset.sum_Icc_succ_top (Nat.le_add_left 1 n), ih, hD1]
+      exact add_sub_cancel (M n ω) (M (n + 1) ω)
+  have hT : ∀ᶠ n in atTop, (root n)ᵀ = root n := root_posSemidef.mono fun n hn ↦ by
+    have h1 := hn.1
+    rwa [IsHermitian, conjTranspose_eq_transpose_of_trivial] at h1
+  have hIcc : ∀ (f : ℕ → ℝ) (n : ℕ), ∑ k ∈ Finset.Icc 1 n, f k = ∑ k ∈ Finset.range n, f (k + 1) :=
+    fun f n ↦ sum_Icc_one_eq_sum_range f n
+  have h1 := h.tendstoInDistribution_mulVec_sum (R := root) (fun ε hε a c ↦ ?_) fun a c ↦ ?_
+  · simp only [hsum] at h1
+    exact h1
+  · refine (lindeberg ε hε a c).congr' (hT.mono fun n hn ↦ ae_of_all _ fun ω ↦ ?_) .rfl
+    simp only [hIcc, Nat.add_sub_cancel, hD2, hn]
+    rfl
+  · refine (covariance a c).congr' (hT.mono fun n hn ↦ ae_of_all _ fun ω ↦ ?_) .rfl
+    simp only [hIcc, Nat.add_sub_cancel, hD2, hn]
+
 /-- **Proposition C.1** of the paper (Robbins and Siegmund). The variables `X_n` are assumed to be
 integrable, so that the conditional expectations are those of integrable random variables. -/
 theorem proposition_C_1 {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω)
@@ -1110,5 +1178,77 @@ theorem proposition_C_1 {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω
   filter_upwards [robbins_siegmund X_measurable α_measurable β_measurable Y_measurable X_nonneg
     α_nonneg β_nonneg Y_nonneg X_integrable recursion] with ω hω h
   exact hω h.1 h.2
+
+/-- **Theorem D.3** of the paper: exponential ergodicity in discrete time for a Markov kernel `Pr`
+on `ℝ^d`. The integral of `f` with respect to `(Pr ^ n) x` is the value at `x` of the `n`-th iterate
+of `f`. The last estimate is stated for every number `L` with `|f - π(f)| ≤ L (1 + V)`; the smallest
+one is the norm `‖f - π(f)‖_(1+V)`. -/
+theorem theorem_D_3 {d : ℕ}
+    (Pr : Kernel (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d))) [IsMarkovKernel Pr]
+    -- the drift condition
+    (V : EuclideanSpace ℝ (Fin d) → ℝ) (V_measurable : Measurable V) (V_nonneg : ∀ x, 0 ≤ V x)
+    (K γ : ℝ) (hK : 0 ≤ K) (hγ : 0 < γ) (hγ1 : γ < 1)
+    (drift : ∀ x, ∫⁻ y, ENNReal.ofReal (V y) ∂(Pr x) ≤ ENNReal.ofReal (γ * V x + K))
+    -- the minorisation condition
+    (R : ℝ) (hR : 2 * K * (1 - γ)⁻¹ < R) (α : ℝ) (hα : 0 < α) (hα1 : α < 1)
+    (ν : Measure (EuclideanSpace ℝ (Fin d))) (hν : IsProbabilityMeasure ν)
+    (minorisation : ∀ x, V x ≤ R → ∀ A, MeasurableSet A → ENNReal.ofReal α * ν A ≤ Pr x A) :
+    ∃ π : Measure (EuclideanSpace ℝ (Fin d)), IsProbabilityMeasure π ∧ Pr ∘ₘ π = π ∧
+      (∀ π' : Measure (EuclideanSpace ℝ (Fin d)), IsProbabilityMeasure π' →
+        Pr ∘ₘ π' = π' → π' = π) ∧
+      ∃ M q : ℝ, 0 < M ∧ 0 < q ∧ q < 1 ∧
+        ∀ f : EuclideanSpace ℝ (Fin d) → ℝ, Measurable f → (∃ C : ℝ, ∀ x, |f x| ≤ C * (1 + V x)) →
+          ∀ L : ℝ, (∀ x, |f x - ∫ y, f y ∂π| ≤ L * (1 + V x)) →
+            ∀ (n : ℕ) (x : EuclideanSpace ℝ (Fin d)),
+              |∫ y, f y ∂((Pr ^ n) x) - ∫ y, f y ∂π| ≤ M * q ^ n * L * (1 + V x) := by
+  obtain ⟨π, hπ, hinv, huniq, hVπ, M, q, hM, hq, hq1, herg⟩ :=
+    exists_invariant_of_drift_of_minorisation Pr V_measurable V_nonneg hγ.le hγ1 hK drift
+      (R := R) (by rwa [div_eq_mul_inv]) ⟨α, ν, hα, hν, minorisation⟩
+  refine ⟨π, hπ, hinv, fun π' h1 h2 ↦ huniq π' h1 h2, M, q, hM, hq, hq1,
+    fun f hf ⟨C, hC⟩ L hL n x ↦ ?_⟩
+  -- `f` is integrable
+  have hint : ∀ μ : Measure (EuclideanSpace ℝ (Fin d)), IsProbabilityMeasure μ → Integrable V μ →
+      Integrable f μ := fun μ hμ hV ↦
+    (((integrable_const 1).add hV).const_mul C).mono' hf.aestronglyMeasurable (ae_of_all _ hC)
+  have hPk : IsMarkovKernel (Pr ^ n) := by
+    induction n with
+    | zero => exact inferInstanceAs (IsMarkovKernel (Kernel.id : Kernel (Vec d) (Vec d)))
+    | succ n ih =>
+      rw [pow_succ]
+      exact inferInstanceAs (IsMarkovKernel ((Pr ^ n) ∘ₖ Pr))
+  have hPn : IsProbabilityMeasure ((Pr ^ n) x) := hPk.isProbabilityMeasure x
+  have hVn : Integrable V ((Pr ^ n) x) :=
+    (lintegral_ofReal_ne_top_iff_integrable V_measurable.aestronglyMeasurable
+      (ae_of_all _ V_nonneg)).1 (ne_top_of_le_ne_top ENNReal.ofReal_ne_top
+        (Harris.lintegral_ofReal_pow_le Pr V_measurable V_nonneg hγ.le hγ1 hK drift n x))
+  have hfn := hint _ hPn hVn
+  have h1V : 0 < 1 + V x := by linarith [V_nonneg x]
+  have hL0 : 0 ≤ L := by
+    by_contra hcon
+    have h1 := (abs_nonneg _).trans (hL x)
+    nlinarith
+  have hsub : ∀ μ : Measure (EuclideanSpace ℝ (Fin d)), IsProbabilityMeasure μ → Integrable f μ →
+      ∫ y, (f y - ∫ z, f z ∂π) ∂μ = ∫ y, f y ∂μ - ∫ z, f z ∂π := fun μ hμ hi ↦ by
+    rw [integral_sub hi (integrable_const _)]
+    simp
+  rcases hL0.eq_or_lt with h0 | h0
+  · -- `f` is constant
+    have h1 : ∀ y, f y = ∫ z, f z ∂π := fun y ↦ by
+      have h2 := hL y
+      rw [← h0, zero_mul] at h2
+      exact sub_eq_zero.1 (abs_eq_zero.1 (le_antisymm h2 (abs_nonneg _)))
+    have h2 : ∫ y, f y ∂((Pr ^ n) x) = ∫ z, f z ∂π := by
+      rw [integral_congr_ae (ae_of_all _ h1)]
+      simp
+    rw [h2, sub_self, abs_zero, ← h0]
+    simp
+  · -- the function `(f - π(f)) / L`
+    have h1 := herg (fun y ↦ L⁻¹ * (f y - ∫ z, f z ∂π)) ((hf.sub_const _).const_mul _)
+      (fun y ↦ by
+        rw [abs_mul, abs_of_pos (inv_pos.2 h0), inv_mul_le_iff₀ h0]
+        exact hL y) n x
+    rw [integral_const_mul, integral_const_mul, hsub _ hPn hfn, hsub π hπ (hint π hπ hVπ),
+      sub_self, mul_zero, sub_zero, abs_mul, abs_of_pos (inv_pos.2 h0), inv_mul_le_iff₀ h0] at h1
+    linarith
 
 end StatementCheck
