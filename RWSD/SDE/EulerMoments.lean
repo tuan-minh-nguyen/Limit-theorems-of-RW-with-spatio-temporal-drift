@@ -1,18 +1,16 @@
 module
 
-public import RWSD.Nonlinear.Basic
+public import RWSD.MulVec
 public import RWSD.SDE.EulerKernel
+public import RWSD.SDE.LimitDrift
 public import Mathlib.Probability.Distributions.Gaussian.Fernique
 
-/-! # The Euler scheme: transition probabilities and second moments
+/-! # The second moments of the steps of the Euler scheme
 
-The first part of this file contains elementary properties of the drift `F(x) = -x/2 + H(x)` of the
-limiting equation and of the transition kernel `eulerKernel b Sig h`, whose value at `x` is the law
-of `x + h b(x) + √h W`, where `W` has the law `N(0, Sig)`.
-
-The second part contains the second moments of the steps: `𝔼‖a + c W‖² = ‖a‖² + c² tr(Sig)`, and by
-`⟪x, F(x)⟫ = -‖x‖²/2 + ‖x‖^(α+1)` the deterministic part of a step with a small step size `h`
-satisfies `‖x + h F(x)‖² ≤ (1 - h/4) ‖x‖² + h C`; see `exists_norm_add_smul_limitDrift_sq_le`. -/
+One step of the Euler scheme maps `x` to `x + h F(x) + √h W`, where `W` has the law `N(0, Sig)`. We
+have `𝔼‖a + c W‖² = ‖a‖² + c² tr(Sig)`, and by `⟪x, F(x)⟫ = -‖x‖²/2 + ‖x‖^(α+1)` the deterministic
+part of a step with a small step size `h` satisfies `‖x + h F(x)‖² ≤ (1 - h/4) ‖x‖² + h C`; see
+`exists_norm_add_smul_limitDrift_sq_le`. -/
 
 public section
 
@@ -23,105 +21,29 @@ namespace RWSD
 
 variable {d : ℕ}
 
-/-! ### The drift of the limiting equation -/
+/-! ### The normal law `N(0, Sig)` -/
 
-/-- `‖F(x)‖ ≤ 1 + 2 ‖x‖`. -/
-theorem norm_limitDrift_le {α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) (x : Vec d) :
-    ‖limitDrift α x‖ ≤ 1 + 2 * ‖x‖ := by
-  have h1 : ‖-(1 / 2 : ℝ) • x‖ = ‖x‖ / 2 := by
-    rw [norm_smul]
-    norm_num
-    ring
-  calc ‖limitDrift α x‖ ≤ ‖-(1 / 2 : ℝ) • x‖ + ‖driftField α x‖ := norm_add_le _ _
-    _ ≤ ‖x‖ / 2 + (1 + ‖x‖) := by rw [h1]; gcongr; exact norm_driftField_le hα hα1 x
-    _ ≤ 1 + 2 * ‖x‖ := by linarith [norm_nonneg x]
+open scoped MatrixOrder Matrix.Norms.L2Operator in
+private theorem sqrt_smul_one {r : ℝ} (hr : 0 ≤ r) :
+    CFC.sqrt (r • (1 : Matrix (Fin d) (Fin d) ℝ)) = Real.sqrt r • 1 := by
+  refine CFC.sqrt_unique ?_ ?_
+  · rw [smul_mul_smul_comm, Real.mul_self_sqrt hr, one_mul]
+  · exact smul_nonneg (Real.sqrt_nonneg r) zero_le_one
 
-@[fun_prop]
-theorem measurable_limitDrift (α : ℝ) : Measurable (limitDrift α : Vec d → Vec d) :=
-  (measurable_id.const_smul (-(1 / 2 : ℝ))).add (measurable_driftField α)
-
-/-- `⟪x, F(x)⟫ = -‖x‖²/2 + ‖x‖^(α+1)`. -/
-theorem inner_limitDrift {α : ℝ} (hα : 0 < α) (x : Vec d) :
-    ⟪x, limitDrift α x⟫ = -(‖x‖ ^ 2 / 2) + ‖x‖ ^ (α + 1) := by
-  rw [limitDrift, inner_add_right, real_inner_smul_right, real_inner_self_eq_norm_sq,
-    inner_driftField hα]
-  ring
-
-/-! ### The transition kernel -/
-
-section Kernel
-
-variable {b : Vec d → Vec d}
-
-/-- The transition probability from `x` is the law of `x + h b(x) + √h W`, where `W` has the law
+/-- If `Z` has the law `N(0, r I)`, then `Sig^(1/2) Z` has the law of `√r W`, where `W` has the law
 `N(0, Sig)`. -/
-theorem eulerKernel_apply (hb : Measurable b) (Sig : Matrix (Fin d) (Fin d) ℝ) (h : ℝ)
-    (x : Vec d) : eulerKernel b Sig h x =
-      (multivariateGaussian 0 Sig).map fun w ↦ x + h • b x + √h • w := by
-  have hm : Measurable fun p : Vec d × Vec d ↦ p.1 + h • b p.1 + √h • p.2 := by fun_prop
-  rw [eulerKernel, Kernel.map_apply _ hm, Kernel.prod_apply, Kernel.id_apply, Kernel.const_apply,
-    Measure.dirac_prod, Measure.map_map hm (by fun_prop)]
+theorem map_mulVec_sqrtMatrix_smul_one (Sig : Matrix (Fin d) (Fin d) ℝ) {r : ℝ} (hr : 0 ≤ r) :
+    (multivariateGaussian (0 : Vec d) (r • (1 : Matrix (Fin d) (Fin d) ℝ))).map
+      (mulVec (sqrtMatrix Sig)) = (multivariateGaussian 0 Sig).map fun w ↦ Real.sqrt r • w := by
+  rw [multivariateGaussian, multivariateGaussian, sqrt_smul_one hr,
+    Measure.map_map (measurable_mulVec _) (by fun_prop), Measure.map_map (by fun_prop)
+    (by fun_prop)]
+  congr 1
+  ext1 x
+  simp only [Function.comp_apply, zero_add, map_smul, map_one, FunLike.coe_smul,
+    Pi.smul_apply, one_apply_eq_self]
+  rw [mulVec_smul]
   rfl
-
-theorem isMarkovKernel_eulerKernel (hb : Measurable b) (Sig : Matrix (Fin d) (Fin d) ℝ) (h : ℝ) :
-    IsMarkovKernel (eulerKernel b Sig h) := by
-  unfold eulerKernel
-  exact Kernel.IsMarkovKernel.map _ (by fun_prop)
-
-theorem isMarkovKernel_eulerKernel_pow (hb : Measurable b) (Sig : Matrix (Fin d) (Fin d) ℝ)
-    (h : ℝ) (n : ℕ) : IsMarkovKernel (eulerKernel b Sig h ^ n) := by
-  have := isMarkovKernel_eulerKernel hb Sig h
-  induction n with
-  | zero => exact inferInstanceAs (IsMarkovKernel (Kernel.id : Kernel (Vec d) (Vec d)))
-  | succ n ih => exact inferInstanceAs (IsMarkovKernel ((eulerKernel b Sig h ^ n) ∘ₖ _))
-
-instance isMarkovKernel_eulerKernel_limitDrift (α : ℝ) (Sig : Matrix (Fin d) (Fin d) ℝ) (h : ℝ) :
-    IsMarkovKernel (eulerKernel (limitDrift α) Sig h) :=
-  isMarkovKernel_eulerKernel (measurable_limitDrift α) Sig h
-
-instance isMarkovKernel_eulerKernel_limitDrift_pow (α : ℝ) (Sig : Matrix (Fin d) (Fin d) ℝ)
-    (h : ℝ) (n : ℕ) : IsMarkovKernel (eulerKernel (limitDrift α) Sig h ^ n) :=
-  isMarkovKernel_eulerKernel_pow (measurable_limitDrift α) Sig h n
-
-/-- Integrals with respect to the transition probabilities are Gaussian integrals. -/
-theorem lintegral_eulerKernel (hb : Measurable b) (Sig : Matrix (Fin d) (Fin d) ℝ) (h : ℝ)
-    (x : Vec d) {f : Vec d → ℝ≥0∞} (hf : Measurable f) :
-    ∫⁻ y, f y ∂(eulerKernel b Sig h x) =
-      ∫⁻ w, f (x + h • b x + √h • w) ∂(multivariateGaussian 0 Sig) := by
-  rw [eulerKernel_apply hb, lintegral_map hf (by fun_prop)]
-
-/-- Integrals with respect to the transition probabilities are Gaussian integrals. -/
-theorem integral_eulerKernel {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (hb : Measurable b) (Sig : Matrix (Fin d) (Fin d) ℝ) (h : ℝ) (x : Vec d) {f : Vec d → E}
-    (hf : AEStronglyMeasurable f (eulerKernel b Sig h x)) :
-    ∫ y, f y ∂(eulerKernel b Sig h x) =
-      ∫ w, f (x + h • b x + √h • w) ∂(multivariateGaussian 0 Sig) := by
-  rw [eulerKernel_apply hb] at hf ⊢
-  exact integral_map (by fun_prop) hf
-
-theorem eulerKernel_pow_zero_apply (b : Vec d → Vec d) (Sig : Matrix (Fin d) (Fin d) ℝ) (h : ℝ)
-    (x : Vec d) : (eulerKernel b Sig h ^ 0) x = Measure.dirac x := by
-  rw [pow_zero, show (1 : Kernel (Vec d) (Vec d)) = Kernel.id from rfl, Kernel.id_apply]
-
-/-- The Chapman-Kolmogorov equation: `n + 1` steps are one step followed by `n` steps. -/
-theorem lintegral_eulerKernel_pow_succ (b : Vec d → Vec d) (Sig : Matrix (Fin d) (Fin d) ℝ)
-    (h : ℝ) (n : ℕ) (x : Vec d) {f : Vec d → ℝ≥0∞} (hf : Measurable f) :
-    ∫⁻ y, f y ∂((eulerKernel b Sig h ^ (n + 1)) x) =
-      ∫⁻ y, ∫⁻ z, f z ∂((eulerKernel b Sig h ^ n) y) ∂(eulerKernel b Sig h x) := by
-  rw [pow_succ]
-  exact Kernel.lintegral_comp _ _ _ hf
-
-/-- The Chapman-Kolmogorov equation for the transition probabilities. -/
-theorem eulerKernel_pow_succ_apply (b : Vec d → Vec d) (Sig : Matrix (Fin d) (Fin d) ℝ)
-    (h : ℝ) (n : ℕ) (x : Vec d) {A : Set (Vec d)} (hA : MeasurableSet A) :
-    (eulerKernel b Sig h ^ (n + 1)) x A =
-      ∫⁻ y, (eulerKernel b Sig h ^ n) y A ∂(eulerKernel b Sig h x) := by
-  rw [pow_succ]
-  exact Kernel.comp_apply' _ _ _ hA
-
-end Kernel
-
-/-! ### Second moments -/
 
 /-- The second moment of `N(0, Sig)` is the trace of `Sig`. -/
 theorem integral_norm_sq_multivariateGaussian {Sig : Matrix (Fin d) (Fin d) ℝ}

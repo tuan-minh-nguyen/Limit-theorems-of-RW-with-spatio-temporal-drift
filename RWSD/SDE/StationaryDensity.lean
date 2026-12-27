@@ -55,12 +55,12 @@ theorem continuous_scalarDrift (hα : 0 < α) : Continuous (scalarDrift α) := b
     continuous_id.smul continuous_const
   rw [h1]
   exact (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).continuous.comp
-    ((euler_aux_continuous_limitDrift hα).comp h2)
+    ((continuous_limitDrift hα).comp h2)
 
 /-- The drift has at most linear growth: `|F(x)| ≤ 1 + 2 |x|`. -/
 theorem abs_scalarDrift_le (hα : 0 < α) (hα1 : α < 1) (x : ℝ) :
     |scalarDrift α x| ≤ 1 + 2 * |x| := by
-  have h1 := euler_aux_norm_limitDrift_le hα hα1 (EuclideanSpace.single (0 : Fin 1) x)
+  have h1 := norm_limitDrift_le hα hα1.le (EuclideanSpace.single (0 : Fin 1) x)
   have h2 := PiLp.norm_apply_le (limitDrift α (EuclideanSpace.single (0 : Fin 1) x)) 0
   rw [limitDrift_apply_zero] at h2
   rw [PiLp.norm_single] at h1
@@ -103,7 +103,7 @@ private theorem apply_zero_eq_of_eq (hα : 0 < α) {x b : ℝ≥0 → Vec 1} (hx
     (heq : x h = x 0 + (∫ u in (0 : ℝ)..h, limitDrift α (x u.toNNReal)) + mulVec σ (b h)) :
     x h 0 = x 0 0 + (∫ u in (0 : ℝ)..h, scalarDrift α (x u.toNNReal 0)) + σ 0 0 * b h 0 := by
   have hc : Continuous fun u : ℝ ↦ limitDrift α (x u.toNNReal) :=
-    (euler_aux_continuous_limitDrift hα).comp (hx.comp continuous_real_toNNReal)
+    (continuous_limitDrift hα).comp (hx.comp continuous_real_toNNReal)
   have h1 : ∫ u in (0 : ℝ)..h, scalarDrift α (x u.toNNReal 0) =
       (∫ u in (0 : ℝ)..h, limitDrift α (x u.toNNReal)) 0 := by
     simp only [← limitDrift_apply_zero]

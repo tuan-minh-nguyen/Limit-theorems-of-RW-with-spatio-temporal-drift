@@ -1,6 +1,7 @@
 module
 
 public import RWSD.SDE.DriftEstimate
+public import RWSD.SDE.EulerMoments
 public import RWSD.SDE.Occupation
 public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 public import Mathlib.MeasureTheory.Integral.Indicator
@@ -36,39 +37,6 @@ namespace RWSD
 variable {d : ℕ}
 
 /-! ### The noise of one step -/
-
-section
-open scoped MatrixOrder Matrix.Norms.L2Operator
-
-private theorem sqrt_smul_one {r : ℝ} (hr : 0 ≤ r) :
-    CFC.sqrt (r • (1 : Matrix (Fin d) (Fin d) ℝ)) = Real.sqrt r • 1 := by
-  refine CFC.sqrt_unique ?_ ?_
-  · rw [smul_mul_smul_comm, Real.mul_self_sqrt hr, one_mul]
-  · exact smul_nonneg (Real.sqrt_nonneg r) zero_le_one
-
-end
-
-/-- If `Z` has the law `N(0, r I)`, then `Sig^(1/2) Z` has the law of `√r W`, where `W` has the law
-`N(0, Sig)`. -/
-theorem map_mulVec_sqrtMatrix_smul_one (Sig : Matrix (Fin d) (Fin d) ℝ) {r : ℝ} (hr : 0 ≤ r) :
-    (multivariateGaussian (0 : Vec d) (r • (1 : Matrix (Fin d) (Fin d) ℝ))).map
-      (mulVec (sqrtMatrix Sig)) = (multivariateGaussian 0 Sig).map fun w ↦ Real.sqrt r • w := by
-  rw [multivariateGaussian, multivariateGaussian, sqrt_smul_one hr,
-    Measure.map_map (measurable_mulVec _) (by fun_prop), Measure.map_map (by fun_prop)
-    (by fun_prop)]
-  congr 1
-  ext1 x
-  simp only [Function.comp_apply, zero_add, map_smul, map_one, FunLike.coe_smul,
-    Pi.smul_apply, one_apply_eq_self]
-  rw [mulVec_smul]
-  rfl
-
-/-- The transition kernel of the Euler scheme is a Markov kernel. -/
-theorem euler_aux_isMarkovKernel {b : Vec d → Vec d} (hb : Measurable b)
-    (Sig : Matrix (Fin d) (Fin d) ℝ) (h : ℝ) : IsMarkovKernel (eulerKernel b Sig h) := by
-  refine ⟨fun x ↦ ?_⟩
-  rw [euler_aux_apply hb]
-  exact Measure.isProbabilityMeasure_map (by fun_prop)
 
 private theorem isMarkovKernel_pow {E : Type*} [MeasurableSpace E] (K : Kernel E E)
     [IsMarkovKernel K] (n : ℕ) : IsMarkovKernel (K ^ n) := by
@@ -110,7 +78,7 @@ private theorem lintegral_mul_step [IsFiniteMeasure P] (hB : IsBrownianMotion P 
   have h1 (y : Vec d) : ∫⁻ z, ψ (y + r • b y + mulVec (sqrtMatrix Sig) z)
       ∂(P.map fun ω ↦ B τ' ω - B τ ω) = ∫⁻ z, ψ z ∂(eulerKernel b Sig r y) := by
     have hψ' : Measurable fun v : Vec d ↦ ψ (y + r • b y + v) := by fun_prop
-    rw [hB.map_sub τ τ' hτ, euler_aux_lintegral hb Sig r y hψ, ← lintegral_map hψ' hm,
+    rw [hB.map_sub τ τ' hτ, lintegral_eulerKernel hb Sig r y hψ, ← lintegral_map hψ' hm,
       map_mulVec_sqrtMatrix_smul_one Sig hr, lintegral_map hψ' (by fun_prop)]
   calc ∫⁻ ω, ρ ω * ψ (Y ω + r • b (Y ω) + mulVec (sqrtMatrix Sig) (B τ' ω - B τ ω)) ∂P
       = ∫⁻ p, p.1.1 * ψ (p.1.2 + r • b p.1.2 + mulVec (sqrtMatrix Sig) p.2)
@@ -159,7 +127,7 @@ theorem lintegral_mul_coupledEuler [IsFiniteMeasure P] (hB : IsBrownianMotion P 
     ∫⁻ ω, ρ ω * ψ (coupledEuler b (sqrtMatrix Sig) X B s h n ω) ∂P =
       ∫⁻ ω, ρ ω * ∫⁻ y, ψ y ∂((eulerKernel b Sig h ^ n) (X s ω)) ∂P := by
   induction n generalizing ψ with
-  | zero => simp only [euler_aux_lintegral_pow_zero _ _ hψ, coupledEuler]
+  | zero => simp only [lintegral_kernel_pow_zero _ _ hψ, coupledEuler]
   | succ n ih =>
     have hle : s + (n : ℝ≥0) * h ≤ s + ((n + 1 : ℕ) : ℝ≥0) * h := by
       gcongr
@@ -171,7 +139,7 @@ theorem lintegral_mul_coupledEuler [IsFiniteMeasure P] (hB : IsBrownianMotion P 
       (measurable_coupledEuler hB hX hb (sqrtMatrix Sig) s h n)
       (hρ.mono (ℱ.mono le_self_add) le_rfl) hψ
     rw [hsub] at h1
-    simp only [euler_aux_lintegral_pow_succ _ _ _ hψ]
+    simp only [lintegral_kernel_pow_succ _ _ _ hψ]
     rw [← ih hψ.lintegral_kernel]
     exact h1
 
@@ -209,7 +177,7 @@ theorem integral_mul_coupledEuler [IsProbabilityMeasure P] (hB : IsBrownianMotio
     {g : Ω → ℝ} (hg : Measurable[ℱ s] g) {C : ℝ} (hgC : ∀ ω, |g ω| ≤ C) (n : ℕ) :
     ∫ ω, g ω * f (coupledEuler b (sqrtMatrix Sig) X B s h n ω) ∂P =
       ∫ ω, g ω * ∫ y, f y ∂((eulerKernel b Sig h ^ n) (X s ω)) ∂P := by
-  have := euler_aux_isMarkovKernel hb Sig h
+  have := isMarkovKernel_eulerKernel hb Sig h
   have hK := isMarkovKernel_pow (eulerKernel b Sig h) n
   have hf : Measurable f := f.continuous.measurable
   have hfM (y : Vec d) : 0 ≤ f y + ‖f‖ := by linarith [f.neg_norm_le_apply y]
@@ -354,7 +322,7 @@ private theorem exists_measure_occupation_le [NeZero d] [IsProbabilityMeasure P]
   refine ⟨C, fun δ hδ hδ1 ↦ ?_⟩
   obtain ⟨h₀, hh₀, hocc⟩ := hocc δ hδ hδ1
   refine ⟨h₀, hh₀, fun h hh n hn k M hM ↦ ?_⟩
-  have hF := euler_aux_measurable_limitDrift (d := d) hα
+  have hF := measurable_limitDrift (d := d) α
   have hκ : Measurable fun y : Vec d ↦ ENNReal.ofReal (regWeight α δ y) :=
     (continuous_regWeight hδ).measurable.ennreal_ofReal
   set Y : ℕ → Ω → Vec d := coupledEuler (limitDrift α) (sqrtMatrix Sig) X B s h
@@ -415,7 +383,7 @@ theorem IsWeakSolution.tendstoInMeasure_coupledEuler [NeZero d] [IsProbabilityMe
     (h : IsWeakSolution P ℱ (limitDrift α) (sqrtMatrix Sig) X B) (s t : ℝ≥0) :
     TendstoInMeasure P (fun N : ℕ ↦ coupledEuler (limitDrift α) (sqrtMatrix Sig) X B s
       (t / ((N : ℝ≥0) + 1)) (N + 1)) atTop (X (s + t)) := by
-  have hF := euler_aux_measurable_limitDrift (d := d) hα
+  have hF := measurable_limitDrift (d := d) α
   have hXm (r : ℝ≥0) : Measurable (X r) := (h.measurable r).mono (ℱ.le r) le_rfl
   set Y : ℕ → ℕ → Ω → Vec d := fun N ↦
     coupledEuler (limitDrift α) (sqrtMatrix Sig) X B s (t / ((N : ℝ≥0) + 1))
@@ -528,7 +496,7 @@ theorem IsWeakSolution.tendsto_integral_eulerKernel [NeZero d] {α : ℝ} (hα :
     Tendsto (fun N : ℕ ↦ ∫ ω, g ω *
         ∫ y, f y ∂((eulerKernel (limitDrift α) Sig ((t : ℝ) / ((N : ℝ) + 1)) ^ (N + 1)) (X s ω)) ∂P)
       atTop (𝓝 (∫ ω, g ω * f (X (s + t) ω) ∂P)) := by
-  have hF := euler_aux_measurable_limitDrift (d := d) hα
+  have hF := measurable_limitDrift (d := d) α
   set Y : ℕ → Ω → Vec d := fun N ↦
     coupledEuler (limitDrift α) (sqrtMatrix Sig) X B s (t / ((N : ℝ≥0) + 1)) (N + 1)
   have hYm (N : ℕ) : Measurable (Y N) :=

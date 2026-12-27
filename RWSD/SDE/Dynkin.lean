@@ -1,7 +1,6 @@
 module
 
 public import RWSD.Probability.MartingaleL2
-public import RWSD.SDE.EulerConvergence
 public import RWSD.SDE.EulerMoments
 public import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -812,7 +811,7 @@ theorem IsWeakSolution.integral_norm_sq_le [IsProbabilityMeasure P] (hα : 0 < �
       d₀ / c₀ * (1 - Real.exp (-(c₀ * t))) := by
   have hc : 0 < c₀ := by linarith
   have ht : (0 : ℝ) ≤ t := t.coe_nonneg
-  have hb := euler_aux_continuous_limitDrift (d := d) hα
+  have hb := continuous_limitDrift (d := d) hα
   have hdyn (s : ℝ≥0) := h.exp_mul_integral_norm_sq hSig hb (norm_limitDrift_le hα hα1.le) h0 c₀ s
   obtain ⟨h1, h2, h3⟩ := hdyn t
   refine ⟨h1, ?_⟩

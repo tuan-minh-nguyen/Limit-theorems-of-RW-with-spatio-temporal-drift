@@ -190,7 +190,7 @@ theorem regPower_add_ge_of_le (hα : 0 < α) (hα1 : α < 1) (hδ : 0 < δ) {x y
           push_cast
           ring
         rw [h7]
-        exact mul_le_mul_of_nonneg_right (euler_aux_half_le_two_rpow hα) (regWeight_nonneg α δ x)
+        exact mul_le_mul_of_nonneg_right (half_le_two_rpow_sub_one hα) (regWeight_nonneg α δ x)
       gcongr
   have h2 := inner_quadratic (δ := δ) x y 1
   simp only [mul_one, one_pow, one_smul] at h2

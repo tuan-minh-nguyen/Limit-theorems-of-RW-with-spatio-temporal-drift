@@ -218,7 +218,7 @@ theorem continuous_generator (hf : IsTestFunction f) (hα : 0 < α) :
     Continuous (generator α Sig f) := by
   have h1 := hf.contDiff.continuous_fderiv two_ne_zero
   have h2 := continuous_fderiv_fderiv hf.contDiff
-  refine (h1.clm_apply (DiffusionScheme.continuous_limitDrift hα)).add
+  refine (h1.clm_apply (continuous_limitDrift hα)).add
     (Continuous.const_smul (continuous_finsetSum _ fun a _ ↦ continuous_finsetSum _ fun b _ ↦ ?_) _)
   exact ((h2.clm_apply continuous_const).clm_apply continuous_const).const_smul _
 
@@ -233,7 +233,7 @@ theorem exists_norm_generator_le (hf : IsTestFunction f) (hα : 0 < α) (hα1 : 
     refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
     gcongr
     · exact hC1 x
-    · linarith [DiffusionScheme.norm_limitDrift_le hα hα1.le x]
+    · linarith [norm_limitDrift_le hα hα1.le x]
   have h2 : ‖∑ a, ∑ b, Sig a b • fderiv ℝ (fderiv ℝ f) x (EuclideanSpace.single a 1)
       (EuclideanSpace.single b 1)‖ ≤ S * C := by
     rw [hS, Finset.sum_mul]

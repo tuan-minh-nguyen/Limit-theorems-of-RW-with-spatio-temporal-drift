@@ -86,7 +86,7 @@ noncomputable def limitNoise (α : ℝ) (Sig : Matrix (Fin d) (Fin d) ℝ) (t : 
 theorem driftIncrement_sub (hα : 0 < α) (s t : ℝ≥0) (w : C(ℝ≥0, Vec d)) :
     driftIncrement α 0 t w - driftIncrement α 0 s w = driftIncrement α s t w := by
   have hF : Continuous fun u : ℝ ↦ limitDrift α (w u.toNNReal) :=
-    (DiffusionScheme.continuous_limitDrift hα).comp (w.continuous.comp continuous_real_toNNReal)
+    (continuous_limitDrift hα).comp (w.continuous.comp continuous_real_toNNReal)
   simp only [driftIncrement]
   rw [← intervalIntegral.integral_interval_sub_left (hF.intervalIntegrable 0 t)
     (hF.intervalIntegrable 0 s), NNReal.coe_zero]
@@ -104,7 +104,7 @@ theorem measurable_limitNoise (hα : 0 < α) (t : ℝ≥0) :
 theorem continuous_limitNoise (hα : 0 < α) (w : C(ℝ≥0, Vec d)) :
     Continuous fun t ↦ limitNoise α Sig t w := by
   have hF : Continuous fun u : ℝ ↦ limitDrift α (w u.toNNReal) :=
-    (DiffusionScheme.continuous_limitDrift hα).comp (w.continuous.comp continuous_real_toNNReal)
+    (continuous_limitDrift hα).comp (w.continuous.comp continuous_real_toNNReal)
   have h1 : Continuous fun t : ℝ≥0 ↦ ∫ u in ((0 : ℝ≥0) : ℝ)..t, limitDrift α (w u.toNNReal) :=
     (intervalIntegral.continuous_primitive (fun a b ↦ hF.intervalIntegrable a b) _).comp
       NNReal.continuous_coe

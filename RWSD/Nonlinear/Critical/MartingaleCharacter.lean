@@ -408,13 +408,13 @@ theorem stronglyMeasurable_driftIncrement (hα : 0 < α) {s t : ℝ≥0} (hst : 
     StronglyMeasurable[pathFiltration d t] (driftIncrement (d := d) α s t) :=
   ((measurable_eval_pathFiltration le_rfl).stronglyMeasurable.sub
     (measurable_eval_pathFiltration hst).stronglyMeasurable).sub
-    (stronglyMeasurable_integral_eval_of_le (DiffusionScheme.continuous_limitDrift hα) hst)
+    (stronglyMeasurable_integral_eval_of_le (continuous_limitDrift hα) hst)
 
 private theorem integral_expRate (hα : 0 < α) (ξ : Vec d) (s t : ℝ) (w : C(ℝ≥0, Vec d)) :
     ∫ r in s..t, expRate α Sig ξ (w r.toNNReal) = ((t - s) * halfCov Sig ξ : ℝ) -
       (⟪∫ u in s..t, limitDrift α (w u.toNNReal), ξ⟫ : ℝ) * Complex.I := by
   have hF : Continuous fun u : ℝ ↦ limitDrift α (w u.toNNReal) :=
-    (DiffusionScheme.continuous_limitDrift hα).comp (w.continuous.comp continuous_real_toNNReal)
+    (continuous_limitDrift hα).comp (w.continuous.comp continuous_real_toNNReal)
   have h1 : ∫ r in s..t, ⟪limitDrift α (w r.toNNReal), ξ⟫ =
       ⟪∫ u in s..t, limitDrift α (w u.toNNReal), ξ⟫ := by
     have h2 := (innerSL ℝ ξ).intervalIntegral_comp_comm

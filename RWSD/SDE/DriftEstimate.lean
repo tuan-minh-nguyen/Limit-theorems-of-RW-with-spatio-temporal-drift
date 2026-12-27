@@ -1,7 +1,7 @@
 module
 
-public import RWSD.SDE.Basic
 public import RWSD.MulVec
+public import RWSD.SDE.LimitDrift
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-! # Regularised Lipschitz estimates for the drift
@@ -25,64 +25,6 @@ open scoped NNReal RealInnerProductSpace
 namespace RWSD
 
 variable {d : ℕ} {α δ : ℝ}
-
-/-! ### Elementary properties of the drift -/
-
-/-- The field `H(x) = ‖x‖^(α-1) x` satisfies `‖H(x)‖ = ‖x‖^α`. -/
-theorem euler_aux_norm_driftField (hα : 0 < α) (x : Vec d) : ‖driftField α x‖ = ‖x‖ ^ α := by
-  rw [driftField, norm_smul, Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg x) _)]
-  rcases eq_or_ne x 0 with rfl | hx
-  · simp [Real.zero_rpow hα.ne']
-  · rw [← Real.rpow_add_one (norm_ne_zero_iff.2 hx), sub_add_cancel]
-
-/-- The vector field `H(x) = ‖x‖^(α-1) x` is continuous, also at the origin. -/
-theorem euler_aux_continuous_driftField (hα : 0 < α) :
-    Continuous (driftField α : Vec d → Vec d) := by
-  rw [continuous_iff_continuousAt]
-  intro x
-  rcases eq_or_ne x 0 with rfl | hx
-  · have h0 : driftField α (0 : Vec d) = 0 := by simp [driftField]
-    rw [ContinuousAt, h0, tendsto_zero_iff_norm_tendsto_zero]
-    simp only [euler_aux_norm_driftField hα]
-    have h1 : Continuous fun z : Vec d ↦ ‖z‖ ^ α := continuous_norm.rpow_const fun _ ↦ Or.inr hα.le
-    simpa [Real.zero_rpow hα.ne'] using h1.tendsto (0 : Vec d)
-  · exact (continuous_norm.continuousAt.rpow_const (Or.inl (norm_ne_zero_iff.2 hx))).smul
-      continuousAt_id
-
-theorem euler_aux_continuous_limitDrift (hα : 0 < α) :
-    Continuous (limitDrift α : Vec d → Vec d) :=
-  (continuous_id.const_smul (-(1 / 2 : ℝ))).add (euler_aux_continuous_driftField hα)
-
-theorem euler_aux_measurable_limitDrift (hα : 0 < α) :
-    Measurable (limitDrift α : Vec d → Vec d) :=
-  (euler_aux_continuous_limitDrift hα).measurable
-
-private theorem rpow_le_one_add (hα : 0 < α) (hα1 : α < 1) {a : ℝ} (ha : 0 ≤ a) :
-    a ^ α ≤ 1 + a := by
-  rcases le_total a 1 with h | h
-  · linarith [Real.rpow_le_one ha h hα.le]
-  · have := Real.rpow_le_rpow_of_exponent_le h hα1.le
-    rw [Real.rpow_one] at this
-    linarith
-
-/-- The drift `F(x) = -x/2 + H(x)` has at most linear growth: `‖F(x)‖ ≤ 1 + 2 ‖x‖`. -/
-theorem euler_aux_norm_limitDrift_le (hα : 0 < α) (hα1 : α < 1) (x : Vec d) :
-    ‖limitDrift α x‖ ≤ 1 + 2 * ‖x‖ := by
-  have h1 : ‖limitDrift α x‖ ≤ ‖-(1 / 2 : ℝ) • x‖ + ‖driftField α x‖ := norm_add_le _ _
-  rw [norm_smul, euler_aux_norm_driftField hα] at h1
-  have h2 := rpow_le_one_add hα hα1 (norm_nonneg x)
-  norm_num at h1
-  linarith [norm_nonneg x]
-
-/-- The drift points at most weakly towards the origin: `⟪x, F(x)⟫ ≥ -‖x‖²/2`. -/
-theorem euler_aux_inner_limitDrift_ge (x : Vec d) : -(‖x‖ ^ 2 / 2) ≤ ⟪x, limitDrift α x⟫ := by
-  have h1 : ⟪x, limitDrift α x⟫ = -(‖x‖ ^ 2 / 2) + ‖x‖ ^ (α - 1) * ‖x‖ ^ 2 := by
-    rw [limitDrift, driftField, inner_add_right, real_inner_smul_right, real_inner_smul_right,
-      real_inner_self_eq_norm_sq]
-    ring
-  rw [h1]
-  have := Real.rpow_nonneg (norm_nonneg x) (α - 1)
-  nlinarith [sq_nonneg ‖x‖, mul_nonneg this (sq_nonneg ‖x‖)]
 
 /-! ### A regularised Lipschitz estimate -/
 
@@ -109,7 +51,7 @@ theorem rpow_le_regWeight (hα1 : α < 1) (hδ : 0 < δ) {r : ℝ} (hr : 0 < r) 
   rw [h1]
   exact Real.rpow_le_rpow_of_nonpos (by positivity) h (by linarith)
 
-theorem euler_aux_half_le_two_rpow (hα : 0 < α) : (1 / 2 : ℝ) ≤ 2 ^ (α - 1) := by
+theorem half_le_two_rpow_sub_one (hα : 0 < α) : (1 / 2 : ℝ) ≤ 2 ^ (α - 1) := by
   have h := Real.rpow_le_rpow_of_exponent_le one_le_two (show (-1 : ℝ) ≤ α - 1 by linarith)
   rwa [Real.rpow_neg_one, inv_eq_one_div] at h
 
@@ -160,7 +102,7 @@ theorem norm_driftField_sub_le_of_ne (hα : 0 < α) (hα1 : α < 1) (x : Vec d) 
 theorem norm_driftField_sub_le (hα : 0 < α) (hα1 : α < 1) (hδ : 0 < δ) (x y : Vec d) :
     ‖driftField α x - driftField α y‖ ≤ 4 * regWeight α δ y * ‖x - y‖ + 4 * δ ^ α := by
   have hδα : 0 < δ ^ α := Real.rpow_pos_of_pos hδ α
-  have hhalf := euler_aux_half_le_two_rpow hα
+  have hhalf := half_le_two_rpow_sub_one hα
   have hw := regWeight_nonneg α δ y
   rcases le_or_gt δ ‖y‖ with hy | hy
   · have hy0 : 0 < ‖y‖ := hδ.trans_le hy
@@ -174,7 +116,7 @@ theorem norm_driftField_sub_le (hα : 0 < α) (hα1 : α < 1) (hδ : 0 < δ) (x 
       _ ≤ _ := by linarith
   · have h1 : ‖driftField α x - driftField α y‖ ≤ ‖x‖ ^ α + δ ^ α := by
       refine (norm_sub_le _ _).trans ?_
-      rw [euler_aux_norm_driftField hα, euler_aux_norm_driftField hα]
+      rw [norm_driftField hα, norm_driftField hα]
       gcongr
     have h0 : 0 ≤ regWeight α δ y * ‖x - y‖ := by positivity
     rcases le_or_gt ‖x‖ (2 * δ) with hx | hx
@@ -267,7 +209,7 @@ private theorem norm_sub_euler_step_le (hα : 0 < α) (hα1 : α < 1) (hδ : 0 <
         ((τ' : ℝ) - τ) * (c * (1 / 2 + 4 * regWeight α δ y) + 4 * δ ^ α) := by
   have hτ' : (τ : ℝ) ≤ τ' := by exact_mod_cast hτ
   have hF : Continuous fun r : ℝ ↦ limitDrift α (x r.toNNReal) :=
-    (euler_aux_continuous_limitDrift hα).comp (hx.comp continuous_real_toNNReal)
+    (continuous_limitDrift hα).comp (hx.comp continuous_real_toNNReal)
   have h1 : ∫ r in (0 : ℝ)..τ', limitDrift α (x r.toNNReal) =
       (∫ r in (0 : ℝ)..τ, limitDrift α (x r.toNNReal)) +
         ∫ r in (τ : ℝ)..τ', limitDrift α (x r.toNNReal) :=

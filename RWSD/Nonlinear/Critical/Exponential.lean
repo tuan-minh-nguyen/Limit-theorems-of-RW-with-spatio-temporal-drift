@@ -127,7 +127,7 @@ noncomputable def expRate (α : ℝ) (Sig : Matrix (Fin d) (Fin d) ℝ) (ξ x : 
 theorem continuous_expRate {α : ℝ} (hα : 0 < α) (Sig : Matrix (Fin d) (Fin d) ℝ) (ξ : Vec d) :
     Continuous (expRate α Sig ξ) :=
   continuous_const.sub ((Complex.continuous_ofReal.comp
-    ((DiffusionScheme.continuous_limitDrift hα).inner continuous_const)).mul continuous_const)
+    ((continuous_limitDrift hα).inner continuous_const)).mul continuous_const)
 
 theorem expRate_re (α : ℝ) (Sig : Matrix (Fin d) (Fin d) ℝ) (ξ x : Vec d) :
     (expRate α Sig ξ x).re = halfCov Sig ξ := by
@@ -140,7 +140,7 @@ theorem norm_expRate_le {α : ℝ} (hα : 0 < α) (hα1 : α < 1) (Sig : Matrix 
     rw [norm_mul, Complex.norm_I, mul_one, Complex.norm_real]
     refine (norm_inner_le_norm _ _).trans ?_
     gcongr
-    linarith [DiffusionScheme.norm_limitDrift_le hα hα1.le x]
+    linarith [norm_limitDrift_le hα hα1.le x]
   have h2 : ‖((halfCov Sig ξ : ℝ) : ℂ)‖ = |halfCov Sig ξ| := by
     rw [Complex.norm_real, Real.norm_eq_abs]
   refine (norm_sub_le _ _).trans ?_

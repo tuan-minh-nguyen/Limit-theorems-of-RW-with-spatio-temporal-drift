@@ -2,6 +2,7 @@ module
 
 public import RWSD.Nonlinear.Basic
 public import RWSD.Nonlinear.Critical.Clock
+public import RWSD.SDE.LimitDrift
 
 /-! # Moments of the increments of a diffusion scheme
 
@@ -22,21 +23,6 @@ open scoped Topology RealInnerProductSpace
 namespace RWSD
 
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} {d : ℕ}
-
-/-- `‖F(x)‖ ≤ 1 + 2 ‖x‖` for the drift `F(x) = -x/2 + H(x)`. -/
-theorem DiffusionScheme.norm_limitDrift_le {α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) (x : Vec d) :
-    ‖limitDrift α x‖ ≤ 1 + 2 * ‖x‖ := by
-  have h1 : ‖-(1 / 2 : ℝ) • x‖ = 1 / 2 * ‖x‖ := by
-    rw [norm_smul, norm_neg, Real.norm_of_nonneg (by norm_num)]
-  have h2 := norm_add_le (-(1 / 2 : ℝ) • x) (driftField α x)
-  have h3 := norm_driftField_le hα hα1 x
-  rw [limitDrift]
-  linarith [norm_nonneg x]
-
-/-- The drift `F(x) = -x/2 + H(x)` is continuous. -/
-theorem DiffusionScheme.continuous_limitDrift {α : ℝ} (hα : 0 < α) :
-    Continuous (limitDrift α : Vec d → Vec d) :=
-  (continuous_const_smul _).add (continuous_driftField hα)
 
 /-- The martingale part `b_j = U_{j+1} / √(j+1)` of the increment `G_{j+1} - G_j`. -/
 noncomputable def noiseStep (U : ℕ → ℕ → Ω → Vec d) (n j : ℕ) (ω : Ω) : Vec d :=

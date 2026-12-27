@@ -31,22 +31,6 @@ section Gaussian
 
 variable {Sig : Matrix (Fin d) (Fin d) ℝ}
 
-/-- The transition kernel of the Euler scheme is the law of `x + h b(x) + √h W`. -/
-theorem euler_aux_apply {b : Vec d → Vec d} (hb : Measurable b)
-    (Sig : Matrix (Fin d) (Fin d) ℝ) (h : ℝ) (x : Vec d) :
-    eulerKernel b Sig h x =
-      (multivariateGaussian 0 Sig).map fun w ↦ x + h • b x + Real.sqrt h • w := by
-  rw [eulerKernel, Kernel.map_apply _ (by fun_prop), Kernel.prod_apply, Kernel.id_apply,
-    Kernel.const_apply, Measure.dirac_prod, Measure.map_map (by fun_prop) (by fun_prop)]
-  rfl
-
-/-- Integrals with respect to the transition kernel of the Euler scheme as Gaussian integrals. -/
-theorem euler_aux_lintegral {b : Vec d → Vec d} (hb : Measurable b)
-    (Sig : Matrix (Fin d) (Fin d) ℝ) (h : ℝ) (x : Vec d) {g : Vec d → ℝ≥0∞} (hg : Measurable g) :
-    ∫⁻ y, g y ∂(eulerKernel b Sig h x) =
-      ∫⁻ w, g (x + h • b x + Real.sqrt h • w) ∂(multivariateGaussian 0 Sig) := by
-  rw [euler_aux_apply hb, lintegral_map hg (by fun_prop)]
-
 private theorem integrable_norm_sq_add_smul (z : Vec d) (r : ℝ) :
     Integrable (fun w : Vec d ↦ ‖z + r • w‖ ^ 2) (multivariateGaussian 0 Sig) := by
   have h1 : MemLp (id : Vec d → Vec d) 2 (multivariateGaussian 0 Sig) := IsGaussian.memLp_two_id
@@ -135,7 +119,7 @@ private theorem regPower_step_of_le_one (hα : 0 < α) (hα1 : α < 1) (hδ : 0 
     rw [hy, inner_add_right, real_inner_smul_right, real_inner_smul_right]
   have hF : ‖h • limitDrift α x‖ ≤ 3 * h := by
     rw [norm_smul, Real.norm_of_nonneg h0]
-    nlinarith [euler_aux_norm_limitDrift_le hα hα1 x]
+    nlinarith [norm_limitDrift_le hα hα1.le x]
   have hW : ‖Real.sqrt h • w‖ = Real.sqrt h * ‖w‖ := by
     rw [norm_smul, Real.norm_of_nonneg hs0]
   have ha : 0 ≤ α * (1 + α) / 4 * regWeight α δ x := by positivity
@@ -215,7 +199,7 @@ theorem exists_regPower_step [NeZero d] (hα : 0 < α) (hα1 : α < 1) (hSig : S
     (Real.sqrt h)
   have hd : -(2 * h * (1 + ‖x‖ ^ 2)) ≤
       (1 + α) * regWeight α δ x * (h * ⟪x, limitDrift α x⟫) := by
-    have h4 := mul_le_mul_of_nonneg_left (euler_aux_inner_limitDrift_ge (α := α) x)
+    have h4 := mul_le_mul_of_nonneg_left (neg_norm_sq_div_two_le_inner_limitDrift hα x)
       (show 0 ≤ (1 + α) * regWeight α δ x * h by positivity)
     have h5 := mul_le_mul_of_nonneg_left (regWeight_mul_norm_sq_le hα hα1 hδ hδ1 x) h0
     have h6 : 0 ≤ (1 - α) * (h * (regWeight α δ x * ‖x‖ ^ 2)) := by
@@ -271,7 +255,7 @@ theorem integral_one_add_norm_sq_step_le (hα : 0 < α) (hα1 : α < 1) {h : ℝ
     refine (norm_add_le _ _).trans ?_
     rw [norm_smul, Real.norm_of_nonneg h0]
     gcongr
-    exact euler_aux_norm_limitDrift_le hα hα1 x
+    exact norm_limitDrift_le hα hα1.le x
   have h6 : ‖z‖ ^ 2 ≤ ‖x‖ ^ 2 + 11 * h * (1 + ‖x‖ ^ 2) := by
     have h7 : ‖z‖ ^ 2 ≤ (‖x‖ + h * (1 + 2 * ‖x‖)) ^ 2 := by gcongr
     have h8 : h * h * (1 + 2 * ‖x‖) ^ 2 ≤ h * 1 * (1 + 2 * ‖x‖) ^ 2 := by gcongr
@@ -285,13 +269,13 @@ theorem integral_one_add_norm_sq_step_le (hα : 0 < α) (hα1 : α < 1) {h : ℝ
 /-! ### Summation over the steps -/
 
 /-- Integrals with respect to the powers of a kernel: `∫ g dK^(n+1)(x) = ∫∫ g dK(y) dK^n(x)(y)`. -/
-theorem euler_aux_lintegral_pow_succ {E : Type*} [MeasurableSpace E] (K : Kernel E E) (n : ℕ)
+theorem lintegral_kernel_pow_succ {E : Type*} [MeasurableSpace E] (K : Kernel E E) (n : ℕ)
     (x : E) {g : E → ℝ≥0∞} (hg : Measurable g) :
     ∫⁻ z, g z ∂((K ^ (n + 1)) x) = ∫⁻ y, ∫⁻ z, g z ∂(K y) ∂((K ^ n) x) := by
   rw [pow_succ']
   exact Kernel.lintegral_comp K (K ^ n) x hg
 
-theorem euler_aux_lintegral_pow_zero {E : Type*} [MeasurableSpace E] (K : Kernel E E)
+theorem lintegral_kernel_pow_zero {E : Type*} [MeasurableSpace E] (K : Kernel E E)
     (x : E) {g : E → ℝ≥0∞} (hg : Measurable g) : ∫⁻ z, g z ∂((K ^ 0) x) = g x := by
   rw [pow_zero]
   exact lintegral_dirac' x hg
@@ -306,9 +290,9 @@ private theorem mul_sum_lintegral_pow_le {E : Type*} [MeasurableSpace E] (K : Ke
     c * ∑ i ∈ Finset.range n, ∫⁻ y, κ y ∂((K ^ i) x) ≤ (2 + n * C) * q ^ n * V x := by
   have h4 (i : ℕ) : ∫⁻ y, V y ∂((K ^ i) x) ≤ q ^ i * V x := by
     induction i with
-    | zero => rw [euler_aux_lintegral_pow_zero K x hV, pow_zero, one_mul]
+    | zero => rw [lintegral_kernel_pow_zero K x hV, pow_zero, one_mul]
     | succ i ih =>
-      rw [euler_aux_lintegral_pow_succ K i x hV]
+      rw [lintegral_kernel_pow_succ K i x hV]
       calc ∫⁻ y, ∫⁻ z, V z ∂(K y) ∂((K ^ i) x) ≤ ∫⁻ y, q * V y ∂((K ^ i) x) := lintegral_mono h2
         _ = q * ∫⁻ y, V y ∂((K ^ i) x) := lintegral_const_mul q hV
         _ ≤ q * (q ^ i * V x) := by gcongr
@@ -316,12 +300,12 @@ private theorem mul_sum_lintegral_pow_le {E : Type*} [MeasurableSpace E] (K : Ke
   have h5 (m : ℕ) : φ x + c * ∑ i ∈ Finset.range m, ∫⁻ y, κ y ∂((K ^ i) x) ≤
       ∫⁻ y, φ y ∂((K ^ m) x) + C * ∑ i ∈ Finset.range m, ∫⁻ y, V y ∂((K ^ i) x) := by
     induction m with
-    | zero => rw [euler_aux_lintegral_pow_zero K x hφ, Finset.sum_range_zero, Finset.sum_range_zero,
+    | zero => rw [lintegral_kernel_pow_zero K x hφ, Finset.sum_range_zero, Finset.sum_range_zero,
         mul_zero, mul_zero]
     | succ m ih =>
       have h6 : ∫⁻ y, φ y ∂((K ^ m) x) + c * ∫⁻ y, κ y ∂((K ^ m) x) ≤
           ∫⁻ y, φ y ∂((K ^ (m + 1)) x) + C * ∫⁻ y, V y ∂((K ^ m) x) := by
-        rw [euler_aux_lintegral_pow_succ K m x hφ, ← lintegral_const_mul c hκ,
+        rw [lintegral_kernel_pow_succ K m x hφ, ← lintegral_const_mul c hκ,
           ← lintegral_const_mul C hV, ← lintegral_add_left hφ,
           ← lintegral_add_right _ (hV.const_mul C)]
         exact lintegral_mono h1
@@ -369,7 +353,7 @@ theorem exists_occupation_le [NeZero d] (hα : 0 < α) (hα1 : α < 1) (hSig : S
   refine ⟨(2 + C₁ * t) * Real.exp (C₂ * t) / c, by positivity, fun δ hδ hδ1 ↦ ?_⟩
   obtain ⟨h₀, hh₀, hh₀1, hstep⟩ := hstep δ hδ hδ1
   refine ⟨h₀, hh₀, fun h h0 hh n hn x ↦ ?_⟩
-  have hF := euler_aux_measurable_limitDrift (d := d) hα
+  have hF := measurable_limitDrift (d := d) α
   have hmφ : Measurable fun y : Vec d ↦ ENNReal.ofReal (regPower α δ y) :=
     (continuous_regPower hα).measurable.ennreal_ofReal
   have hmκ : Measurable fun y : Vec d ↦ ENNReal.ofReal (regWeight α δ y) :=
@@ -379,7 +363,7 @@ theorem exists_occupation_le [NeZero d] (hα : 0 < α) (hα1 : α < 1) (hSig : S
       ENNReal.ofReal (c * h) * ENNReal.ofReal (regWeight α δ x) ≤
       ∫⁻ y, ENNReal.ofReal (regPower α δ y) ∂(eulerKernel (limitDrift α) Sig h x) +
         ENNReal.ofReal (C₁ * h) * ENNReal.ofReal (1 + ‖x‖ ^ 2) := by
-    rw [euler_aux_lintegral hF Sig h x hmφ, ← ofReal_integral_eq_lintegral_ofReal
+    rw [lintegral_eulerKernel hF Sig h x hmφ, ← ofReal_integral_eq_lintegral_ofReal
       (integrable_regPower hα hα1 hδ hδ1 _ _)
       (Filter.Eventually.of_forall fun _ ↦ regPower_nonneg _ _ _),
       ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
@@ -393,7 +377,7 @@ theorem exists_occupation_le [NeZero d] (hα : 0 < α) (hα1 : α < 1) (hSig : S
       (f := fun w ↦ 1 + ‖x + h • limitDrift α x + Real.sqrt h • w‖ ^ 2)
       ((integrable_const (1 : ℝ)).add (integrable_norm_sq_add_smul _ _))
       (Filter.Eventually.of_forall fun _ ↦ by positivity)
-    rw [euler_aux_lintegral hF Sig h x hmV, ← h3, ← ENNReal.ofReal_mul (by positivity)]
+    rw [lintegral_eulerKernel hF Sig h x hmV, ← h3, ← ENNReal.ofReal_mul (by positivity)]
     exact ENNReal.ofReal_le_ofReal
       (integral_one_add_norm_sq_step_le hα hα1 h0 (hh.trans hh₀1) x)
   have h3 (x : Vec d) :

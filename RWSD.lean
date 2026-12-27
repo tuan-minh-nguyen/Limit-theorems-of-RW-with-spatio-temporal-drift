@@ -97,6 +97,7 @@ public import RWSD.SDE.Harris
 public import RWSD.SDE.Harris.Contraction
 public import RWSD.SDE.Harris.SetwiseLimit
 public import RWSD.SDE.InitialLaw
+public import RWSD.SDE.LimitDrift
 public import RWSD.SDE.Occupation
 public import RWSD.SDE.OccupationFunction
 public import RWSD.SDE.Semigroup
