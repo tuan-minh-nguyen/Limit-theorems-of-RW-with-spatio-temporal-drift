@@ -93,6 +93,25 @@ theorem exists_semigroup_limitDrift [NeZero d] {α : ℝ} (hα : 0 < α) (hα1 :
     (hQ.isStationaryDistribution_iff hα hα1 hSig hex π).2 hinv, fun π' hπ' hs ↦ huniq π' hπ'
       ((hQ.isStationaryDistribution_iff hα hα1 hSig hex π').1 hs 1), C, lam, hC, hlam, herg⟩
 
+/-- If a weak solution of the limiting equation has the same law `π` at all times, then `π` is a
+stationary distribution. In the definition of a stationary distribution the probability space is of
+the type `Type`, and here it is arbitrary. Hence this is no restriction. -/
+theorem IsWeakSolution.isStationaryDistribution_limitDrift [NeZero d] {α : ℝ} (hα : 0 < α)
+    (hα1 : α < 1) {Sig : Matrix (Fin d) (Fin d) ℝ} (hSig : Sig.PosDef) {Ω : Type*}
+    {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℝ≥0 mΩ}
+    {X B : ℝ≥0 → Ω → Vec d} (h : IsWeakSolution P ℱ (limitDrift α) (sqrtMatrix Sig) X B)
+    {π : Measure (Vec d)} (hπ : ∀ t, P.map (X t) = π) :
+    IsStationaryDistribution (limitDrift α) (sqrtMatrix Sig) π := by
+  have hex := hasWeakSolution_limitDrift (d := d) hα hα1 hSig
+  obtain ⟨Q, hQ⟩ := exists_isLimitSemigroup hα hα1 hSig hex
+  have hprob : IsProbabilityMeasure π := by
+    rw [← hπ 0]
+    exact Measure.isProbabilityMeasure_map ((h.measurable 0).mono (ℱ.le 0) le_rfl).aemeasurable
+  refine (hQ.isStationaryDistribution_iff hα hα1 hSig hex π).2 fun t ↦ ?_
+  have h1 := hQ.map_add_eq hα hα1 hSig h 0 t
+  rw [hπ, hπ] at h1
+  exact h1.symm
+
 /-! ### The density in dimension one -/
 
 /-- **Theorem 1.1(b), dimension one.** For `d = 1` the stationary distribution has the density

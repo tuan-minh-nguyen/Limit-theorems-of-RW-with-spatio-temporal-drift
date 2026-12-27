@@ -13,7 +13,7 @@ Let `F(x) = -x/2 + H(x)` be the drift of the limiting equation. We consider the 
 a probability measure `ν`, which do not depend on `N`, such that the law of the scheme started from
 `x` is at least `κ ν` for all `x` with `‖x‖² ≤ R`. In the manuscript this follows from the lower
 Gaussian bound for the transition density, which is cited from the literature. Here `ν` is the law
-`N(0, Sig)`, conditioned to the unit ball.
+`N(0, Sig)`, conditioned to a ball `U`.
 
 The scheme is compared with the scheme without drift, whose law at the time `t` started from `x` is
 `N(x, t Sig)`; see `eulerKernel_zero_pow_apply`. By the Cameron-Martin formula the law of the scheme
@@ -23,7 +23,7 @@ has the density `exp(Z)` with respect to the scheme without drift, where `Z` is 
 
 Since `exp(Z) ≥ exp(-C) (1 + C + Z)`, the probability that the scheme is in a set `A` at the time
 `1` is at least `exp(-C) 𝔼[(1 + C + Z) 1_A(X_{N+1})]`, and it is sufficient to show
-`𝔼[Z 1_A(X_{N+1})] ≥ -C ℙ(X_{N+1} ∈ A)` for all subsets `A` of the unit ball. The increments of the
+`𝔼[Z 1_A(X_{N+1})] ≥ -C ℙ(X_{N+1} ∈ A)` for all subsets `A` of the ball `U`. The increments of the
 scheme without drift between the times `k h` and `1` are exchangeable, and hence
 
 `𝔼[⟪v, X_{k+1} - X_k⟫ 1_A(X_{N+1})] = 𝔼[⟪v, X_{N+1} - X_k⟫ 1_A(X_{N+1})] / (N + 1 - k)`.

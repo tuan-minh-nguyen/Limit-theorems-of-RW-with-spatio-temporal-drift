@@ -110,9 +110,11 @@ We use Lean 4.33.1 with the dependencies pinned in
 
 Theorems 1.1, 1.2 and 1.3 are formalised in full, together with the lemmas and
 propositions that the manuscript proves for them; Proposition D.4 is proved only for the
-equation in Theorem 1.1(b). The Lean proofs follow the arguments of the manuscript.
-[docs/PROOF.md](docs/PROOF.md) lists the Lean declarations for the individual steps and for
-the numbered equations, and it describes the places where the Lean proof takes another way.
+equation in Theorem 1.1(b). The Lean proofs follow the arguments of the manuscript, apart from
+the [differences](docs/PROOF.md#differences-from-the-manuscript) that are listed in
+docs/PROOF.md. The main ones concern results that the manuscript cites from the literature.
+[docs/PROOF.md](docs/PROOF.md) also lists the Lean declarations for the individual steps and for
+the numbered equations in the proofs that are formalised.
 
 The library contains no `sorry`, project-defined axioms or `native_decide`.
 
@@ -165,8 +167,9 @@ There are none: no theorem from the literature is assumed in Lean. The results t
 | Hairer and Mattingly, *Yet another look at Harris' ergodic theorem for Markov chains*, 2011 ([Theorem D.3](paper/main.tex#L3149)) | **Formalised**. [Harris.lean](RWSD/SDE/Harris.lean) |
 | Robbins and Siegmund, *A convergence theorem for non negative almost supermartingales and some applications*, 1971 ([Proposition C.1](paper/main.tex#L2984)) | **Formalised**. [RobbinsSiegmund.lean](RWSD/Probability/RobbinsSiegmund.lean) |
 | Hall and Heyde, *Martingale limit theory and its application*, 1980, Corollary 3.1 ([proof of Proposition B.1](paper/main.tex#L2951)) | **Formalised**. [ScalarCLT.lean](RWSD/Probability/ScalarCLT.lean), adapted from a formalisation by Rémy Degenne; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). |
-| Aldous, *Stopping times and tightness*, 1978, and Billingsley, *Convergence of probability measures*, 1999 ([proof of Lemma 2.4](paper/main.tex#L785)) | **Formalised** for the piecewise linear interpolation of the walk. [Modulus.lean](RWSD/Nonlinear/Critical/Modulus.lean), [PathSpace.lean](RWSD/Nonlinear/Critical/PathSpace.lean). The tightness in the Skorokhod space is deduced from this in [StepPath.lean](RWSD/Nonlinear/StepPath.lean); see [docs/PROOF.md](docs/PROOF.md#path-space). |
-| Ethier and Kurtz, *Markov processes*, 1986, on the martingale problem ([proof of Lemma 2.7](paper/main.tex#L1433)) | **Formalised** for the equation in Theorem 1.1(b). [WeakSolution.lean](RWSD/Nonlinear/Critical/WeakSolution.lean) |
+| Aldous, *Stopping times and tightness*, 1978, and Billingsley, *Convergence of probability measures*, 1999, Theorems 13.4 and 16.10 ([proof of Lemma 2.4](paper/main.tex#L785), [proof of Lemma 2.7](paper/main.tex#L1433)) | **Not used**. The tightness is proved directly from the two conditions of Aldous' criterion and Lemma 2.5, first for the piecewise linear interpolation of the walk: [Modulus.lean](RWSD/Nonlinear/Critical/Modulus.lean), [PathSpace.lean](RWSD/Nonlinear/Critical/PathSpace.lean). The tightness in the Skorokhod space is deduced from this in [StepPath.lean](RWSD/Nonlinear/StepPath.lean); see [docs/PROOF.md](docs/PROOF.md#path-space). |
+| Billingsley, 1999, Theorems 2.1 and 2.7, the portmanteau theorem and the continuous mapping theorem ([proof of Theorem 1.1(b)](paper/main.tex#L1534)) | The first one is **in Mathlib**, and the second one is **formalised**. [ContinuousConvergence.lean](RWSD/Probability/ContinuousConvergence.lean) |
+| Ethier and Kurtz, *Markov processes*, 1986, on the martingale problem ([proof of Lemma 2.7](paper/main.tex#L1433)) | **Formalised** for the equation in Theorem 1.1(b) and for solutions with bounded second moments. [WeakSolution.lean](RWSD/Nonlinear/Critical/WeakSolution.lean) |
 
 ### What the badges report
 
