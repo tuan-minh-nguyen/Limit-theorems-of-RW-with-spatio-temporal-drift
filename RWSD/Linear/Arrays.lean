@@ -16,8 +16,11 @@ subspace in the coordinates of the subspace. We consider the arrays (79) of the 
 * `centerArray`: `B n k = L_n k^(-A') R` for `k ≤ n`, if all eigenvalues of `A'` have the real part
   `1/2`, where `L_n = D_n⁻¹` in the application.
 
-Here `Φ'` is the product for the matrix `A'`. We verify the hypotheses of Lemma 3.2 for these
-arrays, and we show that the mixed covariances tend to zero. -/
+Here `Φ'` is the product for the matrix `A'`. We verify the hypotheses of Lemma 3.2 for the stable
+and for the unstable array; the convergence of the covariances, equations (69) and (76) of the
+manuscript, is a hypothesis here and is proved in `RWSD.Linear.SubcriticalCovariance` and
+`RWSD.Linear.SupercriticalCovariance`. The critical array and the mixed covariances are treated in
+`RWSD.Linear.CenterArray`. -/
 
 public section
 
@@ -116,8 +119,8 @@ theorem exists_sum_norm_stableArray_sq_le {A' : Matrix ι ι ℝ} (R : Matrix ι
         rw [Real.div_rpow hm0 hn0, show 2 * a - 1 = -(1 - 2 * a) by ring, Real.rpow_neg hn0]
         ring
 
-/-- Equations (67) and (69) of the manuscript: the stable array satisfies the hypotheses of
-Lemma 3.2. -/
+/-- The stable array satisfies the hypotheses of Lemma 3.2. The bound for `sup_k ‖B n k‖` is the
+second estimate in (67); the convergence (69) of the covariances is the hypothesis `hΞ`. -/
 theorem isWeightArray_stableArray {A' : Matrix ι ι ℝ} (R : Matrix ι (Fin d) ℝ)
     (hA' : ∀ z ∈ eigenvalues A', 0 < z.re) (hA'' : ∀ z ∈ eigenvalues A', z.re < 1 / 2)
     {Ξ : Matrix ι ι ℝ} (hΞ : Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹ • ∑ k ∈ Finset.Icc 1 n,
@@ -126,10 +129,10 @@ theorem isWeightArray_stableArray {A' : Matrix ι ι ℝ} (R : Matrix ι (Fin d)
     IsWeightArray Sig (stableArray A' R) Ξ := by
   obtain ⟨a, ha0, ha1, ha⟩ := exists_lt_of_re_lt (by norm_num : (0 : ℝ) < 1 / 2) hA''
   obtain ⟨C, hC0, hC⟩ := exists_norm_stableArray_sq_le R hA' ha
-  obtain ⟨C', hC'0, hC'⟩ := exists_sum_norm_stableArray_sq_le R hA' ha0 ha1 ha
   have hzero : ∀ n k, n < k → stableArray A' R n k = 0 := fun n k hk ↦ if_neg (not_le.2 hk)
-  refine ⟨⟨fun n ↦ Real.sqrt (C * (n : ℝ) ^ (2 * a - 1)), ?_, fun n k ↦ ?_⟩, fun n ↦ ?_,
-    ⟨C', fun n ↦ ?_⟩, ?_⟩
+  refine ⟨fun n ↦ ?_, ⟨fun n ↦ Real.sqrt (C * (n : ℝ) ^ (2 * a - 1)), ?_, fun n k ↦ ?_⟩, ?_⟩
+  · exact summable_succ_of_eq_zero (f := fun k ↦ ‖stableArray A' R n k‖ ^ 2) (n := n)
+      fun k hk ↦ by simp [hzero n k hk]
   · have h1 := (tendsto_rpow_neg_atTop (y := 1 - 2 * a) (by linarith)).comp
       tendsto_natCast_atTop_atTop
     have h2 := (h1.const_mul C).sqrt
@@ -148,15 +151,6 @@ theorem isWeightArray_stableArray {A' : Matrix ι ι ℝ} (R : Matrix ι (Fin d)
         _ = _ := by rw [mul_one]
     · rw [hzero n _ hk, norm_zero]
       positivity
-  · exact summable_succ_of_eq_zero (f := fun k ↦ ‖stableArray A' R n k‖ ^ 2) (n := n)
-      fun k hk ↦ by simp [hzero n k hk]
-  · rw [tsum_succ_eq_sum_Icc (f := fun k ↦ ‖stableArray A' R n k‖ ^ 2) (n := n)
-      fun k hk ↦ by simp [hzero n k hk]]
-    refine (hC' n n le_rfl).trans ?_
-    have h1 : ((n : ℝ) / n) ^ (1 - 2 * a) ≤ 1 :=
-      Real.rpow_le_one (by positivity) (div_self_le_one _) (by linarith)
-    calc C' * ((n : ℝ) / n) ^ (1 - 2 * a) ≤ C' * 1 := by gcongr
-      _ = C' := mul_one _
   · refine hΞ.congr fun n ↦ ?_
     rw [tsum_succ_eq_sum_Icc
       (f := fun k ↦ stableArray A' R n k * Sig * (stableArray A' R n k).transpose) (n := n)
@@ -206,14 +200,12 @@ theorem exists_norm_unstableArray_sq_le {A' : Matrix ι ι ℝ} (R : Matrix ι (
         ring
     _ = _ := by rw [h4]
 
-/-- Equations (74) and (76) of the manuscript: the unstable array satisfies the hypotheses of
-Lemma 3.2. -/
-theorem isWeightArray_unstableArray {A' : Matrix ι ι ℝ} (R : Matrix ι (Fin d) ℝ)
-    (hA' : ∀ z ∈ eigenvalues A', 1 / 2 < z.re) {Ξ : Matrix ι ι ℝ}
-    (hΞ : Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹ • ∑' k : ℕ,
-      (Phi A' n * (Phi A' (n + k + 1))⁻¹) * (R * Sig * R.transpose) *
-        (Phi A' n * (Phi A' (n + k + 1))⁻¹).transpose) atTop (𝓝 Ξ)) :
-    IsWeightArray Sig (unstableArray A' R) Ξ := by
+/-- The second estimate in (74): the series `∑_{k > n} ‖B n k‖²` converge, and their sums are
+bounded. -/
+theorem exists_tsum_norm_unstableArray_sq_le {A' : Matrix ι ι ℝ} (R : Matrix ι (Fin d) ℝ)
+    (hA' : ∀ z ∈ eigenvalues A', 1 / 2 < z.re) :
+    (∀ n, Summable fun k ↦ ‖unstableArray A' R n (k + 1)‖ ^ 2) ∧
+      ∃ C : ℝ, ∀ n, ∑' k, ‖unstableArray A' R n (k + 1)‖ ^ 2 ≤ C := by
   obtain ⟨b, hb1, hb⟩ := exists_gt_of_lt_re hA'
   obtain ⟨C, hC0, hC⟩ := exists_norm_unstableArray_sq_le R (by linarith : 0 ≤ b) hb
   have hzero : ∀ n k, k ≤ n → unstableArray A' R n k = 0 := fun n k hk ↦ if_neg (not_lt.2 hk)
@@ -230,8 +222,49 @@ theorem isWeightArray_unstableArray {A' : Matrix ι ι ℝ} (R : Matrix ι (Fin 
     · refine (hC n (k + 1) hn hk).trans (le_of_eq (by ring))
     · rw [hzero n _ hk, norm_zero, zero_pow two_ne_zero]
       positivity
-  refine ⟨⟨fun n ↦ Real.sqrt (C * (n : ℝ) ^ (-1 : ℝ)), ?_, fun n k ↦ ?_⟩, hsum,
-    ⟨C / (2 * b - 1), fun n ↦ ?_⟩, ?_⟩
+  refine ⟨hsum, C / (2 * b - 1), fun n ↦ ?_⟩
+  have hb1' : 0 < 2 * b - 1 := by linarith
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp only [hzero0, norm_zero]
+    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, tsum_zero]
+    positivity
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  rw [tsum_succ_eq_tsum_tail (f := fun k ↦ ‖unstableArray A' R n k‖ ^ 2) (n := n)
+    (fun k hk ↦ by simp [hzero n k hk]) (hsum n)]
+  have hs' : Summable fun k : ℕ ↦ ((n + k + 1 : ℕ) : ℝ) ^ (-(2 * b)) := by
+    refine ((summable_nat_add_iff (n + 1)).2 hs).congr fun k ↦ ?_
+    rw [show k + (n + 1) = n + k + 1 by ring]
+  calc ∑' k, ‖unstableArray A' R n (n + k + 1)‖ ^ 2
+      ≤ ∑' k : ℕ, C * (n : ℝ) ^ (2 * b - 1) * ((n + k + 1 : ℕ) : ℝ) ^ (-(2 * b)) := by
+        refine Summable.tsum_le_tsum (fun k ↦ ?_) ?_ (hs'.mul_left _)
+        · exact (hC n (n + k + 1) hn (by omega)).trans (le_of_eq (by ring))
+        · refine Summable.of_nonneg_of_le (fun _ ↦ by positivity) (fun k ↦ ?_)
+            (hs'.mul_left (C * (n : ℝ) ^ (2 * b - 1)))
+          exact (hC n (n + k + 1) hn (by omega)).trans (le_of_eq (by ring))
+    _ = C * (n : ℝ) ^ (2 * b - 1) * ∑' k : ℕ, ((n + k + 1 : ℕ) : ℝ) ^ (-(2 * b)) := tsum_mul_left
+    _ ≤ C * (n : ℝ) ^ (2 * b - 1) * ((n : ℝ) ^ (1 - 2 * b) / (2 * b - 1)) := by
+        gcongr
+        exact tsum_rpow_neg_le (by linarith) hn
+    _ = C / (2 * b - 1) * ((n : ℝ) ^ (2 * b - 1) * (n : ℝ) ^ (1 - 2 * b)) := by ring
+    _ = C / (2 * b - 1) := by
+        rw [← Real.rpow_add hn0, show 2 * b - 1 + (1 - 2 * b) = 0 by ring, Real.rpow_zero,
+          mul_one]
+
+/-- The unstable array satisfies the hypotheses of Lemma 3.2. The estimates are those in (74); the
+convergence (76) of the covariances is the hypothesis `hΞ`. -/
+theorem isWeightArray_unstableArray {A' : Matrix ι ι ℝ} (R : Matrix ι (Fin d) ℝ)
+    (hA' : ∀ z ∈ eigenvalues A', 1 / 2 < z.re) {Ξ : Matrix ι ι ℝ}
+    (hΞ : Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹ • ∑' k : ℕ,
+      (Phi A' n * (Phi A' (n + k + 1))⁻¹) * (R * Sig * R.transpose) *
+        (Phi A' n * (Phi A' (n + k + 1))⁻¹).transpose) atTop (𝓝 Ξ)) :
+    IsWeightArray Sig (unstableArray A' R) Ξ := by
+  obtain ⟨b, hb1, hb⟩ := exists_gt_of_lt_re hA'
+  obtain ⟨C, hC0, hC⟩ := exists_norm_unstableArray_sq_le R (by linarith : 0 ≤ b) hb
+  have hzero : ∀ n k, k ≤ n → unstableArray A' R n k = 0 := fun n k hk ↦ if_neg (not_lt.2 hk)
+  have hzero0 : ∀ k, unstableArray A' R 0 k = 0 := fun k ↦ by
+    simp [unstableArray]
+  have hsum := (exists_tsum_norm_unstableArray_sq_le R hA').1
+  refine ⟨hsum, ⟨fun n ↦ Real.sqrt (C * (n : ℝ) ^ (-1 : ℝ)), ?_, fun n k ↦ ?_⟩, ?_⟩
   · have h1 := (tendsto_rpow_neg_atTop (y := 1) one_pos).comp tendsto_natCast_atTop_atTop
     have h2 := (h1.const_mul C).sqrt
     rwa [mul_zero, Real.sqrt_zero] at h2
@@ -250,32 +283,6 @@ theorem isWeightArray_unstableArray {A' : Matrix ι ι ℝ} (R : Matrix ι (Fin 
             ring_nf
     · rw [hzero n _ hk, norm_zero]
       positivity
-  · have hb1' : 0 < 2 * b - 1 := by linarith
-    rcases Nat.eq_zero_or_pos n with rfl | hn
-    · simp only [hzero0, norm_zero]
-      simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, tsum_zero]
-      positivity
-    have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-    rw [tsum_succ_eq_tsum_tail (f := fun k ↦ ‖unstableArray A' R n k‖ ^ 2) (n := n)
-      (fun k hk ↦ by simp [hzero n k hk]) (hsum n)]
-    have hs' : Summable fun k : ℕ ↦ ((n + k + 1 : ℕ) : ℝ) ^ (-(2 * b)) := by
-      refine ((summable_nat_add_iff (n + 1)).2 hs).congr fun k ↦ ?_
-      rw [show k + (n + 1) = n + k + 1 by ring]
-    calc ∑' k, ‖unstableArray A' R n (n + k + 1)‖ ^ 2
-        ≤ ∑' k : ℕ, C * (n : ℝ) ^ (2 * b - 1) * ((n + k + 1 : ℕ) : ℝ) ^ (-(2 * b)) := by
-          refine Summable.tsum_le_tsum (fun k ↦ ?_) ?_ (hs'.mul_left _)
-          · exact (hC n (n + k + 1) hn (by omega)).trans (le_of_eq (by ring))
-          · refine Summable.of_nonneg_of_le (fun _ ↦ by positivity) (fun k ↦ ?_)
-              (hs'.mul_left (C * (n : ℝ) ^ (2 * b - 1)))
-            exact (hC n (n + k + 1) hn (by omega)).trans (le_of_eq (by ring))
-      _ = C * (n : ℝ) ^ (2 * b - 1) * ∑' k : ℕ, ((n + k + 1 : ℕ) : ℝ) ^ (-(2 * b)) := tsum_mul_left
-      _ ≤ C * (n : ℝ) ^ (2 * b - 1) * ((n : ℝ) ^ (1 - 2 * b) / (2 * b - 1)) := by
-          gcongr
-          exact tsum_rpow_neg_le (by linarith) hn
-      _ = C / (2 * b - 1) * ((n : ℝ) ^ (2 * b - 1) * (n : ℝ) ^ (1 - 2 * b)) := by ring
-      _ = C / (2 * b - 1) := by
-          rw [← Real.rpow_add hn0, show 2 * b - 1 + (1 - 2 * b) = 0 by ring, Real.rpow_zero,
-            mul_one]
   · refine hΞ.congr fun n ↦ ?_
     have hterm : ∀ k, unstableArray A' R n (n + k + 1) * Sig *
         (unstableArray A' R n (n + k + 1)).transpose =
@@ -287,9 +294,7 @@ theorem isWeightArray_unstableArray {A' : Matrix ι ι ℝ} (R : Matrix ι (Fin 
         Matrix.smul_mul, Matrix.mul_smul, smul_smul, ← mul_inv, Real.mul_self_sqrt hn0]
       congr 1
       simp only [Matrix.transpose_mul, Matrix.mul_assoc]
-    have hsc : Summable fun k ↦ unstableArray A' R n (k + 1) * Sig *
-        (unstableArray A' R n (k + 1)).transpose :=
-      Summable.of_norm_bounded ((hsum n).mul_right ‖Sig‖) fun _ ↦ norm_mul_mul_transpose_le _ _
+    have hsc := summable_mul_mul_transpose (hsum n) Sig
     rw [tsum_succ_eq_tsum_tail (n := n)
       (f := fun k ↦ unstableArray A' R n k * Sig * (unstableArray A' R n k).transpose)
       (fun k hk ↦ by simp [hzero n k hk]) hsc]

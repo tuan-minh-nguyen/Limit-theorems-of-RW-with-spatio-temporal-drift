@@ -1,22 +1,17 @@
 module
 
-public import RWSD.Nonlinear.Critical.SmallJumps
-public import RWSD.Nonlinear.Critical.StoppingTimes
+public import RWSD.Nonlinear.Critical.CompactContainment
 
-/-! # Aldous' criterion for a diffusion scheme
+/-! # Condition (ii) of Aldous' criterion
 
-This file contains the two conditions of Aldous' tightness criterion, which are verified in the
-proof of Lemma 2.4 of the manuscript:
+This file contains the second part of the proof of Lemma 2.4 of the manuscript: if `σ ≤ τ` are
+stopping times of the row `n` with `t_τ - t_n ≤ T` and `t_τ - t_σ ≤ δ`, then `G_τ - G_σ` is small in
+probability, see `DiffusionScheme.exists_measureReal_stopping_le`. As in the manuscript, the drift
+terms between `σ` and `τ` are estimated on the event `A_n` that `‖G_j‖ ≤ R` for all `j ≥ n` with
+`t_j - t_n ≤ T`, whose probability is close to one by condition (i).
 
-* `DiffusionScheme.exists_measureReal_max_le` (condition (i)): the maximum of `‖G_j‖` over the
-  indices `j ≥ n` with `t_j - t_n ≤ T` is bounded in probability, uniformly in `n`;
-* `DiffusionScheme.exists_measureReal_stopping_le` (condition (ii)): if `σ ≤ τ` are stopping times
-  of the row `n` with `t_τ - t_n ≤ T` and `t_τ - t_σ ≤ δ`, then `G_τ - G_σ` is small in probability.
-
-From the second condition we derive a bound for the modulus of continuity of the sequence `(G_j)` in
-the time scale `t_j`, see `DiffusionScheme.exists_measureReal_modulus_le`. This is the proof of
-Aldous' criterion: we consider the successive times at which the sequence has moved by more than
-`ε`. -/
+In `RWSD.Nonlinear.Critical.Modulus` we derive from condition (ii) and from Lemma 2.5 a bound for the
+modulus of continuity of the sequence `(G_j)` in the time scale `t_j`. -/
 
 public section
 
@@ -115,18 +110,21 @@ namespace DiffusionScheme
 variable {𝓕 : ℕ → Filtration ℕ m0} {α : ℝ} {Sig : Matrix (Fin d) (Fin d) ℝ}
   {G U : ℕ → ℕ → Ω → Vec d}
 
-/-- For stopping times `σ ≤ τ` of the row `n` with `t_τ - t_n ≤ T` and `t_τ - t_σ ≤ δ` we have
-`P(‖G_τ - G_σ‖ > ε) ≤ C ((1 + R) δ + T/R) / ε + C (δ + 1/n) / ε²` for all `R > 0`. -/
-theorem exists_measureReal_stopping_le_of_pos [IsProbabilityMeasure P]
+/-- For stopping times `σ ≤ τ` of the row `n` with `t_τ - t_n ≤ T` and `t_τ - t_σ ≤ δ`, and for
+`R ≥ 0` with `C (1 + R) δ ≤ ε / 2`, the probability of `‖G_τ - G_σ‖ > ε` is at most the sum of
+`P(max ‖G_j‖ > R)`, where the maximum is taken over the indices `j ≥ n` with `t_j - t_n ≤ T`, and of
+`C (δ + 1/n) / ε²`. -/
+theorem exists_measureReal_stopping_le_of_le [IsProbabilityMeasure P]
     (h : DiffusionScheme P 𝓕 α Sig G U) (hα : 0 < α) (hα1 : α < 1) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ n ≥ 1, ∀ σ τ : Ω → ℕ, IsStoppingTime (𝓕 n) (fun ω ↦ WithTop.some (σ ω)) →
       IsStoppingTime (𝓕 n) (fun ω ↦ WithTop.some (τ ω)) → ∀ T δ : ℝ, (∀ ω, n ≤ σ ω) →
       (∀ ω, σ ω ≤ τ ω) → (∀ ω, clock (τ ω) - clock n ≤ T) →
-      (∀ ω, clock (τ ω) - clock (σ ω) ≤ δ) → ∀ ε > 0, ∀ R > 0,
+      (∀ ω, clock (τ ω) - clock (σ ω) ≤ δ) → ∀ ε > 0, ∀ R ≥ 0, C * (1 + R) * δ ≤ ε / 2 →
       P.real {ω | ε < ‖G n (τ ω) ω - G n (σ ω) ω‖} ≤
-        C * (((1 + R) * δ + T / R) / ε + (δ + (n : ℝ)⁻¹) / ε ^ 2) := by
+        P.real {ω | ∃ j ≥ n, clock j - clock n ≤ T ∧ R < ‖G n j ω‖} +
+          C * (δ + (n : ℝ)⁻¹) / ε ^ 2 := by
   obtain ⟨C, hC0, hC⟩ := h.exists_measureReal_window_le hα hα1
-  refine ⟨C, hC0, fun n hn σ τ hσ hτ T δ h1 h2 hT hδ ε hε R hR ↦ ?_⟩
+  refine ⟨C, hC0, fun n hn σ τ hσ hτ T δ h1 h2 hT hδ ε hε R hR hRδ ↦ ?_⟩
   have hT0 : 0 ≤ T := by
     obtain ⟨ω⟩ : Nonempty Ω := nonempty_of_isProbabilityMeasure P
     exact (sub_nonneg.2 (clock_mono ((h1 ω).trans (h2 ω)))).trans (hT ω)
@@ -143,12 +141,15 @@ theorem exists_measureReal_stopping_le_of_pos [IsProbabilityMeasure P]
     rw [h5]
     exact h3.inter h4
   have h6 := hC n hn (lastIndex n T) (le_lastIndex n hT0) (fun j ↦ {ω | σ ω ≤ j ∧ j < τ ω})
-    (fun j _ _ ↦ hA j) T δ (clock_lastIndex_sub_le n hT0) (fun ω ↦ ?_) ε hε R hR
-  · refine le_trans (le_of_eq ?_) h6
-    congr 1
-    ext ω
-    simp only [Set.mem_ofPred_eq, Set.indicator_apply]
-    rw [sum_Ico_ite_eq _ (h1 ω) (hN ω), Finset.sum_Ico_sub (fun j ↦ G n j ω) (h2 ω)]
+    (fun j _ _ ↦ hA j) δ (fun ω ↦ ?_) ε hε R hR hRδ
+  · refine (le_of_eq ?_).trans (h6.trans (add_le_add (measureReal_mono ?_) le_rfl))
+    · congr 1
+      ext ω
+      simp only [Set.mem_ofPred_eq, Set.indicator_apply]
+      rw [sum_Ico_ite_eq _ (h1 ω) (hN ω), Finset.sum_Ico_sub (fun j ↦ G n j ω) (h2 ω)]
+    · rintro ω ⟨j, hj, hω⟩
+      rw [Finset.mem_Ico] at hj
+      exact ⟨j, hj.1, (le_lastIndex_iff hj.1 hT0).1 hj.2.le, hω⟩
   · simp only [Set.mem_ofPred_eq, Set.indicator_apply]
     rw [sum_Ico_ite_eq _ (h1 ω) (hN ω), ← clock_sub_clock (h2 ω)]
     exact hδ ω
@@ -157,161 +158,43 @@ theorem exists_measureReal_stopping_le_of_pos [IsProbabilityMeasure P]
 `T, ε, η` there is `δ > 0` such that for all large `n` and all stopping times `σ ≤ τ` of the row `n`
 with `t_τ - t_n ≤ T` and `t_τ - t_σ ≤ δ` we have `P(‖G_τ - G_σ‖ > ε) ≤ η`. -/
 theorem exists_measureReal_stopping_le [IsProbabilityMeasure P]
-    (h : DiffusionScheme P 𝓕 α Sig G U) (hα : 0 < α) (hα1 : α < 1) (T : ℝ) {ε η : ℝ} (hε : 0 < ε)
-    (hη : 0 < η) : ∃ δ > 0, ∃ n₀ : ℕ, 1 ≤ n₀ ∧ ∀ n ≥ n₀, ∀ σ τ : Ω → ℕ,
+    (h : DiffusionScheme P 𝓕 α Sig G U) (hα : 0 < α) (hα1 : α < 1) {T ε η : ℝ} (hT0 : 0 ≤ T)
+    (hε : 0 < ε) (hη : 0 < η) : ∃ δ > 0, ∃ n₀ : ℕ, 1 ≤ n₀ ∧ ∀ n ≥ n₀, ∀ σ τ : Ω → ℕ,
       IsStoppingTime (𝓕 n) (fun ω ↦ WithTop.some (σ ω)) →
       IsStoppingTime (𝓕 n) (fun ω ↦ WithTop.some (τ ω)) → (∀ ω, n ≤ σ ω) → (∀ ω, σ ω ≤ τ ω) →
       (∀ ω, clock (τ ω) - clock n ≤ T) → (∀ ω, clock (τ ω) - clock (σ ω) ≤ δ) →
       P.real {ω | ε < ‖G n (τ ω) ω - G n (σ ω) ω‖} ≤ η := by
-  obtain ⟨C, hC0, hC⟩ := h.exists_measureReal_stopping_le_of_pos hα hα1
-  obtain ⟨R, hR0, hR⟩ : ∃ R > 0, C * (T / R / ε) < η := by
-    have h1 : Tendsto (fun R : ℝ ↦ C * (T / R / ε)) atTop (𝓝 0) := by
-      simpa using ((tendsto_id.const_div_atTop T).div_const ε).const_mul C
-    obtain ⟨R, h2, h3⟩ := ((h1.eventually (gt_mem_nhds hη)).and (eventually_gt_atTop 0)).exists
-    exact ⟨R, h3, h2⟩
-  obtain ⟨δ, hδ0, hδ⟩ : ∃ δ > 0, C * (((1 + R) * δ + T / R) / ε + (δ + δ) / ε ^ 2) < η := by
-    have h1 : Tendsto (fun δ : ℝ ↦ C * (((1 + R) * δ + T / R) / ε + (δ + δ) / ε ^ 2)) (𝓝 0)
-        (𝓝 (C * (((1 + R) * 0 + T / R) / ε + (0 + 0) / ε ^ 2))) := by
-      have : Continuous fun δ : ℝ ↦ C * (((1 + R) * δ + T / R) / ε + (δ + δ) / ε ^ 2) := by
-        fun_prop
+  obtain ⟨C, hC0, hC⟩ := h.exists_measureReal_stopping_le_of_le hα hα1
+  -- the event `A_n` has a probability close to one by condition (i)
+  obtain ⟨R, hR0, hR⟩ := h.exists_measureReal_max_le hα hα1 hT0 (half_pos hη)
+  obtain ⟨δ, hδ0, hδ1, hδ2⟩ : ∃ δ > 0, C * (1 + R) * δ ≤ ε / 2 ∧
+      C * (δ + δ) / ε ^ 2 ≤ η / 2 := by
+    have h1 : Tendsto (fun δ : ℝ ↦ C * (1 + R) * δ) (𝓝 0) (𝓝 (C * (1 + R) * 0)) :=
+      (continuous_const.mul continuous_id).tendsto 0
+    have h2 : Tendsto (fun δ : ℝ ↦ C * (δ + δ) / ε ^ 2) (𝓝 0) (𝓝 (C * (0 + 0) / ε ^ 2)) := by
+      have : Continuous fun δ : ℝ ↦ C * (δ + δ) / ε ^ 2 := by fun_prop
       exact this.tendsto 0
-    have h2 : C * (((1 + R) * 0 + T / R) / ε + (0 + 0) / ε ^ 2) < η := by simpa using hR
-    have h3 := (h1.eventually (gt_mem_nhds h2)).filter_mono (nhdsWithin_le_nhds (s := Set.Ioi 0))
+    rw [mul_zero] at h1
+    rw [add_zero, mul_zero, zero_div] at h2
+    have h3 := ((h1.eventually (ge_mem_nhds (half_pos hε))).and
+      (h2.eventually (ge_mem_nhds (half_pos hη)))).filter_mono
+        (nhdsWithin_le_nhds (s := Set.Ioi 0))
     obtain ⟨δ, h4, h5⟩ := (h3.and self_mem_nhdsWithin).exists
     exact ⟨δ, h5, h4⟩
   obtain ⟨n₀, hn₀⟩ := exists_nat_gt δ⁻¹
   refine ⟨δ, hδ0, max n₀ 1, le_max_right _ _, fun n hn σ τ hσ hτ h1 h2 hT hδ' ↦ ?_⟩
-  refine (hC n ((le_max_right _ _).trans hn) σ τ hσ hτ T δ h1 h2 hT hδ' ε hε R hR0).trans
-    (le_trans ?_ hδ.le)
+  have hn1 : 1 ≤ n := (le_max_right _ _).trans hn
   have h3 : (n : ℝ)⁻¹ ≤ δ := by
     refine inv_le_of_inv_le₀ hδ0 (hn₀.le.trans ?_)
     exact_mod_cast (le_max_left _ _).trans hn
-  gcongr
-
-/-! ### Condition (i) of Aldous' criterion -/
-
-/-- The iterated recursion: `G_l = G_n + ∑_{n ≤ j < l} a_j + ∑_{n ≤ j < l} b_j`, where `a_j` is the
-drift part and `b_j` is the martingale part of the increment `G_{j+1} - G_j`. -/
-theorem eq_add_sum_driftStep_add_sum_noiseStep (G U : ℕ → ℕ → Ω → Vec d) {n l : ℕ} (hl : n ≤ l)
-    (ω : Ω) : G n l ω = G n n ω + ∑ j ∈ Finset.Ico n l, driftStep G U n j ω +
-      ∑ j ∈ Finset.Ico n l, noiseStep U n j ω := by
-  have h1 : ∀ j, driftStep G U n j ω + noiseStep U n j ω = G n (j + 1) ω - G n j ω := fun j ↦
-    driftStep_add_noiseStep G U n j ω
-  rw [add_assoc, ← Finset.sum_add_distrib, Finset.sum_congr rfl fun j _ ↦ h1 j,
-    Finset.sum_Ico_sub (fun j ↦ G n j ω) hl, add_sub_cancel]
-
-/-- The drift part: `𝔼 ∑_{n ≤ j < m(n,T)} ‖a_j‖ ≤ C T`. -/
-theorem exists_integral_sum_norm_driftStep_le [IsProbabilityMeasure P]
-    (h : DiffusionScheme P 𝓕 α Sig G U) (hα : 0 < α) (hα1 : α < 1) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ n ≥ 1, ∀ T : ℝ, 0 ≤ T →
-      Integrable (fun ω ↦ ∑ j ∈ Finset.Ico n (lastIndex n T), ‖driftStep G U n j ω‖) P ∧
-      ∫ ω, ∑ j ∈ Finset.Ico n (lastIndex n T), ‖driftStep G U n j ω‖ ∂P ≤ C * T := by
-  obtain ⟨A, hA0, hA⟩ := h.exists_norm_driftStep_le hα hα1
-  obtain ⟨K, hK0, hK⟩ := h.exists_integral_one_add_norm_sq_le
-  refine ⟨A * K, by positivity, fun n hn T hT ↦ ?_⟩
-  have hi : ∀ j ∈ Finset.Ico n (lastIndex n T), Integrable (fun ω ↦ ‖driftStep G U n j ω‖) P :=
-    fun j hj ↦ ((h.memLp_two_driftStep hn (Finset.mem_Ico.1 hj).1).integrable one_le_two).norm
-  -- `𝔼‖a_j‖ ≤ A K / (j+1)`
-  have hle : ∀ j ∈ Finset.Ico n (lastIndex n T),
-      ∫ ω, ‖driftStep G U n j ω‖ ∂P ≤ A * K * ((j : ℝ) + 1)⁻¹ := fun j hj ↦ by
-    have hj1 := (Finset.mem_Ico.1 hj).1
-    calc ∫ ω, ‖driftStep G U n j ω‖ ∂P
-        ≤ ∫ ω, A * ((j : ℝ) + 1)⁻¹ * (1 + ‖G n j ω‖) ^ 2 ∂P := by
-          refine integral_mono (hi j hj) ((h.integrable_one_add_norm_sq hn hj1).const_mul _)
-            fun ω ↦ (hA n hn j hj1 ω).trans ?_
-          gcongr
-          exact le_self_pow₀ (by linarith [norm_nonneg (G n j ω)]) two_ne_zero
-      _ = A * ((j : ℝ) + 1)⁻¹ * ∫ ω, (1 + ‖G n j ω‖) ^ 2 ∂P := integral_const_mul _ _
-      _ ≤ A * ((j : ℝ) + 1)⁻¹ * K := by
-          gcongr
-          exact hK n hn j hj1
-      _ = A * K * ((j : ℝ) + 1)⁻¹ := by ring
-  refine ⟨integrable_finsetSum _ hi, ?_⟩
-  rw [integral_finsetSum _ hi]
-  calc _ ≤ ∑ j ∈ Finset.Ico n (lastIndex n T), A * K * ((j : ℝ) + 1)⁻¹ := Finset.sum_le_sum hle
-    _ = A * K * ∑ j ∈ Finset.Ico n (lastIndex n T), ((j : ℝ) + 1)⁻¹ := by rw [Finset.mul_sum]
-    _ ≤ A * K * T := by
+  calc P.real {ω | ε < ‖G n (τ ω) ω - G n (σ ω) ω‖}
+      ≤ P.real {ω | ∃ j ≥ n, clock j - clock n ≤ T ∧ R < ‖G n j ω‖} +
+          C * (δ + (n : ℝ)⁻¹) / ε ^ 2 := hC n hn1 σ τ hσ hτ T δ h1 h2 hT hδ' ε hε R hR0.le hδ1
+    _ ≤ η / 2 + C * (δ + δ) / ε ^ 2 := by
+        refine add_le_add (hR n hn1) ?_
         gcongr
-        exact sum_Ico_lastIndex_le n hT
-
-/-- **Condition (i) of Aldous' criterion** in the proof of Lemma 2.4 of the manuscript: for all `T`
-and `η` there is `R` such that `P(max ‖G_j‖ > R) ≤ η` for all `n ≥ 1`, where the maximum is taken
-over the indices `j ≥ n` with `t_j - t_n ≤ T`. By the recursion the maximum is at most the sum of
-`‖G_n‖`, of the norms of the drift terms and of the maximum of the martingale, which is estimated by
-Doob's inequality. -/
-theorem exists_measureReal_max_le [IsProbabilityMeasure P] (h : DiffusionScheme P 𝓕 α Sig G U)
-    (hα : 0 < α) (hα1 : α < 1) {T η : ℝ} (hT : 0 ≤ T) (hη : 0 < η) :
-    ∃ R > 0, ∀ n ≥ 1,
-      P.real {ω | ∃ j ≥ n, clock j - clock n ≤ T ∧ R < ‖G n j ω‖} ≤ η := by
-  obtain ⟨K, hK0, hK⟩ := h.moment
-  obtain ⟨C, hC0, hC⟩ := h.exists_integral_sum_norm_driftStep_le hα hα1
-  obtain ⟨L, hL0, hL⟩ := h.exists_integral_noiseStep_sq_le
-  obtain ⟨R, hR0, hR⟩ : ∃ R > 0, K / (R / 3) ^ 2 + C * T / (R / 3) + L * T / (R / 3) ^ 2 < η := by
-    have h0 : Tendsto (fun R : ℝ ↦ R / 3) atTop atTop := tendsto_id.atTop_div_const three_pos
-    have h1 : Tendsto (fun R : ℝ ↦ (R / 3) ^ 2) atTop atTop :=
-      (tendsto_pow_atTop two_ne_zero).comp h0
-    have h2 : Tendsto (fun R : ℝ ↦ K / (R / 3) ^ 2 + C * T / (R / 3) + L * T / (R / 3) ^ 2) atTop
-        (𝓝 0) := by
-      simpa using ((h1.const_div_atTop K).add (h0.const_div_atTop (C * T))).add
-        (h1.const_div_atTop (L * T))
-    obtain ⟨R, h3, h4⟩ := ((h2.eventually (gt_mem_nhds hη)).and (eventually_gt_atTop 0)).exists
-    exact ⟨R, h4, h3⟩
-  refine ⟨R, hR0, fun n hn ↦ le_trans ?_ hR.le⟩
-  have hR3 : 0 < R / 3 := by positivity
-  set N := lastIndex n T with hN
-  -- the starting point, by Chebyshev's inequality
-  have h1 : P.real {ω | R / 3 ≤ ‖G n n ω‖} ≤ K / (R / 3) ^ 2 := by
-    have h2 := mul_meas_ge_le_integral_of_nonneg (ae_of_all _ fun ω ↦ sq_nonneg ‖G n n ω‖)
-      (hK n hn n le_rfl).1 ((R / 3) ^ 2)
-    have h3 : {ω | R / 3 ≤ ‖G n n ω‖} = {ω | (R / 3) ^ 2 ≤ ‖G n n ω‖ ^ 2} := by
-      ext ω
-      simp only [Set.mem_ofPred_eq]
-      exact (pow_le_pow_iff_left₀ hR3.le (norm_nonneg _) two_ne_zero).symm
-    rw [h3, le_div_iff₀ (by positivity), mul_comm]
-    exact h2.trans (hK n hn n le_rfl).2
-  -- the drift terms, by Markov's inequality
-  have h2 : P.real {ω | R / 3 ≤ ∑ j ∈ Finset.Ico n N, ‖driftStep G U n j ω‖} ≤
-      C * T / (R / 3) := by
-    obtain ⟨h3, h4⟩ := hC n hn T hT
-    have h5 := mul_meas_ge_le_integral_of_nonneg (ae_of_all _ fun ω ↦
-      Finset.sum_nonneg fun j _ ↦ norm_nonneg (driftStep G U n j ω)) h3 (R / 3)
-    rw [le_div_iff₀ hR3, mul_comm]
-    exact h5.trans h4
-  -- the martingale, by Doob's inequality
-  have h3 : P.real {ω | ∃ l ≤ N, R / 3 ≤ ‖∑ j ∈ Finset.Ico n l, noiseStep U n j ω‖} ≤
-      L * T / (R / 3) ^ 2 := by
-    refine (measureReal_max_norm_sum_Ico_le (𝓕 n) (fun j hj ↦ h.measurable_noiseStep hj)
-      (fun j hj ↦ h.memLp_two_noiseStep hn hj) (fun j hj ↦ h.condExp_noiseStep hn hj)
-      (le_lastIndex n hT) hR3).trans ?_
-    gcongr
-    calc _ ≤ ∑ j ∈ Finset.Ico n N, L * ((j : ℝ) + 1)⁻¹ :=
-          Finset.sum_le_sum fun j hj ↦ hL n hn j (Finset.mem_Ico.1 hj).1
-      _ = L * ∑ j ∈ Finset.Ico n N, ((j : ℝ) + 1)⁻¹ := by rw [Finset.mul_sum]
-      _ ≤ L * T := by
-          gcongr
-          exact sum_Ico_lastIndex_le n hT
-  have h4 : {ω | ∃ j ≥ n, clock j - clock n ≤ T ∧ R < ‖G n j ω‖} ⊆
-      ({ω | R / 3 ≤ ‖G n n ω‖} ∪ {ω | R / 3 ≤ ∑ j ∈ Finset.Ico n N, ‖driftStep G U n j ω‖}) ∪
-        {ω | ∃ l ≤ N, R / 3 ≤ ‖∑ j ∈ Finset.Ico n l, noiseStep U n j ω‖} := by
-    rintro ω ⟨l, hl, hlT, hlR⟩
-    have hlN : l ≤ N := (le_lastIndex_iff hl hT).2 hlT
-    by_contra hc
-    simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_le, not_exists, not_and] at hc
-    have h5 : ‖∑ j ∈ Finset.Ico n l, driftStep G U n j ω‖ ≤
-        ∑ j ∈ Finset.Ico n N, ‖driftStep G U n j ω‖ :=
-      (norm_sum_le _ _).trans (Finset.sum_le_sum_of_subset_of_nonneg
-        (Finset.Ico_subset_Ico_right hlN) fun _ _ _ ↦ norm_nonneg _)
-    rw [eq_add_sum_driftStep_add_sum_noiseStep G U hl ω] at hlR
-    have h6 := norm_add₃_le (a := G n n ω) (b := ∑ j ∈ Finset.Ico n l, driftStep G U n j ω)
-      (c := ∑ j ∈ Finset.Ico n l, noiseStep U n j ω)
-    linarith [hc.1.1, hc.1.2, hc.2 l hlN]
-  calc P.real {ω | ∃ j ≥ n, clock j - clock n ≤ T ∧ R < ‖G n j ω‖}
-      ≤ P.real {ω | R / 3 ≤ ‖G n n ω‖} +
-          P.real {ω | R / 3 ≤ ∑ j ∈ Finset.Ico n N, ‖driftStep G U n j ω‖} +
-          P.real {ω | ∃ l ≤ N, R / 3 ≤ ‖∑ j ∈ Finset.Ico n l, noiseStep U n j ω‖} :=
-        (measureReal_mono h4).trans ((measureReal_union_le _ _).trans
-          (add_le_add (measureReal_union_le _ _) le_rfl))
-    _ ≤ _ := add_le_add (add_le_add h1 h2) h3
+    _ ≤ η / 2 + η / 2 := by gcongr
+    _ = η := add_halves η
 
 end DiffusionScheme
 

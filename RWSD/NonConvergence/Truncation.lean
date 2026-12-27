@@ -315,29 +315,34 @@ theorem ae_summable_condTail [IsFiniteMeasure μ] {ℱ : Filtration ℕ m0} (hp 
   gcongr
   exact integral_norm_excess_sq_le hp h k
 
-/-- Almost surely `‖ε_k‖ ≤ √k` for all large `k`. -/
-theorem ae_eventually_norm_le_sqrt (hε : ∀ n, Measurable (ε n)) (hε2 : ∀ n ≥ 1, MemLp (ε n) 2 μ)
-    (hp : 2 < p) (h : ∀ n ≥ 1, Integrable (fun ω ↦ ‖ε n ω‖ ^ p) μ ∧ ∫ ω, ‖ε n ω‖ ^ p ∂μ ≤ K) :
+/-- Almost surely `‖ε_k‖ ≤ √k` for all large `k`. Since
+`ℙ(‖ε_k‖ > √k) ≤ k⁻¹ 𝔼[‖ε_k‖² 1{‖ε_k‖ > √k}]`, this follows from the Borel-Cantelli lemma. -/
+theorem ae_eventually_norm_le_sqrt [IsFiniteMeasure μ] (hε : ∀ n, Measurable (ε n))
+    (hε2 : ∀ n ≥ 1, MemLp (ε n) 2 μ) (hp : 2 < p)
+    (h : ∀ n ≥ 1, Integrable (fun ω ↦ ‖ε n ω‖ ^ p) μ ∧ ∫ ω, ‖ε n ω‖ ^ p ∂μ ≤ K) :
     ∀ᵐ ω ∂μ, ∀ᶠ k : ℕ in atTop, ‖ε (k + 1) ω‖ ≤ √((k : ℝ) + 1) := by
-  have h1 : ∀ᵐ ω ∂μ, Summable fun k : ℕ ↦ ((k : ℝ) + 1)⁻¹ *
-      ‖excess (√((k : ℝ) + 1)) (ε (k + 1)) ω‖ ^ 2 := by
-    refine ae_summable_of_integral_abs_le (fun k ↦ ((memLp_excess _ (hε _)
-      (hε2 _ (by omega))).integrable_norm_pow two_ne_zero).const_mul _)
-      (summable_tail_bound (K := K) hp) fun k ↦ ?_
-    simp_rw [abs_mul, abs_inv, abs_pow, abs_norm]
-    rw [integral_const_mul, abs_of_pos (by positivity : (0 : ℝ) < (k : ℝ) + 1)]
-    gcongr
-    exact integral_norm_excess_sq_le hp h k
-  filter_upwards [h1] with ω hω
-  filter_upwards [hω.tendsto_atTop_zero.eventually (gt_mem_nhds one_pos)] with k hk
-  by_contra! hlt
-  rw [excess_of_lt hlt] at hk
-  have hk0 : (0 : ℝ) < (k : ℝ) + 1 := by positivity
-  have h2 : (k : ℝ) + 1 < ‖ε (k + 1) ω‖ ^ 2 := by
-    calc (k : ℝ) + 1 = √((k : ℝ) + 1) ^ 2 := (Real.sq_sqrt hk0.le).symm
-      _ < ‖ε (k + 1) ω‖ ^ 2 := by gcongr
-  rw [inv_mul_lt_iff₀ hk0, mul_one] at hk
-  exact lt_asymm hk h2
+  have h1 : ∀ k : ℕ, μ {ω | √((k : ℝ) + 1) < ‖ε (k + 1) ω‖} ≤
+      ENNReal.ofReal (((k : ℝ) + 1)⁻¹ * (√((k : ℝ) + 1) ^ (2 - p) * K)) := fun k ↦ by
+    have hk0 : (0 : ℝ) < (k : ℝ) + 1 := by positivity
+    have h2 := mul_meas_ge_le_integral_of_nonneg
+      (ae_of_all μ fun ω ↦ sq_nonneg ‖excess (√((k : ℝ) + 1)) (ε (k + 1)) ω‖)
+      ((memLp_excess _ (hε _) (hε2 _ (by omega))).integrable_norm_pow two_ne_zero) ((k : ℝ) + 1)
+    have h3 : {ω | √((k : ℝ) + 1) < ‖ε (k + 1) ω‖} ⊆
+        {ω | (k : ℝ) + 1 ≤ ‖excess (√((k : ℝ) + 1)) (ε (k + 1)) ω‖ ^ 2} := fun ω hω ↦ by
+      rw [Set.mem_ofPred_eq, excess_of_lt hω]
+      calc (k : ℝ) + 1 = √((k : ℝ) + 1) ^ 2 := (Real.sq_sqrt hk0.le).symm
+        _ ≤ ‖ε (k + 1) ω‖ ^ 2 := pow_le_pow_left₀ (Real.sqrt_nonneg _) (le_of_lt hω) 2
+    refine (measure_mono h3).trans ?_
+    rw [← ofReal_measureReal]
+    refine ENNReal.ofReal_le_ofReal ?_
+    rw [le_inv_mul_iff₀ hk0]
+    exact h2.trans (integral_norm_excess_sq_le hp h k)
+  have h2 : ∑' k : ℕ, μ {ω | √((k : ℝ) + 1) < ‖ε (k + 1) ω‖} ≠ ∞ :=
+    ne_top_of_le_ne_top (summable_tail_bound (K := K) hp).tsum_ofReal_ne_top
+      (ENNReal.tsum_le_tsum h1)
+  filter_upwards [ae_eventually_notMem h2] with ω hω
+  filter_upwards [hω] with k hk
+  exact not_lt.1 hk
 
 end Tails
 

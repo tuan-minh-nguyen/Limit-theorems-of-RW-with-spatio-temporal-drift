@@ -19,6 +19,7 @@ is a continuous adapted process `X` together with a Brownian motion `B` such tha
 * `IsBrownianMotion P ℱ B`: the process `B` is a standard Brownian motion in `ℝ^d` with respect to
   the filtration `ℱ`.
 * `IsWeakSolution P ℱ b σ X B`: the pair `(X, B)` is a weak solution.
+* `HasWeakSolution b σ ν`: there is a weak solution with the initial law `ν`.
 * `IsStationaryDistribution b σ π`: there is a weak solution such that `X_t` has the law `π` for all
   `t ≥ 0`. -/
 
@@ -55,6 +56,12 @@ structure IsWeakSolution (P : Measure Ω) (ℱ : Filtration ℝ≥0 mΩ) (b : Ve
   ae_continuous : ∀ᵐ ω ∂P, Continuous fun t ↦ X t ω
   ae_eq : ∀ᵐ ω ∂P, ∀ t : ℝ≥0,
     X t ω = X 0 ω + (∫ s in (0 : ℝ)..t, b (X s.toNNReal ω)) + mulVec σ (B t ω)
+
+/-- There is a weak solution of `dX_t = b(X_t) dt + σ dB_t` such that `X_0` has the law `ν`. -/
+def HasWeakSolution (b : Vec d → Vec d) (σ : Matrix (Fin d) (Fin d) ℝ) (ν : Measure (Vec d)) :
+    Prop :=
+  ∃ (Ω : Type) (mΩ : MeasurableSpace Ω) (P : Measure Ω) (ℱ : Filtration ℝ≥0 mΩ)
+    (X B : ℝ≥0 → Ω → Vec d), IsProbabilityMeasure P ∧ IsWeakSolution P ℱ b σ X B ∧ P.map (X 0) = ν
 
 /-- The probability measure `π` is a stationary distribution of `dX_t = b(X_t) dt + σ dB_t`: there
 is a weak solution such that `X_t` has the law `π` for every `t ≥ 0`. -/

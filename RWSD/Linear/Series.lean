@@ -2,6 +2,7 @@ module
 
 public import RWSD.Linear.CenterArray
 public import RWSD.Linear.Noise
+public import RWSD.Probability.InMeasure
 
 /-! # The three parts of the walk as series of martingale differences
 
@@ -164,8 +165,7 @@ theorem exists_tendsto_linearMartingale [IsProbabilityMeasure μ] (hm : MomentAs
     ∫ ω, ‖mulVec ((Phi A' (k + 1))⁻¹ * R) (noise X (linearDrift A X) (k + 1) ω)‖ ^ 2 ∂μ
   refine squeeze_zero (fun n ↦ integral_nonneg fun _ ↦ by positivity) (fun n ↦ ?_) h1
   simp only [norm_sub_rev _ (M _)]
-  refine (hMtail n).trans (le_of_eq (tsum_congr fun k ↦ ?_))
-  rw [add_comm n k]
+  exact hMtail n
 
 /-- The random vector `(R S_n - Φ'(n) M) / √n` is the sum of the unstable array, where `M` is the
 limit of the martingale `M_n`. -/
@@ -293,36 +293,72 @@ theorem tendsto_natPow_neg_mulVec_walk [IsProbabilityMeasure μ] (hm : MomentAss
           rw [integral_add i1 i2, integral_const_mul, integral_const_mul]
           ring
 
-/-- Equation (77) of the manuscript: `(Φ'(n) - n^(A') Φ_∞) x / √n → 0`. -/
-theorem tendsto_Phi_sub_natPow_mulVec (hA' : ∀ z ∈ eigenvalues A', z.re < 1) {Φ : Matrix ι ι ℝ}
+/-- The estimate in (77) and (93) of the manuscript: with `a < 1` we have
+`𝔼[‖(Φ'(n) - n^(A') Φ_∞) M / √n‖²] ≤ C n^(2a - 3) 𝔼[‖M‖²]`. -/
+theorem exists_integral_centering_sq_le (hA' : ∀ z ∈ eigenvalues A', z.re < 1) {Φ : Matrix ι ι ℝ}
     {C : ℝ} (hΦ : ∀ n : ℕ, 1 ≤ n → ‖natPow n (-A') * Phi A' n - Φ‖ ≤ C / n)
-    (x : EuclideanSpace ℝ ι) :
-    Tendsto (fun n : ℕ ↦
-      (Real.sqrt n)⁻¹ • (mulVec (Phi A' n) x - mulVec (natPow n A') (mulVec Φ x)))
-      atTop (𝓝 0) := by
-  obtain ⟨C', hC'0, hC'⟩ := exists_norm_natPow_le hA'
-  have h1 : Tendsto (fun n : ℕ ↦ C' * C * ‖x‖ * (Real.sqrt n)⁻¹) atTop (𝓝 0) := by
-    have h2 := (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).inv_tendsto_atTop
-    simpa using h2.const_mul (C' * C * ‖x‖)
-  refine squeeze_zero_norm' ?_ h1
-  filter_upwards [eventually_ge_atTop 1] with n hn
+    {M : Ω → EuclideanSpace ℝ ι} (hM : MemLp M 2 μ) :
+    ∃ a C' : ℝ, a < 1 ∧ ∀ n : ℕ, 1 ≤ n →
+      ∫ ω, ‖(Real.sqrt n)⁻¹ • (mulVec (Phi A' n) (M ω) -
+        mulVec (natPow n A') (mulVec Φ (M ω)))‖ ^ 2 ∂μ ≤
+          C' * (n : ℝ) ^ (2 * a - 3) * ∫ ω, ‖M ω‖ ^ 2 ∂μ := by
+  obtain ⟨a, -, ha, hAa⟩ := exists_lt_of_re_lt zero_lt_one hA'
+  obtain ⟨D, hD0, hD⟩ := exists_norm_natPow_le hAa
+  have hC0 : 0 ≤ C := by simpa using (norm_nonneg _).trans (hΦ 1 le_rfl)
+  refine ⟨a, (D * C) ^ 2, ha, fun n hn ↦ ?_⟩
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  have h2 : mulVec (Phi A' n) x - mulVec (natPow n A') (mulVec Φ x) =
-      mulVec (natPow n A' * (natPow n (-A') * Phi A' n - Φ)) x := by
-    rw [Matrix.mul_sub, sub_mulVec, ← Matrix.mul_assoc, natPow_mul_natPow_neg, Matrix.one_mul,
-      mulVec_mulVec]
-  rw [h2, norm_smul, Real.norm_of_nonneg (by positivity)]
-  have h3 : ‖natPow n A'‖ ≤ C' * n := by simpa using hC' n hn
-  calc (Real.sqrt n)⁻¹ * ‖mulVec (natPow n A' * (natPow n (-A') * Phi A' n - Φ)) x‖
-      ≤ (Real.sqrt n)⁻¹ * (C' * n * (C / n) * ‖x‖) := by
-        gcongr
-        refine (norm_mulVec_le _ _).trans ?_
-        gcongr
-        refine (Matrix.l2_opNorm_mul _ _).trans ?_
-        gcongr
-        exact hΦ n hn
-    _ = C' * C * ‖x‖ * (Real.sqrt n)⁻¹ := by
-        field_simp
+  have h1 : ∀ x : EuclideanSpace ℝ ι, ‖(Real.sqrt n)⁻¹ • (mulVec (Phi A' n) x -
+      mulVec (natPow n A') (mulVec Φ x))‖ ^ 2 ≤
+        (D * C) ^ 2 * (n : ℝ) ^ (2 * a - 3) * ‖x‖ ^ 2 := fun x ↦ by
+    have h2 : mulVec (Phi A' n) x - mulVec (natPow n A') (mulVec Φ x) =
+        mulVec (natPow n A' * (natPow n (-A') * Phi A' n - Φ)) x := by
+      rw [Matrix.mul_sub, sub_mulVec, ← Matrix.mul_assoc, natPow_mul_natPow_neg, Matrix.one_mul,
+        mulVec_mulVec]
+    have h3 : ‖(Real.sqrt n)⁻¹ • (mulVec (Phi A' n) x - mulVec (natPow n A') (mulVec Φ x))‖ ≤
+        (Real.sqrt n)⁻¹ * (D * (n : ℝ) ^ a * (C / n) * ‖x‖) := by
+      rw [h2, norm_smul, Real.norm_of_nonneg (by positivity)]
+      gcongr
+      refine (norm_mulVec_le _ _).trans ?_
+      gcongr
+      exact (Matrix.l2_opNorm_mul _ _).trans
+        (mul_le_mul (hD n hn) (hΦ n hn) (norm_nonneg _) (by positivity))
+    refine (pow_le_pow_left₀ (norm_nonneg _) h3 2).trans (le_of_eq ?_)
+    have h4 : (Real.sqrt n)⁻¹ ^ 2 = (n : ℝ)⁻¹ := by rw [inv_pow, Real.sq_sqrt hn0.le]
+    have h5 : (n : ℝ) ^ (2 * a - 3) = ((n : ℝ) ^ a) ^ 2 * ((n : ℝ) ^ 3)⁻¹ := by
+      rw [Real.rpow_sub hn0, mul_comm 2 a, Real.rpow_mul hn0.le, Real.rpow_two, div_eq_mul_inv]
+      norm_num
+    rw [mul_pow, h4, h5]
+    field_simp
+  rw [← integral_const_mul]
+  exact integral_mono_of_nonneg (ae_of_all _ fun _ ↦ by positivity)
+    ((hM.integrable_norm_pow two_ne_zero).const_mul _) (ae_of_all _ fun ω ↦ h1 (M ω))
+
+/-- The last step of (77) and (93) in the manuscript: `(Φ'(n) - n^(A') Φ_∞) M / √n → 0` in
+`L²`. -/
+theorem tendsto_integral_centering_sq (hA' : ∀ z ∈ eigenvalues A', z.re < 1) {Φ : Matrix ι ι ℝ}
+    {C : ℝ} (hΦ : ∀ n : ℕ, 1 ≤ n → ‖natPow n (-A') * Phi A' n - Φ‖ ≤ C / n)
+    {M : Ω → EuclideanSpace ℝ ι} (hM : MemLp M 2 μ) :
+    Tendsto (fun n : ℕ ↦ ∫ ω, ‖(Real.sqrt n)⁻¹ • (mulVec (Phi A' n) (M ω) -
+      mulVec (natPow n A') (mulVec Φ (M ω)))‖ ^ 2 ∂μ) atTop (𝓝 0) := by
+  obtain ⟨a, C', ha, h⟩ := exists_integral_centering_sq_le hA' hΦ hM
+  have h1 : Tendsto (fun n : ℕ ↦ C' * (n : ℝ) ^ (2 * a - 3) * ∫ ω, ‖M ω‖ ^ 2 ∂μ) atTop (𝓝 0) := by
+    have h2 := (tendsto_rpow_neg_atTop (y := 3 - 2 * a) (by linarith)).comp
+      tendsto_natCast_atTop_atTop
+    simpa using (h2.const_mul C').mul_const (∫ ω, ‖M ω‖ ^ 2 ∂μ)
+  exact squeeze_zero' (Eventually.of_forall fun _ ↦ integral_nonneg fun _ ↦ by positivity)
+    ((eventually_ge_atTop 1).mono h) h1
+
+theorem tendstoInMeasure_centering (hA' : ∀ z ∈ eigenvalues A', z.re < 1) {Φ : Matrix ι ι ℝ}
+    {C : ℝ} (hΦ : ∀ n : ℕ, 1 ≤ n → ‖natPow n (-A') * Phi A' n - Φ‖ ≤ C / n)
+    {M : Ω → EuclideanSpace ℝ ι} (hM : MemLp M 2 μ) :
+    TendstoInMeasure μ (fun (n : ℕ) ω ↦ (Real.sqrt n)⁻¹ • (mulVec (Phi A' n) (M ω) -
+      mulVec (natPow n A') (mulVec Φ (M ω)))) atTop 0 := by
+  refine tendstoInMeasure_zero_of_tendsto_integral_sq (fun n ↦ ?_)
+    (tendsto_integral_centering_sq hA' hΦ hM)
+  have h1 : MemLp (fun ω ↦ mulVec (Phi A' n) (M ω) - mulVec (natPow n A') (mulVec Φ (M ω))) 2 μ :=
+    ((mulVecCLM (Phi A' n)).comp_memLp' hM).sub
+      ((mulVecCLM (natPow n A')).comp_memLp' ((mulVecCLM Φ).comp_memLp' hM))
+  exact h1.const_smul (Real.sqrt n)⁻¹
 
 /-! ### The critical part -/
 

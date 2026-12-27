@@ -2,6 +2,7 @@ module
 
 public import RWSD.Nonlinear.CriticalWalk
 public import RWSD.Nonlinear.LimitEquation
+public import RWSD.Nonlinear.StepPath
 public import RWSD.Probability.Subsequence
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 public import Mathlib.Probability.Kernel.MeasurableIntegral
@@ -12,10 +13,12 @@ Let `β = (α+1)/2` with `0 < α < 1`. The rescaled walk `G_n = S_n / √n` conv
 the unique stationary distribution `π` of `dX_t = (-X_t/2 + H(X_t)) dt + Sig^(1/2) dB_t`.
 
 The proof follows Section 2.2 of the manuscript. If `G_{n_k}` converges in distribution to `ν`, then
-for every `T > 0` we go back in the logarithmic time by `T`: there is a probability measure `ν_T`
-with `ν = ν_T P_T`, where `(P_t)` is the transition semigroup of the limiting equation. Since the
-second moments of the measures `ν_T` are bounded, the exponential ergodicity of `(P_t)` gives
-`ν = π`. -/
+for every `T > 0` we go back in the logarithmic time by `T`: we apply Lemma 2.7 on `[0, T + 1]` to the
+processes that start at the times `ℓ_k = min {m : t_{n_k} - t_m ≤ T}`, and the continuous mapping
+theorem for the values at the times `T_k = t_{n_k} - t_{ℓ_k} → T`. Hence there is a probability
+measure `ν_T` with `ν = ν_T P_T`, where `(P_t)` is the transition semigroup of the limiting equation.
+Since the second moments of the measures `ν_T` are bounded, the exponential ergodicity of `(P_t)`
+gives `ν = π`. -/
 
 public section
 
@@ -116,17 +119,20 @@ theorem NonlinearAssumption.exists_eq_integral_semigroup [NeZero d] (hα : 0 < �
       ∫ ω, f (rescaled (1 / 2) X (startIndex T (θ (θ' k))) ω) ∂μ) atTop (𝓝 (∫ x, f x ∂νT)) :=
     fun f ↦ (hlim f).congr fun k ↦
       integral_map (hGm _).aemeasurable f.continuous.measurable.aestronglyMeasurable
-  obtain ⟨ψ, hψ, Ω', mΩ', P', ℱ', Y, B, hP', hY, h0, hconv⟩ :=
-    (h.diffusionScheme hα hα1 hβ hm).exists_weakSolution hα hα1 h.posDef hφ hlim'
+  -- the solution with the initial law `ν_T`, and Lemma 2.7 on the interval `[0, T + 1]`
+  obtain ⟨Ω', mΩ', P', ℱ', Y, B, hP', hY, h0⟩ := hasWeakSolution_limitDrift hα hα1 h.posDef νT hνT
+  have h1 := (h.diffusionScheme hα hα1 hβ hm).tendstoInDistribution_eval hα hα1 h.posDef hφ hlim' hY
+    h0 (T := T + 1) (m := fun k ↦ θ (θ' k)) (fun k ↦ startIndex_le T _)
+    (fun k ↦ (clock_sub_startIndex_le T _).trans (by simp))
+    ((tendsto_clock_sub_startIndex T).comp (hθ.comp hθ'.tendsto_atTop))
   refine ⟨νT, hνT, hνTK, fun f ↦ ?_⟩
-  have hsub : Tendsto (fun k ↦ θ (θ' (ψ k))) atTop atTop :=
-    hθ.comp (hθ'.tendsto_atTop.comp hψ.tendsto_atTop)
-  -- the limit at the time `T`
-  have h1 := hconv T (fun k ↦ θ (θ' (ψ k))) (fun k ↦ startIndex_le T _)
-    ((tendsto_clock_sub_startIndex T).comp hsub) f
-  have h2 : Tendsto (fun k ↦ ∫ ω, f (rescaled (1 / 2) X (θ (θ' (ψ k))) ω) ∂μ) atTop
-      (𝓝 (∫ x, f x ∂ν)) := (hν f).comp (hθ'.tendsto_atTop.comp hψ.tendsto_atTop)
-  rw [tendsto_nhds_unique h2 h1]
+  -- the limit of `G_{n_k}` is both `ν` and the law of `Y_T`
+  have hYm : Measurable (Y T) := (hY.measurable T).mono (ℱ'.le T) le_rfl
+  have h2 := ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.1 h1.tendsto f
+  simp only [ProbabilityMeasure.coe_mk, integral_map (hGm _).aemeasurable
+    f.continuous.measurable.aestronglyMeasurable, integral_map hYm.aemeasurable
+    f.continuous.measurable.aestronglyMeasurable] at h2
+  rw [tendsto_nhds_unique ((hν f).comp hθ'.tendsto_atTop) h2]
   -- the Markov property
   have h3 := hQ.integral_mul_eq hα hα1 h.posDef hY 0 T (f := f) f.continuous.measurable
     (K := ‖f‖) (fun y ↦ f.norm_coe_le_norm y) (g := fun _ ↦ 1) measurable_const (C := 1)

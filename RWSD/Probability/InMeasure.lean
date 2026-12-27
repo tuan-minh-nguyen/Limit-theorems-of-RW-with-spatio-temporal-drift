@@ -87,4 +87,35 @@ theorem tendstoInMeasure_of_integral_norm {ι E : Type*} [SeminormedAddCommGroup
     rw [inv_mul_eq_div, le_div_iff₀ hε, mul_comm]
     exact h2
 
+/-! ### Convergence in `L²` -/
+
+/-- Convergence of the second moments to zero is convergence to zero in `L²`. -/
+theorem tendsto_eLpNorm_two_of_tendsto_integral {E : Type*} [NormedAddCommGroup E]
+    {f : ℕ → Ω → E} (hf : ∀ n, MemLp (f n) 2 μ)
+    (h : Tendsto (fun n ↦ ∫ ω, ‖f n ω‖ ^ 2 ∂μ) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ eLpNorm (f n) 2 μ) atTop (𝓝 0) := by
+  have h1 : ∀ n, eLpNorm (f n) 2 μ = ENNReal.ofReal (Real.sqrt (∫ ω, ‖f n ω‖ ^ 2 ∂μ)) := fun n ↦ by
+    rw [(hf n).eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top, Real.sqrt_eq_rpow]
+    simp only [ENNReal.toReal_ofNat, Real.rpow_two, one_div]
+  simp only [h1]
+  have h2 := (ENNReal.continuous_ofReal.tendsto 0).comp (by simpa using h.sqrt)
+  rwa [ENNReal.ofReal_zero] at h2
+
+/-- Convergence of the second moments to zero implies convergence to zero in measure. -/
+theorem tendstoInMeasure_zero_of_tendsto_integral_sq {E : Type*} [NormedAddCommGroup E]
+    {f : ℕ → Ω → E} (hf : ∀ n, MemLp (f n) 2 μ)
+    (h : Tendsto (fun n ↦ ∫ ω, ‖f n ω‖ ^ 2 ∂μ) atTop (𝓝 0)) : TendstoInMeasure μ f atTop 0 := by
+  refine tendstoInMeasure_of_tendsto_eLpNorm two_ne_zero (fun n ↦ (hf n).aestronglyMeasurable)
+    aestronglyMeasurable_zero ?_
+  simpa only [sub_zero] using tendsto_eLpNorm_two_of_tendsto_integral hf h
+
+/-- Convergence in `L²` implies convergence in measure. -/
+theorem tendstoInMeasure_of_tendsto_integral_sq {E : Type*} [NormedAddCommGroup E]
+    {f : ℕ → Ω → E} {f' : Ω → E} (hf : ∀ n, MemLp (f n) 2 μ) (hf' : MemLp f' 2 μ)
+    (h : Tendsto (fun n ↦ ∫ ω, ‖f n ω - f' ω‖ ^ 2 ∂μ) atTop (𝓝 0)) :
+    TendstoInMeasure μ f atTop f' := by
+  have h1 := tendstoInMeasure_zero_of_tendsto_integral_sq (fun n ↦ (hf n).sub hf') h
+  rw [tendstoInMeasure_iff_norm] at h1 ⊢
+  simpa only [Pi.sub_apply, Pi.zero_apply, sub_zero] using h1
+
 end RWSD

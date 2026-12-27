@@ -34,7 +34,7 @@ theorem exists_tendstoInDistribution_subcritical (hm : MomentAssumption μ X)
   have harr : IsWeightArray Sig (stableArray A 1) Ξ :=
     isWeightArray_stableArray 1 h.pos_re hA' (by simpa using hcov)
   have hsum := isSumInL2_stableArray hm h (R := 1) (A' := A) (by simp) h.pos_re
-  have h1 := harr.tendstoInDistribution (h.isNoise hm) h.posDef.posSemidef
+  have h1 := harr.tendstoInDistribution (h.isNoise hm) h.posDef
     (fun n ↦ (hsum n).memLp_two) fun n ↦ (hsum n).tendsto
   simpa only [one_mulVec] using h1
 

@@ -3,12 +3,17 @@ module
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 public import Mathlib.Probability.Martingale.Convergence
+public import RWSD.Probability.InMeasure
 
 /-! # Convergence of martingales that are bounded in `L²`
 
 Let `ξ 1, ξ 2, …` be square integrable martingale differences with values in a finite-dimensional
-Euclidean space, and let `M_n = ξ 1 + ⋯ + ξ n`. If `∑ k, 𝔼[‖ξ k‖²] < ∞`, then `M_n` converges almost
-surely and in `L²`. This is Doob's convergence theorem, applied to the coordinates of `M_n`. -/
+Euclidean space, and let `M_n = ξ 1 + ⋯ + ξ n`. Suppose that `∑ k, 𝔼[‖ξ k‖²] < ∞`.
+
+* `IsMartingaleDiff.exists_tendsto_integral_norm_sq`: `M_n` converges in `L²`, because the
+  martingale differences are orthogonal and `L²` is complete.
+* `IsMartingaleDiff.exists_limit`: `M_n` converges almost surely and in `L²`. The almost sure
+  convergence is Doob's convergence theorem, applied to the coordinates of `M_n`. -/
 
 public section
 
@@ -18,7 +23,41 @@ open scoped ENNReal NNReal Topology RealInnerProductSpace
 namespace RWSD
 
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω} {E : Type*} [NormedAddCommGroup E]
-  [InnerProductSpace ℝ E]
+
+/-! ### The norm of `L²` -/
+
+/-- The square of the distance in `L²` is a second moment. -/
+theorem norm_toLp_sub_sq {V W : Ω → E} (hV : MemLp V 2 μ) (hW : MemLp W 2 μ) :
+    ‖hV.toLp V - hW.toLp W‖ ^ 2 = ∫ ω, ‖V ω - W ω‖ ^ 2 ∂μ := by
+  have h0 : 0 ≤ ∫ ω, ‖(V - W) ω‖ ^ 2 ∂μ := integral_nonneg fun _ ↦ by positivity
+  change _ = ∫ ω, ‖(V - W) ω‖ ^ 2 ∂μ
+  rw [← MemLp.toLp_sub, Lp.norm_toLp,
+    (hV.sub hW).eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top]
+  simp only [ENNReal.toReal_ofNat, Real.rpow_two]
+  rw [ENNReal.toReal_ofReal (by positivity), ← Real.rpow_natCast, ← Real.rpow_mul h0]
+  norm_num
+
+/-- Let `Y m → T` in `L²`. If `𝔼[‖Y m - Y r‖²] ≤ a` for all `m ≥ r`, then
+`𝔼[‖Y r - T‖²] ≤ a`. -/
+theorem integral_norm_sq_sub_le_of_tendsto {Y : ℕ → Ω → E} {T : Ω → E}
+    (hY : ∀ m, MemLp (Y m) 2 μ) (hT2 : MemLp T 2 μ)
+    (hT : Tendsto (fun m ↦ ∫ ω, ‖Y m ω - T ω‖ ^ 2 ∂μ) atTop (𝓝 0)) {r : ℕ} {a : ℝ}
+    (ha : ∀ m, r ≤ m → ∫ ω, ‖Y m ω - Y r ω‖ ^ 2 ∂μ ≤ a) :
+    ∫ ω, ‖Y r ω - T ω‖ ^ 2 ∂μ ≤ a := by
+  simp only [← norm_toLp_sub_sq (hY _) hT2] at hT
+  have h1 : Tendsto (fun m ↦ (hY m).toLp (Y m)) atTop (𝓝 (hT2.toLp T)) := by
+    rw [tendsto_iff_norm_sub_tendsto_zero]
+    simpa only [Real.sqrt_sq (norm_nonneg _), Real.sqrt_zero] using hT.sqrt
+  have h2 := ((h1.sub_const ((hY r).toLp (Y r))).norm).pow 2
+  rw [← norm_toLp_sub_sq (hY r) hT2, norm_sub_rev]
+  refine le_of_tendsto h2 ?_
+  filter_upwards [eventually_ge_atTop r] with m hm
+  rw [norm_toLp_sub_sq (hY m) (hY r)]
+  exact ha m hm
+
+/-! ### Martingale differences -/
+
+variable [InnerProductSpace ℝ E]
 
 /-- The inner product of two square integrable random vectors is integrable. -/
 theorem integrable_inner_of_memLp {V W : Ω → E} (hV : MemLp V 2 μ) (hW : MemLp W 2 μ) :
@@ -99,6 +138,51 @@ theorem integral_norm_sq_sum [IsFiniteMeasure μ] (h : IsMartingaleDiff μ ℱ �
     simp only [e]
     rw [integral_add (f := fun ω ↦ ‖V ω‖ ^ 2 + 2 * ⟪V ω, ξ (n + 1) ω⟫) (i1.add i2) i3,
       integral_add i1 i2, integral_const_mul, h0, mul_zero, add_zero]
+
+/-- The second moments of the increments of `M_n`: `𝔼[‖M_m - M_r‖²] ≤ ∑_{k > r} 𝔼[‖ξ k‖²]` for
+`m ≥ r`. -/
+theorem integral_norm_sq_sub_le [IsFiniteMeasure μ] (h : IsMartingaleDiff μ ℱ ξ)
+    (hs : Summable fun k ↦ ∫ ω, ‖ξ (k + 1) ω‖ ^ 2 ∂μ) {r m : ℕ} (hrm : r ≤ m) :
+    ∫ ω, ‖∑ k ∈ Finset.Icc 1 m, ξ k ω - ∑ k ∈ Finset.Icc 1 r, ξ k ω‖ ^ 2 ∂μ ≤
+      ∑' k, ∫ ω, ‖ξ (k + r + 1) ω‖ ^ 2 ∂μ := by
+  have h1 : ∀ ω, ∑ k ∈ Finset.Icc 1 m, ξ k ω - ∑ k ∈ Finset.Icc 1 r, ξ k ω =
+      ∑ k ∈ Finset.Ico (r + 1) (m + 1), ξ k ω := fun ω ↦ by
+    have h2 := Finset.sum_Ico_consecutive (fun k ↦ ξ k ω) (Nat.le_add_left 1 r)
+      (Nat.succ_le_succ hrm)
+    have h3 : ∀ a, Finset.Icc 1 a = Finset.Ico 1 (a + 1) := fun a ↦ rfl
+    rw [h3, h3, ← h2, add_sub_cancel_left]
+  simp only [h1]
+  rw [h.integral_norm_sq_sum, Finset.sum_Ico_eq_sum_range]
+  refine le_trans (le_of_eq (Finset.sum_congr rfl fun k _ ↦ ?_))
+    (((summable_nat_add_iff r).2 hs).sum_le_tsum (Finset.range (m + 1 - (r + 1)))
+      fun _ _ ↦ integral_nonneg fun _ ↦ by positivity)
+  rw [show r + 1 + k = k + r + 1 by ring]
+
+/-- If `∑ k, 𝔼[‖ξ k‖²] < ∞`, then `M_n = ξ 1 + ⋯ + ξ n` converges in `L²`: the martingale
+differences are orthogonal, so that `(M_n)` is a Cauchy sequence, and `L²` is complete. -/
+theorem exists_tendsto_integral_norm_sq [IsFiniteMeasure μ] (h : IsMartingaleDiff μ ℱ ξ)
+    (hs : Summable fun k ↦ ∫ ω, ‖ξ (k + 1) ω‖ ^ 2 ∂μ) :
+    ∃ T : Ω → E, MemLp T 2 μ ∧
+      Tendsto (fun m ↦ ∫ ω, ‖∑ k ∈ Finset.Icc 1 m, ξ k ω - T ω‖ ^ 2 ∂μ) atTop (𝓝 0) := by
+  have : CompleteSpace E := FiniteDimensional.complete ℝ E
+  have : Fact ((1 : ℝ≥0∞) ≤ 2) := ⟨one_le_two⟩
+  have hY := fun m ↦ h.memLp_two_sum (Finset.Icc 1 m)
+  have hcau : CauchySeq fun m ↦ (hY m).toLp _ := by
+    refine cauchySeq_of_le_tendsto_0' (fun r ↦ Real.sqrt (∑' k, ∫ ω, ‖ξ (k + r + 1) ω‖ ^ 2 ∂μ))
+      (fun r m hrm ↦ ?_) ?_
+    · rw [dist_comm, dist_eq_norm]
+      refine Real.le_sqrt_of_sq_le ?_
+      rw [norm_toLp_sub_sq (hY m) (hY r)]
+      exact h.integral_norm_sq_sub_le hs hrm
+    · simpa only [Real.sqrt_zero] using
+        (tendsto_sum_nat_add fun k ↦ ∫ ω, ‖ξ (k + 1) ω‖ ^ 2 ∂μ).sqrt
+  obtain ⟨g, hg⟩ := cauchySeq_tendsto_of_complete hcau
+  refine ⟨g, Lp.memLp g, ?_⟩
+  have h1 := (tendsto_iff_norm_sub_tendsto_zero.1 hg).pow 2
+  rw [zero_pow two_ne_zero] at h1
+  refine h1.congr fun m ↦ ?_
+  have h2 := norm_toLp_sub_sq (hY m) (Lp.memLp g)
+  rwa [Lp.toLp_coeFn] at h2
 
 /-- The coordinates of martingale differences are martingale differences. -/
 theorem inner_left [IsFiniteMeasure μ] (h : IsMartingaleDiff μ ℱ ξ) (v : E) :
@@ -188,68 +272,25 @@ theorem exists_limit [IsProbabilityMeasure μ] (h : IsMartingaleDiff μ ℱ ξ)
     ∃ W : Ω → E, Measurable W ∧ MemLp W 2 μ ∧
       (∀ᵐ ω ∂μ, Tendsto (fun n ↦ ∑ k ∈ Finset.Icc 1 n, ξ k ω) atTop (𝓝 (W ω))) ∧
       ∀ n, ∫ ω, ‖W ω - ∑ k ∈ Finset.Icc 1 n, ξ k ω‖ ^ 2 ∂μ ≤
-        ∑' k, ∫ ω, ‖ξ (n + k + 1) ω‖ ^ 2 ∂μ := by
+        ∑' k, ∫ ω, ‖ξ (k + n + 1) ω‖ ^ 2 ∂μ := by
   have hmeas : ∀ n, Measurable fun ω ↦ ∑ k ∈ Finset.Icc 1 n, ξ k ω := fun n ↦
     (h.measurable_sum fun k hk ↦ (Finset.mem_Icc.1 hk).2).mono (ℱ.le n) le_rfl
   obtain ⟨W, hWm, hW⟩ := measurable_limit_of_tendsto_metrizable_ae
     (fun n ↦ (hmeas n).aemeasurable) (h.ae_exists_tendsto hs)
-  have hsn : ∀ n, Summable fun k ↦ ∫ ω, ‖ξ (n + k + 1) ω‖ ^ 2 ∂μ := fun n ↦ by
-    have h1 := (summable_nat_add_iff n).2 hs
-    refine h1.congr fun k ↦ ?_
-    rw [add_comm k n]
-  -- Fatou's lemma
-  have hF : ∀ n, ∫⁻ ω, ‖W ω - ∑ k ∈ Finset.Icc 1 n, ξ k ω‖ₑ ^ (2 : ℝ) ∂μ ≤
-      ENNReal.ofReal (∑' k, ∫ ω, ‖ξ (n + k + 1) ω‖ ^ 2 ∂μ) := fun n ↦ by
-    have h1 : ∀ᵐ ω ∂μ, ‖W ω - ∑ k ∈ Finset.Icc 1 n, ξ k ω‖ₑ ^ (2 : ℝ) =
-        liminf (fun N ↦ ‖∑ k ∈ Finset.Icc 1 N, ξ k ω - ∑ k ∈ Finset.Icc 1 n, ξ k ω‖ₑ ^ (2 : ℝ))
-          atTop := by
-      filter_upwards [hW] with ω hω
-      refine (Tendsto.liminf_eq ?_).symm
-      exact ((ENNReal.continuous_rpow_const.comp continuous_enorm).tendsto _).comp
-        (hω.sub_const _)
-    rw [lintegral_congr_ae h1]
-    refine (lintegral_liminf_le fun N ↦
-      ((hmeas N).sub (hmeas n)).enorm.pow_const _).trans ?_
-    refine liminf_le_of_frequently_le' (Eventually.frequently ?_)
-    filter_upwards [eventually_ge_atTop n] with N hN
-    have h2 : ∀ ω, ∑ k ∈ Finset.Icc 1 N, ξ k ω - ∑ k ∈ Finset.Icc 1 n, ξ k ω =
-        ∑ k ∈ Finset.Ico (n + 1) (N + 1), ξ k ω := fun ω ↦ by
-      have h3 := Finset.sum_Ico_consecutive (fun k ↦ ξ k ω) (Nat.le_add_left 1 n)
-        (Nat.succ_le_succ hN)
-      have h4 : ∀ a, Finset.Icc 1 a = Finset.Ico 1 (a + 1) := fun a ↦ rfl
-      rw [h4, h4, ← h3, add_sub_cancel_left]
-    have h3 := h.memLp_two_sum (Finset.Ico (n + 1) (N + 1))
-    calc ∫⁻ ω, ‖∑ k ∈ Finset.Icc 1 N, ξ k ω - ∑ k ∈ Finset.Icc 1 n, ξ k ω‖ₑ ^ (2 : ℝ) ∂μ
-        = ∫⁻ ω, ‖∑ k ∈ Finset.Ico (n + 1) (N + 1), ξ k ω‖ₑ ^ (2 : ℝ) ∂μ :=
-          lintegral_congr fun ω ↦ by rw [h2 ω]
-      _ = ENNReal.ofReal (∫ ω, ‖∑ k ∈ Finset.Ico (n + 1) (N + 1), ξ k ω‖ ^ 2 ∂μ) := by
-          rw [ofReal_integral_eq_lintegral_ofReal (h3.integrable_norm_pow two_ne_zero)
-            (ae_of_all _ fun _ ↦ by positivity)]
-          refine lintegral_congr fun ω ↦ ?_
-          rw [ENNReal.rpow_two, ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
-      _ ≤ ENNReal.ofReal (∑' k, ∫ ω, ‖ξ (n + k + 1) ω‖ ^ 2 ∂μ) := by
-          refine ENNReal.ofReal_le_ofReal ?_
-          rw [h.integral_norm_sq_sum, Finset.sum_Ico_eq_sum_range]
-          refine le_trans (le_of_eq (Finset.sum_congr rfl fun k _ ↦ ?_))
-            ((hsn n).sum_le_tsum (Finset.range (N + 1 - (n + 1)))
-              fun _ _ ↦ integral_nonneg fun _ ↦ by positivity)
-          rw [show n + 1 + k = n + k + 1 by ring]
-  have hL : ∀ n, MemLp (fun ω ↦ W ω - ∑ k ∈ Finset.Icc 1 n, ξ k ω) 2 μ := fun n ↦ by
-    refine ⟨(hWm.sub (hmeas n)).aestronglyMeasurable, ?_⟩
-    rw [eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top two_ne_zero ENNReal.ofNat_ne_top,
-      ENNReal.toReal_ofNat]
-    exact (hF n).trans_lt ENNReal.ofReal_lt_top
-  refine ⟨W, hWm, by simpa using hL 0, hW, fun n ↦ ?_⟩
-  have h1 := hF n
-  have h2 : ∫⁻ ω, ‖W ω - ∑ k ∈ Finset.Icc 1 n, ξ k ω‖ₑ ^ (2 : ℝ) ∂μ =
-      ENNReal.ofReal (∫ ω, ‖W ω - ∑ k ∈ Finset.Icc 1 n, ξ k ω‖ ^ 2 ∂μ) := by
-    rw [ofReal_integral_eq_lintegral_ofReal ((hL n).integrable_norm_pow two_ne_zero)
-      (ae_of_all _ fun _ ↦ by positivity)]
-    refine lintegral_congr fun ω ↦ ?_
-    rw [ENNReal.rpow_two, ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
-  rw [h2] at h1
-  exact (ENNReal.ofReal_le_ofReal_iff
-    (tsum_nonneg fun _ ↦ integral_nonneg fun _ ↦ by positivity)).1 h1
+  -- the limit in `L²` and the almost sure limit are equal
+  have hY := fun n ↦ h.memLp_two_sum (Finset.Icc 1 n)
+  obtain ⟨T, hT2, hT⟩ := h.exists_tendsto_integral_norm_sq hs
+  have h1 : TendstoInMeasure μ (fun n ω ↦ ∑ k ∈ Finset.Icc 1 n, ξ k ω) atTop W :=
+    tendstoInMeasure_of_tendsto_ae (fun n ↦ (hmeas n).aestronglyMeasurable) hW
+  have h2 : TendstoInMeasure μ (fun n ω ↦ ∑ k ∈ Finset.Icc 1 n, ξ k ω) atTop T :=
+    tendstoInMeasure_of_tendsto_integral_sq hY hT2 hT
+  have hWT : W =ᵐ[μ] T := tendstoInMeasure_ae_unique h1 h2
+  refine ⟨W, hWm, hT2.ae_eq hWT.symm, hW, fun n ↦ ?_⟩
+  refine le_trans (le_of_eq ?_) (integral_norm_sq_sub_le_of_tendsto hY hT2 hT (r := n)
+    fun m hm ↦ h.integral_norm_sq_sub_le hs hm)
+  refine integral_congr_ae ?_
+  filter_upwards [hWT] with ω hω
+  rw [hω, norm_sub_rev]
 
 end IsMartingaleDiff
 

@@ -18,8 +18,8 @@ has a weak solution on `[0, ∞)` for every initial law, and the law of the solu
 transition semigroup has exactly one stationary distribution `π`, and it converges to `π`
 exponentially fast.
 
-The existence follows from the diffusion approximation of Lemma 2.7, applied to a scheme with
-Gaussian noise whose starting points have the given law. The exponential ergodicity is Harris'
+The existence follows from the first part of the proof of Lemma 2.7, which does not use Lemma 2.2,
+for a scheme with Gaussian noise whose starting points have the given law. The exponential ergodicity is Harris'
 theorem with the Lyapunov function `‖x‖²`. For `d = 1` the density of `π` is computed at the end. -/
 
 public section
@@ -46,9 +46,7 @@ theorem hasWeakSolution_limitDrift [NeZero d] {α : ℝ} (hα : 0 < α) (hα1 : 
     refine tendsto_const_nhds.congr fun k ↦ ?_
     rw [← hν' k, integral_map (hGm k).aemeasurable f.continuous.measurable.aestronglyMeasurable]
     rfl
-  obtain ⟨-, -, Ω', mΩ', P', ℱ', Y, B, hP', hY, h0, -⟩ :=
-    hG.exists_weakSolution hα hα1 hSig tendsto_id h1
-  exact ⟨Ω', mΩ', P', ℱ', Y, B, hP', hY, h0⟩
+  exact hG.hasWeakSolution hα hα1 hSig tendsto_id h1
 
 /-- **Lemma 2.2**, uniqueness: two weak solutions of the limiting equation with the same initial law
 have the same law on the product space of all functions from `[0, ∞)` to `ℝ^d`. The solutions may

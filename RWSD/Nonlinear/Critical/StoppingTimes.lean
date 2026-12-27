@@ -15,8 +15,8 @@ sum
 `∑_j 1_{A_j} (G_{j+1} - G_j)`,
 
 which is equal to `G_τ - G_σ` in the example. Since martingale differences are orthogonal, the
-martingale part of the sum has a second moment of the order `δ + 1/n`. The drift part is estimated
-by means of the second moments of `G`.
+martingale part of the sum has a second moment of the order `δ + 1/n`. On the event that `‖G_j‖ ≤ R`
+for all indices `j` under consideration, the drift part is at most `C (1 + R) δ`.
 
 The file also contains Doob's maximal inequality for martingales with values in `ℝ^d`, which is used
 for the maximum of the scheme over a time window. -/
@@ -164,87 +164,33 @@ theorem sum_inv_mul_measureReal_le [IsProbabilityMeasure P]
           (integrable_const _).indicator (hA' j hj)) (integrable_const _) hδ
     _ = δ := by simp
 
-/-- The drift part of the sum over a random window: `𝔼‖∑_j 1_{A_j} a_j‖ ≤ C ((1 + R) δ + T/R)` for
-every `R > 0`, where the window belongs to the time interval `[t_n, t_n + T]`. -/
-theorem exists_integral_window_driftStep_le [IsProbabilityMeasure P]
-    (h : DiffusionScheme P 𝓕 α Sig G U) (hα : 0 < α) (hα1 : α < 1) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ n ≥ 1, ∀ N ≥ n, ∀ A : ℕ → Set Ω,
-      (∀ j, n ≤ j → j < N → MeasurableSet (A j)) → ∀ T δ : ℝ, clock N - clock n ≤ T →
-      (∀ ω, ∑ j ∈ Finset.Ico n N, (A j).indicator (fun _ ↦ ((j : ℝ) + 1)⁻¹) ω ≤ δ) → ∀ R > 0,
-      ∫ ω, ‖∑ j ∈ Finset.Ico n N, (A j).indicator (driftStep G U n j) ω‖ ∂P ≤
-        C * ((1 + R) * δ + T / R) := by
+/-- The drift part of the sum over a random window, see (18) in the manuscript: if `‖G_j‖ ≤ R` for all
+`n ≤ j < N`, then `‖∑_j 1_{A_j} a_j‖ ≤ C (1 + R) δ`. -/
+theorem exists_norm_window_driftStep_le (h : DiffusionScheme P 𝓕 α Sig G U) (hα : 0 < α)
+    (hα1 : α < 1) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ n ≥ 1, ∀ (N : ℕ) (A : ℕ → Set Ω) (δ : ℝ), ∀ R ≥ 0, ∀ ω,
+      ∑ j ∈ Finset.Ico n N, (A j).indicator (fun _ ↦ ((j : ℝ) + 1)⁻¹) ω ≤ δ →
+      (∀ j ∈ Finset.Ico n N, ‖G n j ω‖ ≤ R) →
+      ‖∑ j ∈ Finset.Ico n N, (A j).indicator (driftStep G U n j) ω‖ ≤ C * (1 + R) * δ := by
   obtain ⟨C, hC0, hC⟩ := h.exists_norm_driftStep_le hα hα1
-  obtain ⟨K, hK0, hK⟩ := h.moment
-  refine ⟨C * (1 + K), by positivity, fun n hn N hN A hA T δ hT hδ R hR ↦ ?_⟩
-  have hδ0 : 0 ≤ δ := by
-    obtain ⟨ω⟩ : Nonempty Ω := nonempty_of_isProbabilityMeasure P
-    exact (Finset.sum_nonneg fun j _ ↦ Set.indicator_nonneg (fun _ _ ↦ by positivity) ω).trans
-      (hδ ω)
-  have hT0 : 0 ≤ T := (sub_nonneg.2 (clock_mono hN)).trans hT
-  have h1 : ∀ j ∈ Finset.Ico n N, ∫ ω, ‖(A j).indicator (driftStep G U n j) ω‖ ∂P ≤
-      C * ((1 + R) * (((j : ℝ) + 1)⁻¹ * P.real (A j)) + K / R * ((j : ℝ) + 1)⁻¹) := by
-    intro j hj
-    rw [Finset.mem_Ico] at hj
-    have hm := hA j hj.1 hj.2
-    have i1 : Integrable ((A j).indicator fun _ ↦ 1 + R) P := (integrable_const _).indicator hm
-    have i2 : Integrable (fun ω ↦ ‖G n j ω‖ ^ 2 / R) P := (hK n hn j hj.1).1.div_const R
-    calc ∫ ω, ‖(A j).indicator (driftStep G U n j) ω‖ ∂P
-        ≤ ∫ ω, C * ((j : ℝ) + 1)⁻¹ *
-            ((A j).indicator (fun _ ↦ 1 + R) ω + ‖G n j ω‖ ^ 2 / R) ∂P := by
-          refine integral_mono_of_nonneg (ae_of_all _ fun ω ↦ norm_nonneg _)
-            ((i1.add i2).const_mul _) (ae_of_all _ fun ω ↦ ?_)
-          simp only
-          have h0 : 0 ≤ ‖G n j ω‖ ^ 2 / R := by positivity
-          by_cases hω : ω ∈ A j
-          · rw [Set.indicator_of_mem hω, Set.indicator_of_mem hω]
-            refine (hC n hn j hj.1 ω).trans ?_
-            gcongr ?_ * ?_
-            have h3 : ‖G n j ω‖ ≤ R + ‖G n j ω‖ ^ 2 / R := by
-              rw [← sub_nonneg]
-              have h4 : R + ‖G n j ω‖ ^ 2 / R - ‖G n j ω‖ =
-                  ((R - ‖G n j ω‖ / 2) ^ 2 + 3 / 4 * ‖G n j ω‖ ^ 2) / R := by
-                field_simp
-                ring
-              rw [h4]
-              positivity
-            linarith
-          · rw [Set.indicator_of_notMem hω, Set.indicator_of_notMem hω, norm_zero]
-            positivity
-      _ = C * ((j : ℝ) + 1)⁻¹ * (P.real (A j) * (1 + R) + (∫ ω, ‖G n j ω‖ ^ 2 ∂P) / R) := by
-          rw [integral_const_mul, integral_add i1 i2, integral_indicator_const _ hm, smul_eq_mul,
-            integral_div]
-      _ ≤ C * ((j : ℝ) + 1)⁻¹ * (P.real (A j) * (1 + R) + K / R) := by
-          gcongr
-          exact (hK n hn j hj.1).2
-      _ = _ := by ring
-  have i3 : ∀ j ∈ Finset.Ico n N, Integrable ((A j).indicator (driftStep G U n j)) P := by
-    intro j hj
-    rw [Finset.mem_Ico] at hj
-    exact ((h.memLp_two_driftStep hn hj.1).integrable one_le_two).indicator (hA j hj.1 hj.2)
-  calc ∫ ω, ‖∑ j ∈ Finset.Ico n N, (A j).indicator (driftStep G U n j) ω‖ ∂P
-      ≤ ∫ ω, ∑ j ∈ Finset.Ico n N, ‖(A j).indicator (driftStep G U n j) ω‖ ∂P :=
-        integral_mono_of_nonneg (ae_of_all _ fun ω ↦ norm_nonneg _)
-          (integrable_finsetSum _ fun j hj ↦ (i3 j hj).norm) (ae_of_all _ fun ω ↦ norm_sum_le _ _)
-    _ = ∑ j ∈ Finset.Ico n N, ∫ ω, ‖(A j).indicator (driftStep G U n j) ω‖ ∂P :=
-        integral_finsetSum _ fun j hj ↦ (i3 j hj).norm
+  refine ⟨C, hC0, fun n hn N A δ R hR ω hδ hG ↦ ?_⟩
+  calc ‖∑ j ∈ Finset.Ico n N, (A j).indicator (driftStep G U n j) ω‖
+      ≤ ∑ j ∈ Finset.Ico n N, ‖(A j).indicator (driftStep G U n j) ω‖ := norm_sum_le _ _
     _ ≤ ∑ j ∈ Finset.Ico n N,
-          C * ((1 + R) * (((j : ℝ) + 1)⁻¹ * P.real (A j)) + K / R * ((j : ℝ) + 1)⁻¹) :=
-        Finset.sum_le_sum h1
-    _ = C * ((1 + R) * ∑ j ∈ Finset.Ico n N, ((j : ℝ) + 1)⁻¹ * P.real (A j) +
-          K / R * (clock N - clock n)) := by
-        rw [clock_sub_clock hN, ← Finset.mul_sum, Finset.sum_add_distrib, Finset.mul_sum,
-          Finset.mul_sum]
-    _ ≤ C * ((1 + R) * δ + K / R * T) := by
-        gcongr
-        exact sum_inv_mul_measureReal_le hA hδ
-    _ ≤ C * ((1 + K) * ((1 + R) * δ + T / R)) := by
-        gcongr
-        have h5 : 0 ≤ K * ((1 + R) * δ) := by positivity
-        have h6 : 0 ≤ T / R := by positivity
-        have h7 : K / R * T = K * (T / R) := by ring
-        rw [h7]
-        linarith
-    _ = _ := by ring
+          C * (1 + R) * (A j).indicator (fun _ ↦ ((j : ℝ) + 1)⁻¹) ω := by
+        refine Finset.sum_le_sum fun j hj ↦ ?_
+        by_cases hω : ω ∈ A j
+        · rw [Set.indicator_of_mem hω, Set.indicator_of_mem hω]
+          calc ‖driftStep G U n j ω‖ ≤ C * ((j : ℝ) + 1)⁻¹ * (1 + ‖G n j ω‖) :=
+                hC n hn j (Finset.mem_Ico.1 hj).1 ω
+            _ ≤ C * ((j : ℝ) + 1)⁻¹ * (1 + R) := by
+                gcongr
+                exact hG j hj
+            _ = _ := by ring
+        · rw [Set.indicator_of_notMem hω, Set.indicator_of_notMem hω, norm_zero, mul_zero]
+    _ = C * (1 + R) * ∑ j ∈ Finset.Ico n N, (A j).indicator (fun _ ↦ ((j : ℝ) + 1)⁻¹) ω := by
+        rw [Finset.mul_sum]
+    _ ≤ C * (1 + R) * δ := by gcongr
 
 /-- The martingale part of the sum over a random window: `𝔼‖∑_j 1_{A_j} b_j‖² ≤ C (δ + 1/n)`. -/
 theorem exists_integral_window_noiseStep_sq_le [IsProbabilityMeasure P]
@@ -313,23 +259,23 @@ theorem exists_integral_window_noiseStep_sq_le [IsProbabilityMeasure P]
     · rw [Set.indicator_of_mem hω, h2, Pi.zero_apply]
     · rw [Set.indicator_of_notMem hω]
 
-/-- The sum of the increments over a random window is small in probability if the window is short:
-if the events `A_j` belong to the past at the time `j` and `∑_j 1_{A_j} / (j+1) ≤ δ`, then
-`P(‖∑_j 1_{A_j} (G_{j+1} - G_j)‖ > ε) ≤ C ((1 + R) δ + T/R) / ε + C (δ + 1/n) / ε²`. -/
+/-- The sum of the increments over a random window is small in probability if the window is short.
+Suppose that the events `A_j` belong to the past at the time `j`, that `∑_j 1_{A_j} / (j+1) ≤ δ`, and
+that `C (1 + R) δ ≤ ε / 2`. Then `P(‖∑_j 1_{A_j} (G_{j+1} - G_j)‖ > ε)` is at most the sum of
+`P(max_j ‖G_j‖ > R)` and of `C (δ + 1/n) / ε²`. The first term comes from the drift part, and the
+second one from the martingale part by Chebyshev's inequality. -/
 theorem exists_measureReal_window_le [IsProbabilityMeasure P]
     (h : DiffusionScheme P 𝓕 α Sig G U) (hα : 0 < α) (hα1 : α < 1) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ n ≥ 1, ∀ N ≥ n, ∀ A : ℕ → Set Ω,
-      (∀ j, n ≤ j → j < N → MeasurableSet[𝓕 n j] (A j)) → ∀ T δ : ℝ, clock N - clock n ≤ T →
+      (∀ j, n ≤ j → j < N → MeasurableSet[𝓕 n j] (A j)) → ∀ δ : ℝ,
       (∀ ω, ∑ j ∈ Finset.Ico n N, (A j).indicator (fun _ ↦ ((j : ℝ) + 1)⁻¹) ω ≤ δ) →
-      ∀ ε > 0, ∀ R > 0,
+      ∀ ε > 0, ∀ R ≥ 0, C * (1 + R) * δ ≤ ε / 2 →
       P.real {ω | ε < ‖∑ j ∈ Finset.Ico n N,
           (A j).indicator (fun ω ↦ G n (j + 1) ω - G n j ω) ω‖} ≤
-        C * (((1 + R) * δ + T / R) / ε + (δ + (n : ℝ)⁻¹) / ε ^ 2) := by
-  obtain ⟨C₁, hC₁0, hC₁⟩ := h.exists_integral_window_driftStep_le hα hα1
+        P.real {ω | ∃ j ∈ Finset.Ico n N, R < ‖G n j ω‖} + C * (δ + (n : ℝ)⁻¹) / ε ^ 2 := by
+  obtain ⟨C₁, hC₁0, hC₁⟩ := h.exists_norm_window_driftStep_le hα hα1
   obtain ⟨C₂, hC₂0, hC₂⟩ := h.exists_integral_window_noiseStep_sq_le
-  refine ⟨2 * C₁ + 4 * C₂, by positivity, fun n hn N hN A hA T δ hT hδ ε hε R hR ↦ ?_⟩
-  have hA' : ∀ j, n ≤ j → j < N → MeasurableSet (A j) := fun j h1 h2 ↦ (𝓕 n).le j _ (hA j h1 h2)
-  have h1 := hC₁ n hn N hN A hA' T δ hT hδ R hR
+  refine ⟨C₁ + 4 * C₂, by positivity, fun n hn N hN A hA δ hδ ε hε R hR hRδ ↦ ?_⟩
   obtain ⟨h2, h3⟩ := hC₂ n hn N hN A hA δ hδ
   set S₁ : Ω → Vec d := fun ω ↦ ∑ j ∈ Finset.Ico n N, (A j).indicator (driftStep G U n j) ω with hS₁
   set S₂ : Ω → Vec d := fun ω ↦ ∑ j ∈ Finset.Ico n N, (A j).indicator (noiseStep U n j) ω with hS₂
@@ -337,10 +283,6 @@ theorem exists_measureReal_window_le [IsProbabilityMeasure P]
     obtain ⟨ω⟩ : Nonempty Ω := nonempty_of_isProbabilityMeasure P
     exact (Finset.sum_nonneg fun j _ ↦ Set.indicator_nonneg (fun _ _ ↦ by positivity) ω).trans
       (hδ ω)
-  have hT0 : 0 ≤ T := (sub_nonneg.2 (clock_mono hN)).trans hT
-  have i1 : Integrable S₁ P := integrable_finsetSum _ fun j hj ↦ by
-    rw [Finset.mem_Ico] at hj
-    exact ((h.memLp_two_driftStep hn hj.1).integrable one_le_two).indicator (hA' j hj.1 hj.2)
   have e1 : ∀ ω, ∑ j ∈ Finset.Ico n N, (A j).indicator (fun ω ↦ G n (j + 1) ω - G n j ω) ω =
       S₁ ω + S₂ ω := by
     intro ω
@@ -351,12 +293,12 @@ theorem exists_measureReal_window_le [IsProbabilityMeasure P]
     by_cases hω : ω ∈ A j
     · simp only [Set.indicator_of_mem hω, driftStep_add_noiseStep]
     · simp only [Set.indicator_of_notMem hω, add_zero]
-  have m1 : P.real {ω | ε / 2 ≤ ‖S₁ ω‖} ≤ 2 / ε * ∫ ω, ‖S₁ ω‖ ∂P := by
-    have h4 := mul_meas_ge_le_integral_of_nonneg (ae_of_all _ fun ω ↦ norm_nonneg (S₁ ω))
-      i1.norm (ε / 2)
-    calc P.real {ω | ε / 2 ≤ ‖S₁ ω‖} = 2 / ε * (ε / 2 * P.real {ω | ε / 2 ≤ ‖S₁ ω‖}) := by
-          field_simp
-      _ ≤ _ := by gcongr
+  -- the drift part is at most `ε / 2`, if `‖G_j‖ ≤ R` for all `j`
+  have m1 : ∀ ω, (∀ j ∈ Finset.Ico n N, ‖G n j ω‖ ≤ R) → ‖S₁ ω‖ ≤ ε / 2 := fun ω hω ↦ by
+    refine (hC₁ n hn N A δ R hR ω (hδ ω) hω).trans (le_trans ?_ hRδ)
+    gcongr
+    linarith
+  -- the martingale part, by Chebyshev's inequality
   have m2 : P.real {ω | ε / 2 ≤ ‖S₂ ω‖} ≤ 4 / ε ^ 2 * ∫ ω, ‖S₂ ω‖ ^ 2 ∂P := by
     have h4 := mul_meas_ge_le_integral_of_nonneg (ae_of_all _ fun ω ↦ sq_nonneg ‖S₂ ω‖)
       (h2.integrable_norm_pow two_ne_zero) ((ε / 2) ^ 2)
@@ -372,27 +314,24 @@ theorem exists_measureReal_window_le [IsProbabilityMeasure P]
       _ ≤ _ := by gcongr
   calc P.real {ω | ε < ‖∑ j ∈ Finset.Ico n N,
           (A j).indicator (fun ω ↦ G n (j + 1) ω - G n j ω) ω‖}
-      ≤ P.real ({ω | ε / 2 ≤ ‖S₁ ω‖} ∪ {ω | ε / 2 ≤ ‖S₂ ω‖}) := by
+      ≤ P.real ({ω | ∃ j ∈ Finset.Ico n N, R < ‖G n j ω‖} ∪ {ω | ε / 2 ≤ ‖S₂ ω‖}) := by
         refine measureReal_mono fun ω hω ↦ ?_
         rw [Set.mem_ofPred_eq, e1 ω] at hω
         by_contra hc
-        simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_le] at hc
-        linarith [norm_add_le (S₁ ω) (S₂ ω), hc.1, hc.2]
-    _ ≤ P.real {ω | ε / 2 ≤ ‖S₁ ω‖} + P.real {ω | ε / 2 ≤ ‖S₂ ω‖} := measureReal_union_le _ _
-    _ ≤ 2 / ε * (C₁ * ((1 + R) * δ + T / R)) + 4 / ε ^ 2 * (C₂ * (δ + (n : ℝ)⁻¹)) := by
-        refine add_le_add (m1.trans ?_) (m2.trans ?_)
-        · gcongr
-        · gcongr
+        simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_le, not_exists, not_and,
+          not_lt] at hc
+        linarith [norm_add_le (S₁ ω) (S₂ ω), m1 ω hc.1, hc.2]
+    _ ≤ P.real {ω | ∃ j ∈ Finset.Ico n N, R < ‖G n j ω‖} + P.real {ω | ε / 2 ≤ ‖S₂ ω‖} :=
+        measureReal_union_le _ _
+    _ ≤ P.real {ω | ∃ j ∈ Finset.Ico n N, R < ‖G n j ω‖} +
+          4 / ε ^ 2 * (C₂ * (δ + (n : ℝ)⁻¹)) := by
+        refine add_le_add le_rfl (m2.trans ?_)
+        gcongr
     _ ≤ _ := by
-        have h6 : 0 ≤ ((1 + R) * δ + T / R) / ε := by positivity
-        have h7 : 0 ≤ (δ + (n : ℝ)⁻¹) / ε ^ 2 := by positivity
-        have h8 : 2 / ε * (C₁ * ((1 + R) * δ + T / R)) = 2 * C₁ * (((1 + R) * δ + T / R) / ε) := by
-          ring
-        have h9 : 4 / ε ^ 2 * (C₂ * (δ + (n : ℝ)⁻¹)) = 4 * C₂ * ((δ + (n : ℝ)⁻¹) / ε ^ 2) := by
-          ring
-        rw [h8, h9]
-        have h10 : 0 ≤ 4 * C₂ * (((1 + R) * δ + T / R) / ε) := by positivity
-        have h11 : 0 ≤ 2 * C₁ * ((δ + (n : ℝ)⁻¹) / ε ^ 2) := by positivity
+        refine add_le_add le_rfl ?_
+        have h4 : 0 ≤ C₁ * (δ + (n : ℝ)⁻¹) / ε ^ 2 := by positivity
+        have h5 : (C₁ + 4 * C₂) * (δ + (n : ℝ)⁻¹) / ε ^ 2 =
+            C₁ * (δ + (n : ℝ)⁻¹) / ε ^ 2 + 4 / ε ^ 2 * (C₂ * (δ + (n : ℝ)⁻¹)) := by ring
         linarith
 
 end Window

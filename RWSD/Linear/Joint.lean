@@ -59,15 +59,6 @@ theorem tendstoInMeasure_appendVec {f : ℕ → Ω → EuclideanSpace ℝ κ}
   push Not at hcon
   linarith [norm_appendVec_le (f n ω) (g n ω)]
 
-/-- Convergence to zero in `L²` implies convergence to zero in measure. -/
-theorem tendstoInMeasure_zero_of_tendsto_eLpNorm {E : Type*} [NormedAddCommGroup E]
-    {f : ℕ → Ω → E} (hf : ∀ n, MemLp (f n) 2 μ)
-    (h : Tendsto (fun n ↦ eLpNorm (f n) 2 μ) atTop (𝓝 0)) :
-    TendstoInMeasure μ f atTop 0 := by
-  refine tendstoInMeasure_of_tendsto_eLpNorm two_ne_zero (fun n ↦ (hf n).aestronglyMeasurable)
-    aestronglyMeasurable_zero ?_
-  simpa only [sub_zero] using h
-
 omit [Fintype κ] [DecidableEq κ] [Fintype κ'] [DecidableEq κ'] [Fintype ιs] [DecidableEq ιs] in
 theorem hasSum_fromCols_zero {τ : Type*} {a : τ → Matrix ιs κ ℝ} {a' : Matrix ιs κ ℝ}
     (ha : HasSum a a') : HasSum (fun i ↦ Matrix.fromCols (a i) (0 : Matrix ιs κ' ℝ))
@@ -120,9 +111,8 @@ theorem tendstoInMeasure_center_sub (hm : MomentAssumption μ X)
   have hmem : ∀ n, MemLp (fun ω ↦ mulVec (L n * natPow n (-A') * R) (walk X n ω) -
       ∑ k ∈ Finset.Icc 1 n, mulVec (centerArray A' L R n k) (noise X (linearDrift A X) k ω)) 2 μ :=
     fun n ↦ (hmem1 n).sub (hmem2 n)
-  have h1 := tendsto_eLpNorm_two_of_tendsto_integral hmem
+  exact tendstoInMeasure_zero_of_tendsto_integral_sq hmem
     (tendsto_integral_center_sub hm h hR hA' hL)
-  exact tendstoInMeasure_zero_of_tendsto_eLpNorm hmem h1
 
 /-- If the critical array satisfies the estimate (83) and its covariances converge to `S`, then
 `L_n n^(-A') R S_n` converges in distribution to `N(0, S)`. -/
@@ -142,7 +132,7 @@ theorem tendstoInDistribution_center (hm : MomentAssumption μ X)
     fun n ↦ isSumInL2_of_eq_zero hU fun k hk ↦ centerArray_eq_zero_of_lt R hk
   refine ⟨harr.posSemidef h.posDef.posSemidef, ?_⟩
   refine tendstoInDistribution_of_tendstoInMeasure_sub _ id
-    (harr.tendstoInDistribution (h.isNoise hm) h.posDef.posSemidef (fun n ↦ (hsum n).memLp_two)
+    (harr.tendstoInDistribution (h.isNoise hm) h.posDef (fun n ↦ (hsum n).memLp_two)
       fun n ↦ (hsum n).tendsto) (tendstoInMeasure_center_sub hm h hR hA' hL) fun n ↦
         ((measurable_mulVec _).comp (measurable_walk hX n)).aemeasurable
 
@@ -230,7 +220,7 @@ theorem exists_tendstoInDistribution_joint (hm : MomentAssumption μ X)
     fun n ↦ isSumInL2_of_eq_zero hU fun k hk ↦ centerArray_eq_zero_of_lt Rc hk
   have hsumu := fun n ↦ isSumInL2_unstableArray hm h hRu hAu0 hM2 hM n
   have hsum := fun n ↦ (hsums n).append hU ((hsumc n).append hU (hsumu n))
-  have hclt := hscu.tendstoInDistribution (h.isNoise hm) h.posDef.posSemidef
+  have hclt := hscu.tendstoInDistribution (h.isNoise hm) h.posDef
     (fun n ↦ (hsum n).memLp_two) fun n ↦ (hsum n).tendsto
   refine ⟨fun ω ↦ mulVec Φ (M ω), Ξs, Ξu, hWm, (mulVecCLM Φ).comp_memLp' hM2, hae, hΞs, hΞs', hΞu,
     hΞu', hscu.posSemidef h.posDef.posSemidef, ?_⟩
@@ -255,11 +245,8 @@ theorem exists_tendstoInDistribution_joint (hm : MomentAssumption μ X)
       abel
     rw [hsub]
     refine tendstoInMeasure_appendVec (f := fun _ _ ↦ 0) (tendstoInMeasure_const 0)
-      (tendstoInMeasure_appendVec (tendstoInMeasure_center_sub hm h hRc hAc hL) ?_)
-    refine tendstoInMeasure_of_tendsto_ae (fun n ↦ ?_)
-      (ae_of_all _ fun ω ↦ tendsto_Phi_sub_natPow_mulVec hAu' hC (M ω))
-    exact (Measurable.const_smul (M := ℝ) (((measurable_mulVec _).comp hMm).sub
-      ((measurable_mulVec _).comp hWm)) _).aestronglyMeasurable
+      (tendstoInMeasure_appendVec (tendstoInMeasure_center_sub hm h hRc hAc hL)
+        (tendstoInMeasure_centering hAu' hC hM2))
   · have hw := measurable_walk hX n
     exact ((Measurable.const_smul (M := ℝ) ((measurable_mulVec _).comp hw) _).appendVec
       (((measurable_mulVec _).comp hw).appendVec (Measurable.const_smul (M := ℝ)

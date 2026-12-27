@@ -1,18 +1,19 @@
 module
 
-public import RWSD.Probability.CharFunBounds
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
+public import Mathlib.MeasureTheory.Measure.Portmanteau
 public import Mathlib.Topology.Compactification.OnePoint.Basic
 
 /-! # Images under a sequence of maps that converges continuously
 
-Let `f_n` and `g` be continuous maps such that `f_n(x_n) → g(x)` whenever `n → ∞` and `x_n → x`.
+Let `f_n` and `g` be maps such that `f_n(x_n) → g(x)` whenever `n → ∞` and `x_n → x`.
 
-* `isCompact_image_union_iUnion_image`: if `K` is compact, then the union of `g(K)` and of all
-  `f_n(K)` is compact.
-* `tendstoInDistribution_comp_of_tendsto`: if the random variables `W_k` converge in distribution
-  to `W`, if their laws are tight, and if `n_k → ∞`, then `f_{n_k}(W_k)` converges in distribution
-  to `g(W)`. -/
+* `isCompact_image_union_iUnion_image`: if the maps are continuous and `K` is compact, then the union
+  of `g(K)` and of all `f_n(K)` is compact.
+* `tendstoInDistribution_comp_of_ae_tendsto`, the continuous mapping theorem: if the random variables
+  `W_k` converge in distribution to `W`, then `f_k(W_k)` converges in distribution to `g(W)`. Here it
+  is sufficient that the condition holds for almost every value `x` of `W`. For a constant sequence
+  `f_k = g` this is Theorem 2.7 in Billingsley, *Convergence of probability measures*, 1999. -/
 
 public section
 
@@ -60,62 +61,47 @@ theorem isCompact_image_union_iUnion_image (hf : ∀ n, Continuous (f n)) (hg : 
   rw [h2]
   exact (isCompact_univ.prod hK).image h1
 
-variable [MeasurableSpace S] [BorelSpace S] [MeasurableSpace D] [BorelSpace D]
-  {Ω Ω' : Type*} {m0 : MeasurableSpace Ω} {m0' : MeasurableSpace Ω'} {P : Measure Ω}
-  {P' : Measure Ω'} [IsProbabilityMeasure P] [IsProbabilityMeasure P']
-
-theorem tendstoInDistribution_comp_of_tendsto (hf : ∀ n, Continuous (f n)) (hg : Continuous g)
-    (h : ∀ x, Tendsto (fun p : ℕ × S ↦ f p.1 p.2) (atTop ×ˢ 𝓝 x) (𝓝 (g x))) {W : ℕ → Ω → S}
+/-- **The continuous mapping theorem** for a sequence of maps. Suppose that the random variables `W_k`
+converge in distribution to `W`, and that for almost every value `x` of `W` we have
+`f_k(x_k) → g(x)` whenever `k → ∞` and `x_k → x`. Then `f_k(W_k)` converges in distribution to
+`g(W)`. -/
+theorem tendstoInDistribution_comp_of_ae_tendsto [MeasurableSpace S] [OpensMeasurableSpace S]
+    [HasOuterApproxClosed S] [MeasurableSpace D] [OpensMeasurableSpace D]
+    {Ω Ω' : Type*} {m0 : MeasurableSpace Ω} {m0' : MeasurableSpace Ω'} {P : Measure Ω}
+    {P' : Measure Ω'} [IsProbabilityMeasure P] [IsProbabilityMeasure P'] {W : ℕ → Ω → S}
     {W' : Ω' → S} (hW : TendstoInDistribution W atTop W' (fun _ ↦ P) P')
-    (hT : ∀ ε : ℝ≥0∞, 0 < ε → ∃ K : Set S, IsCompact K ∧ ∀ᶠ k in atTop, P.map (W k) Kᶜ ≤ ε)
-    {φ : ℕ → ℕ} (hφ : Tendsto φ atTop atTop) :
-    TendstoInDistribution (fun k ω ↦ f (φ k) (W k ω)) atTop (fun ω ↦ g (W' ω)) (fun _ ↦ P) P' := by
-  have h1 : ∀ k, AEMeasurable (fun ω ↦ f (φ k) (W k ω)) P := fun k ↦
-    (hf _).measurable.comp_aemeasurable (hW.forall_aemeasurable k)
-  have h2 : TendstoInDistribution (fun k ω ↦ g (W k ω)) atTop (fun ω ↦ g (W' ω)) (fun _ ↦ P) P' :=
-    hW.continuous_comp hg
-  refine ⟨h1, h2.aemeasurable_limit,
-    ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.2 fun Φ ↦ ?_⟩
-  have h3 := ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.1 h2.tendsto Φ
-  have h4 : ∀ {Z : Ω → D}, AEMeasurable Z P → ∫ x, Φ x ∂(P.map Z) = ∫ ω, Φ (Z ω) ∂P := fun hZ ↦
-    integral_map hZ Φ.continuous.measurable.aestronglyMeasurable
-  simp only [ProbabilityMeasure.coe_mk, h4 (h1 _), h4 (h2.forall_aemeasurable _)] at h3 ⊢
-  -- the integral of the difference tends to zero by bounded convergence in probability
-  have h5 : ∀ {Z : Ω → D}, AEMeasurable Z P → Integrable (fun ω ↦ Φ (Z ω)) P := fun hZ ↦
-    Integrable.of_bound (Φ.continuous.measurable.comp_aemeasurable hZ).aestronglyMeasurable ‖Φ‖
-      (ae_of_all _ fun ω ↦ Φ.norm_coe_le_norm _)
-  have h6 : Tendsto (fun k ↦ ∫ ω, (Φ (f (φ k) (W k ω)) - Φ (g (W k ω))) ∂P) atTop
-      (𝓝 (∫ _, (0 : ℝ) ∂P)) := by
-    refine ScalarCLT.tendsto_integral_of_tendstoInMeasure (C := ‖Φ‖ + ‖Φ‖)
-      (fun k ↦ ((h5 (h1 k)).sub (h5 (h2.forall_aemeasurable k))).aestronglyMeasurable)
-      (fun k ↦ ae_of_all _ fun ω ↦ (norm_sub_le _ _).trans
-        (add_le_add (Φ.norm_coe_le_norm _) (Φ.norm_coe_le_norm _))) ?_
-    rw [tendstoInMeasure_iff_norm]
-    intro ε hε
-    rw [ENNReal.tendsto_nhds_zero]
-    intro η hη
-    obtain ⟨K, hK, hKη⟩ := hT η hη
-    -- uniform convergence on the compact set `K`
-    have h7 : ∀ᶠ n : ℕ in atTop, ∀ x ∈ K, |Φ (f n x) - Φ (g x)| < ε := by
-      have h8 : ∀ᶠ p : ℕ × S in atTop ×ˢ 𝓝ˢ K, |Φ (f p.1 p.2) - Φ (g p.2)| < ε := by
-        refine hK.mem_prod_nhdsSet_of_forall fun x _ ↦ ?_
-        have h9 : Tendsto (fun p : ℕ × S ↦ Φ (f p.1 p.2) - Φ (g p.2)) (atTop ×ˢ 𝓝 x)
-            (𝓝 (Φ (g x) - Φ (g x))) := ((Φ.continuous.tendsto _).comp (h x)).sub
-          (((Φ.continuous.comp hg).tendsto x).comp tendsto_snd)
-        rw [sub_self] at h9
-        filter_upwards [h9.eventually (Metric.ball_mem_nhds 0 hε)] with p hp
-        rwa [Real.dist_eq, sub_zero] at hp
-      exact h8.curry.mono fun n hn x hx ↦ hn.self_of_nhdsSet x hx
-    filter_upwards [hφ.eventually h7, hKη] with k hk hkη
-    refine (measure_mono fun ω hω ↦ ?_).trans ((Measure.le_map_apply (hW.forall_aemeasurable k)
-      Kᶜ).trans hkη)
-    intro hωK
-    rw [mem_ofPred_eq, sub_zero, Real.norm_eq_abs] at hω
-    exact absurd (hk _ hωK) (not_lt.2 hω)
-  rw [integral_zero] at h6
-  have h7 := h6.add h3
-  rw [zero_add] at h7
-  refine h7.congr fun k ↦ ?_
-  rw [integral_sub (h5 (h1 k)) (h5 (h2.forall_aemeasurable k)), sub_add_cancel]
+    (h : ∀ᵐ ω ∂P', Tendsto (fun p : ℕ × S ↦ f p.1 p.2) (atTop ×ˢ 𝓝 (W' ω)) (𝓝 (g (W' ω))))
+    (hf : ∀ k, AEMeasurable (fun ω ↦ f k (W k ω)) P)
+    (hg : AEMeasurable (fun ω ↦ g (W' ω)) P') :
+    TendstoInDistribution (fun k ω ↦ f k (W k ω)) atTop (fun ω ↦ g (W' ω)) (fun _ ↦ P) P' := by
+  refine ⟨hf, hg, tendsto_of_forall_isClosed_limsup_le' fun F hF ↦ ?_⟩
+  simp only [ProbabilityMeasure.coe_mk, Measure.map_apply_of_aemeasurable (hf _) hF.measurableSet,
+    Measure.map_apply_of_aemeasurable hg hF.measurableSet]
+  -- the closed sets `A m` contain all `x` with `f_k(x) ∈ F` for some `k ≥ m`
+  set A : ℕ → Set S := fun m ↦ closure (⋃ n ∈ Ici m, f n ⁻¹' F) with hA
+  have hAc : ∀ m, IsClosed (A m) := fun m ↦ isClosed_closure
+  have h1 : ∀ m, limsup (fun k ↦ P ((fun ω ↦ f k (W k ω)) ⁻¹' F)) atTop ≤ P' (W' ⁻¹' A m) := by
+    intro m
+    have h2 := ProbabilityMeasure.limsup_measure_closed_le_of_tendsto hW.tendsto (hAc m)
+    simp only [ProbabilityMeasure.coe_mk, Measure.map_apply_of_aemeasurable
+      (hW.forall_aemeasurable _) (hAc m).measurableSet, Measure.map_apply_of_aemeasurable
+      hW.aemeasurable_limit (hAc m).measurableSet] at h2
+    refine le_trans (limsup_le_limsup ?_) h2
+    filter_upwards [eventually_ge_atTop m] with k hk
+    exact measure_mono fun ω hω ↦ subset_closure (mem_iUnion₂.2 ⟨k, hk, hω⟩)
+  have h3 : Tendsto (fun m ↦ P' (W' ⁻¹' A m)) atTop (𝓝 (P' (⋂ m, W' ⁻¹' A m))) := by
+    refine tendsto_measure_iInter_atTop
+      (fun m ↦ hW.aemeasurable_limit.nullMeasurable (hAc m).measurableSet) (fun a b hab ↦ ?_)
+      ⟨0, measure_ne_top _ _⟩
+    exact preimage_mono (closure_mono (biUnion_subset_biUnion_left (Ici_subset_Ici.2 hab)))
+  refine (ge_of_tendsto' h3 h1).trans (measure_mono_ae ?_)
+  -- if `x` is in `A m` for all `m`, then `g(x) ∈ F`
+  filter_upwards [h] with ω hω hωA
+  refine hF.mem_of_frequently_of_tendsto (fun hev ↦ ?_) hω
+  obtain ⟨p, hp, q, hq, hpq⟩ := eventually_prod_iff.1 hev
+  obtain ⟨m, hm⟩ := eventually_atTop.1 hp
+  obtain ⟨y, hy, hy'⟩ := mem_closure_iff_nhds.1 (mem_iInter.1 hωA m) _ hq
+  obtain ⟨n, hn, hny⟩ := mem_iUnion₂.1 hy'
+  exact hpq (hm n hn) hy hny
 
 end RWSD

@@ -1,11 +1,13 @@
 module
 
 public import RWSD.Nonlinear.Critical.Aldous
+public import RWSD.Nonlinear.Critical.SmallJumps
 
 /-! # The modulus of continuity of a diffusion scheme
 
 In this file we derive a bound for the modulus of continuity of the sequence `(G_j)`, `j ≥ n`, in
-the time scale `t_j` from condition (ii) of Aldous' criterion.
+the time scale `t_j` from condition (ii) of Aldous' criterion and from Lemma 2.5. This takes the
+place of Aldous' criterion, which the manuscript cites.
 
 Let `κ_0 = n` and let `κ_{i+1}` be the first index `j > κ_i` with `‖G_j - G_{κ_i}‖ > ε`, stopped at
 an index `N`. By condition (ii) the probability of `t_{κ_{i+1}} - t_{κ_i} ≤ δ` is small for every
@@ -200,10 +202,10 @@ theorem measurableSet_shortOsc (h : DiffusionScheme P 𝓕 α Sig G U) (ε δ : 
 
 /-- By condition (ii) of Aldous' criterion, short oscillations have small probabilities. -/
 theorem exists_measureReal_shortOsc_le [IsProbabilityMeasure P]
-    (h : DiffusionScheme P 𝓕 α Sig G U) (hα : 0 < α) (hα1 : α < 1) (T : ℝ) {ε η : ℝ} (hε : 0 < ε)
-    (hη : 0 < η) : ∃ δ > 0, ∃ n₀ : ℕ, 1 ≤ n₀ ∧ ∀ n ≥ n₀, ∀ N ≥ n, clock N - clock n ≤ T →
-      ∀ i, P.real (shortOsc G ε δ n N i) ≤ η := by
-  obtain ⟨δ, hδ0, n₀, hn₀, hn⟩ := h.exists_measureReal_stopping_le hα hα1 T hε hη
+    (h : DiffusionScheme P 𝓕 α Sig G U) (hα : 0 < α) (hα1 : α < 1) {T ε η : ℝ} (hT0 : 0 ≤ T)
+    (hε : 0 < ε) (hη : 0 < η) : ∃ δ > 0, ∃ n₀ : ℕ, 1 ≤ n₀ ∧ ∀ n ≥ n₀, ∀ N ≥ n,
+      clock N - clock n ≤ T → ∀ i, P.real (shortOsc G ε δ n N i) ≤ η := by
+  obtain ⟨δ, hδ0, n₀, hn₀, hn⟩ := h.exists_measureReal_stopping_le hα hα1 hT0 hε hη
   refine ⟨δ, hδ0, n₀, hn₀, fun n hn' N hN hT i ↦ ?_⟩
   set κ : ℕ → Ω → ℕ := fun i ω ↦ oscIndex (fun j ↦ G n j ω) ε n N i with hκ
   have hκn : ∀ i ω, n ≤ κ i ω := fun i ω ↦ oscIndex_mono hN (Nat.zero_le i)
@@ -305,7 +307,7 @@ theorem exists_measureReal_modulus_le [IsProbabilityMeasure P] (h : DiffusionSch
       P.real {ω | ∃ a b, n ≤ a ∧ a ≤ b ∧ clock b - clock n ≤ T ∧ clock b - clock a ≤ δ ∧
         ε < ‖G n b ω - G n a ω‖} ≤ η := by
   have hε5 : 0 < ε / 5 := by positivity
-  obtain ⟨δ₀, hδ₀, n₁, hn₁, H₁⟩ := h.exists_measureReal_shortOsc_le hα hα1 T hε5
+  obtain ⟨δ₀, hδ₀, n₁, hn₁, H₁⟩ := h.exists_measureReal_shortOsc_le hα hα1 hT hε5
     (show 0 < η / 4 by positivity)
   obtain ⟨q, hq0, hq⟩ : ∃ q : ℕ, 0 < q ∧ T / (q * δ₀) ≤ η / 4 := by
     obtain ⟨q, hq⟩ := exists_nat_gt (T / (η / 4 * δ₀))
@@ -315,9 +317,10 @@ theorem exists_measureReal_modulus_le [IsProbabilityMeasure P] (h : DiffusionSch
     rw [div_le_iff₀ (by positivity)]
     linarith
   have hq0' : (0 : ℝ) < q := by exact_mod_cast hq0
-  obtain ⟨δ, hδ, n₂, hn₂, H₂⟩ := h.exists_measureReal_shortOsc_le hα hα1 T hε5
+  obtain ⟨δ, hδ, n₂, hn₂, H₂⟩ := h.exists_measureReal_shortOsc_le hα hα1 hT hε5
     (show 0 < η / (4 * q) by positivity)
-  obtain ⟨n₃, hn₃, H₃⟩ := h.exists_measureReal_jump_le hα hα1 hε5 (show 0 < η / 4 by positivity)
+  obtain ⟨n₃, hn₃, H₃⟩ := h.exists_measureReal_jump_le hα hα1 hT hε5
+    (show 0 < η / 4 by positivity)
   refine ⟨δ, hδ, max n₁ (max n₂ n₃), hn₁.trans (le_max_left _ _), fun n hn ↦ ?_⟩
   have h1 : n₁ ≤ n := (le_max_left _ _).trans hn
   have h2 : n₂ ≤ n := ((le_max_left _ _).trans (le_max_right _ _)).trans hn
@@ -329,19 +332,21 @@ theorem exists_measureReal_modulus_le [IsProbabilityMeasure P] (h : DiffusionSch
       ε < ‖G n b ω - G n a ω‖} ⊆
       ({ω | oscIndex (fun j ↦ G n j ω) (ε / 5) n N q < N} ∪
         ⋃ i ∈ Finset.range q, shortOsc G (ε / 5) δ n N i) ∪
-        {ω | ∃ j ≥ n, ε / 5 < ‖G n (j + 1) ω - G n j ω‖} := by
+        {ω | ∃ j ≥ n, clock (j + 1) - clock n ≤ T ∧ ε / 5 < ‖G n (j + 1) ω - G n j ω‖} := by
     rintro ω ⟨a, b, ha, hab, hbT, hbδ, hω⟩
     by_contra hc
     simp only [Set.mem_union, Set.mem_iUnion, Finset.mem_range, not_or, not_exists] at hc
     obtain ⟨⟨hc1, hc2⟩, hc3⟩ := hc
     have h4 := norm_sub_le_of_oscIndex (g := fun j ↦ G n j ω) (ε := ε / 5) (q := q) (δ := δ)
-      clock_mono hN hε5.le (fun j hj _ ↦ not_lt.1 fun h5 ↦ hc3 ⟨j, hj, h5⟩) (not_lt.1 hc1)
+      clock_mono hN hε5.le (fun j hj hjN ↦ not_lt.1 fun h5 ↦ hc3 ⟨j, hj,
+        (le_lastIndex_iff (hj.trans j.le_succ) hT).1 (Nat.succ_le_of_lt hjN), h5⟩) (not_lt.1 hc1)
       (fun i hi hiN ↦ not_le.1 fun h5 ↦ hc2 i hi ⟨hiN, h5⟩) ha hab
       ((le_lastIndex_iff (ha.trans hab) hT).2 hbT) hbδ
     linarith
   calc _ ≤ P.real {ω | oscIndex (fun j ↦ G n j ω) (ε / 5) n N q < N} +
           P.real (⋃ i ∈ Finset.range q, shortOsc G (ε / 5) δ n N i) +
-          P.real {ω | ∃ j ≥ n, ε / 5 < ‖G n (j + 1) ω - G n j ω‖} :=
+          P.real {ω | ∃ j ≥ n, clock (j + 1) - clock n ≤ T ∧
+            ε / 5 < ‖G n (j + 1) ω - G n j ω‖} :=
         (measureReal_mono hsub).trans ((measureReal_union_le _ _).trans
           (add_le_add (measureReal_union_le _ _) le_rfl))
     _ ≤ (T / (q * δ₀) + η / 4) + ∑ i ∈ Finset.range q, η / (4 * q) + η / 4 := by

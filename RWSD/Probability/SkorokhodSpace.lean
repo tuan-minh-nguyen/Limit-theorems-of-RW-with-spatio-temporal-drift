@@ -146,6 +146,38 @@ theorem tendsto_of_forall [PseudoMetricSpace F] {ι : Type*} {l : Filter ι}
   rw [edist_dist, ← ENNReal.ofReal_coe_nnreal]
   exact ENNReal.ofReal_le_ofReal (hi t)
 
+/-- If `x` is continuous at `r`, then the evaluation map `(y, s) ↦ y(s)` is continuous at
+`(x, r)`. -/
+theorem continuousAt_eval [PseudoMetricSpace F] {x : SkorokhodSpace T F} {r : Icc (0 : ℝ) T}
+    (hx : ContinuousAt x r) :
+    ContinuousAt (fun p : SkorokhodSpace T F × Icc (0 : ℝ) T ↦ p.1 p.2) (x, r) := by
+  rw [Metric.continuousAt_iff'] at *
+  intro ε hε
+  obtain ⟨δ, hδ, h1⟩ := Metric.eventually_nhds_iff.1 (hx (ε / 2) (half_pos hε))
+  obtain ⟨η, hη, hη1, hη2⟩ : ∃ η > 0, η ≤ δ / 2 ∧ η < ε / 2 :=
+    ⟨min (δ / 2) (ε / 4), by positivity, min_le_left _ _,
+      (min_le_right _ _).trans_lt (by linarith)⟩
+  have h2 : ∀ᶠ y in 𝓝 x, edist y x < ENNReal.ofReal η :=
+    Metric.eball_mem_nhds x (ENNReal.ofReal_pos.2 hη)
+  have h3 : ∀ᶠ s in 𝓝 r, dist s r < δ / 2 := Metric.ball_mem_nhds r (half_pos hδ)
+  rw [nhds_prod_eq]
+  filter_upwards [h2.prod_mk h3] with p ⟨hp1, hp2⟩
+  rw [edist_comm] at hp1
+  obtain ⟨lam, h4, h5⟩ := exists_orderIso_of_edist_lt hη hp1
+  have h6 : dist (lam p.2) r < δ := by
+    refine (dist_triangle _ p.2 _).trans_lt ?_
+    have h7 : dist (lam p.2) p.2 ≤ η := by
+      rw [Subtype.dist_eq, Real.dist_eq]
+      exact h4 p.2
+    linarith
+  calc dist (p.1 p.2) (x r) ≤ dist (p.1 p.2) (x (lam p.2)) + dist (x (lam p.2)) (x r) :=
+        dist_triangle _ _ _
+    _ < ε / 2 + ε / 2 := by
+        refine add_lt_add ?_ (h1 h6)
+        rw [dist_comm]
+        exact (h5 p.2).trans_lt hη2
+    _ = ε := add_halves ε
+
 noncomputable instance [PseudoEMetricSpace F] : MeasurableSpace (SkorokhodSpace T F) := borel _
 
 instance [PseudoEMetricSpace F] : BorelSpace (SkorokhodSpace T F) := ⟨rfl⟩

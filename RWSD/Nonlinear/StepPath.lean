@@ -276,18 +276,66 @@ theorem tendstoInDistribution_stepPath [NeZero d] [IsProbabilityMeasure P] (hα 
     (hZ : ∀ᵐ ω ∂P', ∀ t : Icc (0 : ℝ) T, Z ω t = Y (t : ℝ).toNNReal ω) :
     TendstoInDistribution (fun k ω ↦ stepPath T (φ k) fun j ↦ G (φ k) j ω) atTop Z (fun _ ↦ P)
       P' := by
-  have h1 := tendstoInDistribution_comp_of_tendsto (continuous_stepOfPath (T := T))
-    continuous_restrictPath tendsto_stepOfPath
-    (h.tendstoInDistribution_path hα hα1 hSig hφ hν hY hY0) (fun ε hε ↦ ?_) hφ
-  · refine h1.congr (fun k ↦ ae_of_all _ fun ω ↦ (stepPath_eq_stepOfPath G (φ k) ω).symm) ?_
-    filter_upwards [hY.ae_continuous, hZ] with ω hω hZω
-    ext1 t
-    rw [restrictPath_apply, continuousPath_apply hω, hZω t]
-  · obtain ⟨K, hK, hKε⟩ := isTightMeasureSet_iff_exists_isCompact_measure_compl_le.1
-      (h.isTight_path hα hα1) ε hε
-    refine ⟨K, hK, ?_⟩
-    filter_upwards [hφ.eventually_ge_atTop 1] with k hk
-    exact hKε _ ⟨φ k, hk, rfl⟩
+  have h1 := h.tendstoInDistribution_path hα hα1 hSig hφ hν hY hY0
+  -- the continuous mapping theorem for the maps `stepOfPath T (φ k)`
+  have h2 := tendstoInDistribution_comp_of_ae_tendsto (f := fun k ↦ stepOfPath T (φ k))
+    (g := restrictPath T) h1
+    (ae_of_all _ fun ω ↦ (tendsto_stepOfPath (continuousPath Y ω)).comp
+      ((hφ.comp tendsto_fst).prodMk tendsto_snd))
+    (fun k ↦ (continuous_stepOfPath (φ k)).measurable.comp_aemeasurable (h1.forall_aemeasurable k))
+    (continuous_restrictPath.measurable.comp_aemeasurable h1.aemeasurable_limit)
+  refine h2.congr (fun k ↦ ae_of_all _ fun ω ↦ (stepPath_eq_stepOfPath G (φ k) ω).symm) ?_
+  filter_upwards [hY.ae_continuous, hZ] with ω hω hZω
+  ext1 t
+  rw [restrictPath_apply, continuousPath_apply hω, hZω t]
+
+/-- The value of the process `t ↦ G_{m(n,t)}` at a sequence of times that converges to `r`: if
+`t_{m_k} - t_{φ k} → r < T`, then `G_{m_k}` converges in distribution to `Y_r`. This is the
+continuous mapping theorem for the evaluation map `(x, s) ↦ x(s)` on `D([0, T], ℝ^d) × [0, T]`,
+which is continuous at `(x, r)` if `x` is a continuous path. -/
+theorem tendstoInDistribution_eval [NeZero d] [IsProbabilityMeasure P] (hα : 0 < α)
+    (hα1 : α < 1) (hSig : Sig.PosDef) (h : DiffusionScheme P 𝓕 α Sig G U) {φ : ℕ → ℕ}
+    (hφ : Tendsto φ atTop atTop) {ν : Measure (Vec d)} [IsProbabilityMeasure ν]
+    (hν : ∀ f : Vec d →ᵇ ℝ, Tendsto (fun k ↦ ∫ ω, f (G (φ k) (φ k) ω) ∂P) atTop (𝓝 (∫ x, f x ∂ν)))
+    {Ω' : Type*} {m0' : MeasurableSpace Ω'} {P' : Measure Ω'} [IsProbabilityMeasure P']
+    {𝒢 : Filtration ℝ≥0 m0'} {Y B : ℝ≥0 → Ω' → Vec d}
+    (hY : IsWeakSolution P' 𝒢 (limitDrift α) (sqrtMatrix Sig) Y B) (hY0 : P'.map (Y 0) = ν)
+    {r : ℝ≥0} {T : ℝ} {m : ℕ → ℕ} (hm : ∀ k, φ k ≤ m k) (hT : ∀ k, clock (m k) - clock (φ k) ≤ T)
+    (hr : Tendsto (fun k ↦ clock (m k) - clock (φ k)) atTop (𝓝 r)) :
+    TendstoInDistribution (fun k ↦ G (φ k) (m k)) atTop (Y r) (fun _ ↦ P) P' := by
+  have hrT : (r : ℝ) ≤ T := le_of_tendsto' hr hT
+  have hs0 : ∀ k, 0 ≤ clock (m k) - clock (φ k) := fun k ↦ sub_nonneg.2 (clock_mono (hm k))
+  -- the times `s_k = t_{m_k} - t_{φ k}` and their limit as elements of `[0, T]`
+  set s : ℕ → Icc (0 : ℝ) T := fun k ↦ ⟨clock (m k) - clock (φ k), hs0 k, hT k⟩ with hs
+  set r' : Icc (0 : ℝ) T := ⟨r, r.2, hrT⟩ with hr'
+  have hsr : Tendsto s atTop (𝓝 r') := tendsto_subtype_rng.2 hr
+  -- the restriction of `Y` to `[0, T]`
+  set Z : Ω' → SkorokhodSpace T (Vec d) := fun ω ↦ restrictPath T (continuousPath Y ω) with hZdef
+  have hZ : ∀ᵐ ω ∂P', ∀ t : Icc (0 : ℝ) T, Z ω t = Y (t : ℝ).toNNReal ω := by
+    filter_upwards [hY.ae_continuous] with ω hω t
+    rw [hZdef, restrictPath_apply, continuousPath_apply hω]
+  have hZr : (fun ω ↦ Z ω r') =ᵐ[P'] Y r := by
+    filter_upwards [hZ] with ω hω
+    rw [hω r', hr', Real.toNNReal_coe]
+  have hYm : Measurable (Y r) := (hY.measurable r).mono (𝒢.le r) le_rfl
+  -- the value at the time `s_k` is `G_{m_k}`
+  have hval : ∀ k ω, stepPath T (φ k) (fun j ↦ G (φ k) j ω) (s k) = G (φ k) (m k) ω := fun k ω ↦ by
+    rw [stepPath_apply, lastIndex_eq (hm k) le_rfl
+      (sub_lt_sub_right (clock_strictMono (Nat.lt_succ_self _)) _)]
+  have h1 := tendstoInDistribution_comp_of_ae_tendsto
+    (f := fun k (x : SkorokhodSpace T (Vec d)) ↦ x (s k)) (g := fun x ↦ x r')
+    (h.tendstoInDistribution_stepPath hα hα1 hSig hφ hν hY hY0 hZ) (ae_of_all _ fun ω ↦ ?_)
+    (fun k ↦ ?_) (hYm.aemeasurable.congr hZr.symm)
+  · exact h1.congr (fun k ↦ ae_of_all _ (hval k)) hZr
+  · -- `Z ω` is a continuous path
+    have hc : ContinuousAt (Z ω) r' := by
+      have h2 : Continuous fun t : Icc (0 : ℝ) T ↦ continuousPath Y ω (t : ℝ).toNNReal := by
+        fun_prop
+      exact h2.continuousAt
+    exact (SkorokhodSpace.continuousAt_eval hc).tendsto.comp
+      (tendsto_snd.prodMk_nhds (hsr.comp tendsto_fst))
+  · simp only [hval]
+    exact (h.measurable' (hm k)).aemeasurable
 
 end DiffusionScheme
 

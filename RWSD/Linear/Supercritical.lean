@@ -20,18 +20,6 @@ namespace RWSD
 
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} {d : ℕ} {μ : Measure Ω}
 
-/-- Convergence of the second moments to zero is convergence to zero in `L²`. -/
-theorem tendsto_eLpNorm_two_of_tendsto_integral {E : Type*} [NormedAddCommGroup E]
-    {f : ℕ → Ω → E} (hf : ∀ n, MemLp (f n) 2 μ)
-    (h : Tendsto (fun n ↦ ∫ ω, ‖f n ω‖ ^ 2 ∂μ) atTop (𝓝 0)) :
-    Tendsto (fun n ↦ eLpNorm (f n) 2 μ) atTop (𝓝 0) := by
-  have h1 : ∀ n, eLpNorm (f n) 2 μ = ENNReal.ofReal (Real.sqrt (∫ ω, ‖f n ω‖ ^ 2 ∂μ)) := fun n ↦ by
-    rw [(hf n).eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top, Real.sqrt_eq_rpow]
-    simp only [ENNReal.toReal_ofNat, Real.rpow_two, one_div]
-  simp only [h1]
-  have h2 := (ENNReal.continuous_ofReal.tendsto 0).comp (by simpa using h.sqrt)
-  rwa [ENNReal.ofReal_zero] at h2
-
 variable [IsProbabilityMeasure μ] {X : ℕ → Ω → Vec d} {hX : ∀ n, Measurable (X n)}
   {A Sig : Matrix (Fin d) (Fin d) ℝ}
 
@@ -87,7 +75,7 @@ theorem exists_tendsto_supercritical (hm : MomentAssumption μ X)
   have harr : IsWeightArray Sig (unstableArray A 1) Ξ :=
     isWeightArray_unstableArray 1 hA' (by simpa using hcov)
   have hsum := isSumInL2_unstableArray hm h (R := 1) (A' := A) (by simp) h.pos_re hM2 hM
-  have hclt := harr.tendstoInDistribution (h.isNoise hm) h.posDef.posSemidef
+  have hclt := harr.tendstoInDistribution (h.isNoise hm) h.posDef
     (fun n ↦ (hsum n).memLp_two) fun n ↦ (hsum n).tendsto
   have hwalkm : ∀ n, Measurable (walk X n) := measurable_walk hX
   have hSm : ∀ n, MemLp (fun ω ↦ mulVec (natPow n (-A)) (walk X n ω) - mulVec Φ (M ω)) 2 μ :=
@@ -113,10 +101,7 @@ theorem exists_tendsto_supercritical (hm : MomentAssumption μ X)
         congr 1
         abel
       rw [hdiff]
-      refine tendstoInMeasure_of_tendsto_ae (fun n ↦ ?_)
-        (ae_of_all _ fun ω ↦ tendsto_Phi_sub_natPow_mulVec h.re_lt_one hC (M ω))
-      exact (Measurable.const_smul (M := ℝ) (((measurable_mulVec _).comp hMm).sub
-        ((measurable_mulVec _).comp hWm)) _).aestronglyMeasurable
+      exact tendstoInMeasure_centering h.re_lt_one hC hM2
     · exact (Measurable.const_smul (M := ℝ) ((hwalkm n).sub
         ((measurable_mulVec _).comp hWm)) _).aemeasurable
 

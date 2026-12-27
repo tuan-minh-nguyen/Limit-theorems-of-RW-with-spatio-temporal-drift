@@ -44,6 +44,7 @@ public import RWSD.Nonlinear.BelowCritical
 public import RWSD.Nonlinear.Critical.Aldous
 public import RWSD.Nonlinear.Critical.CanonicalProcess
 public import RWSD.Nonlinear.Critical.Clock
+public import RWSD.Nonlinear.Critical.CompactContainment
 public import RWSD.Nonlinear.Critical.DiffusionApproximation
 public import RWSD.Nonlinear.Critical.Exponential
 public import RWSD.Nonlinear.Critical.Generator

@@ -329,7 +329,7 @@ theorem lemma_2_4_conditions
     refine ENNReal.ofReal_le_ofReal (le_trans (measureReal_mono ?_) (hR n hn))
     rintro ω ⟨s, hs, hω⟩
     exact ⟨s, hs, by rwa [hG n s hs.1] at hω⟩
-  · obtain ⟨δ, hδ, hev⟩ := hD.exists_measureReal_step_le hα hα1 T hε hη
+  · obtain ⟨δ, hδ, hev⟩ := hD.exists_measureReal_step_le hα hα1 hT.le hε hη
     refine ⟨δ, hδ, fun τ θ hτ hτ0 hθ0 hθ hτT ↦ limsup_le_of_le (by isBoundedDefault) ?_⟩
     filter_upwards [hev] with n hn
     have h1 : ∀ s ∈ Set.Icc 0 T, MeasurableSet[⨆ u ∈ Set.Icc 0 s, MeasurableSpace.comap
@@ -392,15 +392,15 @@ theorem lemma_2_5
     simp only [t_def, clock, one_div]
   have hm := eq_lastIndex m_def
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-    (hD.tendsto_small_jumps hα hα1 hε) (fun _ ↦ zero_le) fun n ↦ measure_mono ?_
+    (hD.tendsto_small_jumps hα hα1 hT.le hε) (fun _ ↦ zero_le) fun n ↦ measure_mono ?_
   rintro ω ⟨s, hs, hω⟩
   simp only [Gbar_def] at hω
   rcases sub_leftLim_lastIndex (fun j ↦ rescaled (1 / 2) X j ω) n (m := m n) (hm n) hs.1 with
-    h1 | ⟨j, hj, -, h1⟩
+    h1 | ⟨j, hj, hjs, h1⟩
   · rw [h1, norm_zero] at hω
     exact absurd hω (not_lt.2 hε.le)
   · rw [h1] at hω
-    exact ⟨j, hj, hω⟩
+    exact ⟨j, hj, hjs.trans_le hs.2, hω⟩
 
 /-- **Lemma 2.6** of the paper. Here `ℒ φ = ⟨∇φ, F⟩ + (1/2) tr(Sig ∇²φ)` with the drift
 `F(x) = -x/2 + H(x)`. -/

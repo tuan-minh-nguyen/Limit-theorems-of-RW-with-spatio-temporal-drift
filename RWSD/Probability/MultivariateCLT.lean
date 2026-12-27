@@ -7,10 +7,10 @@ public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 /-! # The multivariate martingale central limit theorem
 
 This is Proposition B.1 of the manuscript. As there, the theorem is reduced to real-valued
-martingale difference arrays by considering the scalar products with a fixed vector; the scalar
-theorem is Corollary 3.1 in Hall and Heyde, *Martingale Limit Theory and Its Application*, which is
-proved in `RWSD.Probability.ScalarCLT`. The conditions are stated for the entries of the matrices.
--/
+martingale difference arrays by considering the scalar products with a fixed vector, and by the
+Cramér-Wold theorem. The scalar theorem is Corollary 3.1 in Hall and Heyde, *Martingale Limit Theory
+and Its Application*, which is proved in `RWSD.Probability.ScalarCLT`. The conditions are stated for
+the entries of the matrices. -/
 
 public section
 
@@ -21,26 +21,56 @@ namespace RWSD
 
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω} {κ : Type*} [Fintype κ]
 
-/-- Convergence in distribution to a normal law follows from the convergence of the characteristic
-functions. -/
-theorem tendstoInDistribution_multivariateGaussian [DecidableEq κ] [IsProbabilityMeasure μ]
-    {Y : ℕ → Ω → EuclideanSpace ℝ κ} (hY : ∀ n, AEMeasurable (Y n) μ) {S : Matrix κ κ ℝ}
-    (hS : S.PosSemidef)
-    (h : ∀ v : EuclideanSpace ℝ κ, Tendsto (fun n ↦ ∫ ω, Complex.exp (⟪Y n ω, v⟫ * Complex.I) ∂μ)
-      atTop (𝓝 (Complex.exp ((-(v.ofLp ⬝ᵥ S.mulVec v.ofLp / 2) : ℝ) : ℂ)))) :
-    TendstoInDistribution Y atTop id (fun _ ↦ μ) (multivariateGaussian 0 S) where
+/-- The characteristic function of `Z` at `v` is the characteristic function of `⟪Z, v⟫` at `1`. -/
+theorem charFun_map_inner_one {Ω' : Type*} {mΩ' : MeasurableSpace Ω'} {P : Measure Ω'}
+    {Z : Ω' → EuclideanSpace ℝ κ} (hZ : AEMeasurable Z P) (v : EuclideanSpace ℝ κ) :
+    charFun (P.map fun ω ↦ ⟪Z ω, v⟫) 1 = charFun (P.map Z) v := by
+  have hc : Continuous fun x : EuclideanSpace ℝ κ ↦ ⟪x, v⟫ := by fun_prop
+  have hZv : AEMeasurable (fun ω ↦ ⟪Z ω, v⟫) P := hc.measurable.comp_aemeasurable hZ
+  rw [charFun_apply, charFun_apply, integral_map hZ (by fun_prop), integral_map hZv (by fun_prop)]
+  simp
+
+/-- **The Cramér-Wold theorem.** If `⟪Y n, v⟫` converges in distribution to `⟪Z, v⟫` for every vector
+`v`, then `Y n` converges in distribution to `Z`. -/
+theorem tendstoInDistribution_of_forall_inner [IsProbabilityMeasure μ]
+    {Y : ℕ → Ω → EuclideanSpace ℝ κ} (hY : ∀ n, AEMeasurable (Y n) μ) {Ω' : Type*}
+    {mΩ' : MeasurableSpace Ω'} {P : Measure Ω'} [IsProbabilityMeasure P]
+    {Z : Ω' → EuclideanSpace ℝ κ} (hZ : AEMeasurable Z P)
+    (h : ∀ v : EuclideanSpace ℝ κ, TendstoInDistribution (fun n ω ↦ ⟪Y n ω, v⟫) atTop
+      (fun ω ↦ ⟪Z ω, v⟫) (fun _ ↦ μ) P) :
+    TendstoInDistribution Y atTop Z (fun _ ↦ μ) P where
   forall_aemeasurable := hY
-  aemeasurable_limit := aemeasurable_id
+  aemeasurable_limit := hZ
   tendsto := by
     refine ProbabilityMeasure.tendsto_iff_tendsto_charFun.2 fun v ↦ ?_
-    simp only [ProbabilityMeasure.coe_mk, Measure.map_id]
-    rw [charFun_multivariateGaussian hS]
-    have h1 : ∀ n, charFun (μ.map (Y n)) v = ∫ ω, Complex.exp (⟪Y n ω, v⟫ * Complex.I) ∂μ := by
-      intro n
-      rw [charFun_apply, integral_map (hY n) (by fun_prop)]
-    simp only [h1]
-    convert h v using 2
+    have h1 := ProbabilityMeasure.tendsto_iff_tendsto_charFun.1 (h v).tendsto 1
+    simp only [ProbabilityMeasure.coe_mk, charFun_map_inner_one hZ,
+      fun n ↦ charFun_map_inner_one (hY n)] at h1 ⊢
+    exact h1
+
+/-- If `Z` has the law `N(0, S)`, then `⟪Z, v⟫` has the law `N(0, vᵀ S v)`. -/
+theorem hasLaw_inner_multivariateGaussian [DecidableEq κ] {S : Matrix κ κ ℝ} (hS : S.PosSemidef)
+    (v : EuclideanSpace ℝ κ) :
+    HasLaw (fun x : EuclideanSpace ℝ κ ↦ ⟪x, v⟫)
+      (gaussianReal 0 (v.ofLp ⬝ᵥ S.mulVec v.ofLp).toNNReal) (multivariateGaussian 0 S) where
+  aemeasurable := by fun_prop
+  map_eq := by
+    have h0 : 0 ≤ v.ofLp ⬝ᵥ S.mulVec v.ofLp := by simpa using hS.dotProduct_mulVec_nonneg v.ofLp
+    refine Measure.ext_of_charFun (funext fun t ↦ ?_)
+    have h1 : charFun ((multivariateGaussian 0 S).map fun x : EuclideanSpace ℝ κ ↦ ⟪x, v⟫) t =
+        charFun (multivariateGaussian 0 S) (t • v) := by
+      have hZ : AEMeasurable (fun x : EuclideanSpace ℝ κ ↦ ⟪x, v⟫) (multivariateGaussian 0 S) := by
+        fun_prop
+      rw [charFun_apply, charFun_apply, integral_map hZ (by fun_prop)]
+      refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
+      simp only [inner_smul_right]
+      simp [mul_comm]
+    rw [h1, charFun_multivariateGaussian hS, charFun_gaussianReal, Real.coe_toNNReal _ h0]
+    congr 1
+    simp only [WithLp.ofLp_smul, Matrix.mulVec_smul, dotProduct_smul, smul_dotProduct, smul_eq_mul]
+    push_cast
     simp
+    ring
 
 /-- **Proposition B.1**, the martingale central limit theorem in `ℝ^κ`. The `n`-th row of the array
 consists of the differences `x n i` with `i < k n`; `x n i` is revealed at the time `i + 1` of the
@@ -57,8 +87,8 @@ theorem tendstoInDistribution_sum_martingaleDiff [DecidableEq κ] [IsProbability
     TendstoInDistribution (fun n ω ↦ ∑ i ∈ Finset.range (k n), x n i ω) atTop id (fun _ ↦ μ)
       (multivariateGaussian 0 S) := by
   have hm : ∀ n i, Measurable (x n i) := fun n i ↦ (hmeas n i).mono ((𝓕 n).le _) le_rfl
-  refine tendstoInDistribution_multivariateGaussian
-    (fun n ↦ (Finset.measurable_fun_sum _ fun i _ ↦ hm n i).aemeasurable) hS fun v ↦ ?_
+  refine tendstoInDistribution_of_forall_inner (Z := id) (P := multivariateGaussian 0 S)
+    (fun n ↦ (Finset.measurable_fun_sum _ fun i _ ↦ hm n i).aemeasurable) aemeasurable_id fun v ↦ ?_
   -- the entries of `x n i` and their products are integrable
   have hL2' : ∀ n i a, MemLp (fun ω ↦ x n i ω a) 2 μ := fun n i a ↦
     (EuclideanSpace.proj (𝕜 := ℝ) a).comp_memLp' (hL2 n i)
@@ -195,12 +225,11 @@ theorem tendstoInDistribution_sum_martingaleDiff [DecidableEq κ] [IsProbability
       exact Finset.sum_le_sum fun i _ ↦ h3 i
   -- the scalar theorem
   have h0 : 0 ≤ v.ofLp ⬝ᵥ S.mulVec v.ofLp := by simpa using hS.dotProduct_mulVec_nonneg v.ofLp
-  have h1 := A.clt_charFun 1 h0 hV hL
-  convert h1 using 2 with n
-  · refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
-    simp only [ScalarCLT.MartDiffArray.rowSum, one_mul]
-    rw [sum_inner]
-  · congr 2
-    ring
+  have h1 := A.mart_clt h0 (hasLaw_inner_multivariateGaussian hS v) hV hL
+  have e : (fun n ω ↦ ⟪∑ i ∈ Finset.range (k n), x n i ω, v⟫) = A.rowSum := by
+    funext n ω
+    exact sum_inner _ _ _
+  rw [e]
+  exact h1
 
 end RWSD

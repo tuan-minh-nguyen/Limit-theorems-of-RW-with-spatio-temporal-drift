@@ -29,10 +29,12 @@ variable {Ω : Type*} {m0 : MeasurableSpace Ω} {d : ℕ} {P : Measure Ω}
 theorem measurable_path (h : DiffusionScheme P 𝓕 α Sig G U) (n : ℕ) : Measurable (path G n) :=
   RWSD.measurable_path fun _ hj ↦ h.measurable' hj
 
-/-- If the increments are at most `ε / 3` and if `‖G_b - G_a‖ ≤ ε / 3` whenever `t_b - t_a ≤ 2 δ`,
-then the interpolated path satisfies `‖W(s) - W(t)‖ ≤ ε` for `|s - t| ≤ δ`. -/
+/-- If the increments with `t_{j+1} - t_n ≤ T + 1` are at most `ε / 3` and if `‖G_b - G_a‖ ≤ ε / 3`
+whenever `t_b - t_a ≤ 2 δ`, then the interpolated path satisfies `‖W(s) - W(t)‖ ≤ ε` for
+`|s - t| ≤ δ`. -/
 theorem norm_path_sub_path_le {G : ℕ → ℕ → Ω → Vec d} {n : ℕ} {ω : Ω} {T : ℝ≥0} {δ ε : ℝ}
-    (hn : ((n : ℝ) + 1)⁻¹ ≤ δ) (hjump : ∀ j ≥ n, ‖G n (j + 1) ω - G n j ω‖ ≤ ε / 3)
+    (hn : ((n : ℝ) + 1)⁻¹ ≤ δ)
+    (hjump : ∀ j ≥ n, clock (j + 1) - clock n ≤ T + 1 → ‖G n (j + 1) ω - G n j ω‖ ≤ ε / 3)
     (hmod : ∀ a b, n ≤ a → a ≤ b → clock b - clock n ≤ T → clock b - clock a ≤ 2 * δ →
       ‖G n b ω - G n a ω‖ ≤ ε / 3) {s t : ℝ≥0} (hst : s ≤ t) (ht : t ≤ T) (hδ : dist s t ≤ δ) :
     ‖path G n ω s - path G n ω t‖ ≤ ε := by
@@ -53,9 +55,17 @@ theorem norm_path_sub_path_le {G : ℕ → ℕ → Ω → Vec d} {n : ℕ} {ω :
   have h5 : clock b - clock a ≤ 2 * δ := by
     rw [clock_succ] at h2
     linarith
-  have h6 := hmod a b hna hab (h1.trans (by exact_mod_cast ht)) h5
-  have h7 := (norm_path_sub_le G n s ω).trans (hjump a hna)
-  have h8 := (norm_path_sub_le G n t ω).trans (hjump b (hna.trans hab))
+  have htT : (t : ℝ) ≤ T := by exact_mod_cast ht
+  have h6 := hmod a b hna hab (h1.trans htT) h5
+  -- the time of the next index is at most `T + 1`
+  have hnext : ∀ j : ℕ, clock j - clock n ≤ T → clock (j + 1) - clock n ≤ T + 1 := fun j hj ↦ by
+    have h7 : ((j : ℝ) + 1)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by simp)
+    rw [clock_succ]
+    linarith
+  have h7 := (norm_path_sub_le G n s ω).trans
+    (hjump a hna (hnext a ((clock_lastIndex_sub_le n s.2).trans (hst'.trans htT))))
+  have h8 := (norm_path_sub_le G n t ω).trans
+    (hjump b (hna.trans hab) (hnext b (h1.trans htT)))
   calc ‖path G n ω s - path G n ω t‖ = ‖(path G n ω s - G n a ω) - (G n b ω - G n a ω) -
         (path G n ω t - G n b ω)‖ := by
         congr 1
@@ -72,7 +82,8 @@ theorem exists_measureReal_path_mem_oscSet_le [IsProbabilityMeasure P]
       P.real {ω | path G n ω ∈ oscSet d T δ ε} ≤ η := by
   have hε3 : 0 < ε / 3 := by positivity
   obtain ⟨δ, hδ, n₁, hn₁, H₁⟩ := h.exists_measureReal_modulus_le hα hα1 T.2 hε3 (half_pos hη)
-  obtain ⟨n₂, hn₂, H₂⟩ := h.exists_measureReal_jump_le hα hα1 hε3 (half_pos hη)
+  obtain ⟨n₂, hn₂, H₂⟩ := h.exists_measureReal_jump_le hα hα1 (T := T + 1) (by positivity) hε3
+    (half_pos hη)
   obtain ⟨n₃, hn₃⟩ := exists_nat_gt (δ / 2)⁻¹
   refine ⟨δ / 2, by positivity, max n₁ (max n₂ n₃), hn₁.trans (le_max_left _ _), fun n hn ↦ ?_⟩
   have h1 : n₁ ≤ n := (le_max_left _ _).trans hn
@@ -84,7 +95,8 @@ theorem exists_measureReal_path_mem_oscSet_le [IsProbabilityMeasure P]
   have hsub : {ω | path G n ω ∈ oscSet d T (δ / 2) ε} ⊆
       {ω | ∃ a b, n ≤ a ∧ a ≤ b ∧ clock b - clock n ≤ T ∧ clock b - clock a ≤ δ ∧
         ε / 3 < ‖G n b ω - G n a ω‖} ∪
-        {ω | ∃ j ≥ n, ε / 3 < ‖G n (j + 1) ω - G n j ω‖} := by
+        {ω | ∃ j ≥ n, clock (j + 1) - clock n ≤ T + 1 ∧
+          ε / 3 < ‖G n (j + 1) ω - G n j ω‖} := by
     intro ω hω
     obtain ⟨s, t, hs, ht, hst, hw⟩ := hω
     by_contra hc
@@ -93,9 +105,10 @@ theorem exists_measureReal_path_mem_oscSet_le [IsProbabilityMeasure P]
         ‖G n b ω - G n a ω‖ ≤ ε / 3 := fun a b h4 h5 h6 h7 ↦ hc.1 a b h4 h5 h6 (by linarith)
     refine absurd hw (not_lt.2 ?_)
     rcases le_total s t with h4 | h4
-    · exact norm_path_sub_path_le h3 (fun j hj ↦ hc.2 j hj) hmod h4 ht hst
+    · exact norm_path_sub_path_le h3 (fun j hj hjT ↦ hc.2 j hj hjT) hmod h4 ht hst
     · rw [norm_sub_rev]
-      exact norm_path_sub_path_le h3 (fun j hj ↦ hc.2 j hj) hmod h4 hs (by rwa [dist_comm])
+      exact norm_path_sub_path_le h3 (fun j hj hjT ↦ hc.2 j hj hjT) hmod h4 hs
+        (by rwa [dist_comm])
   calc P.real {ω | path G n ω ∈ oscSet d T (δ / 2) ε}
       ≤ _ := (measureReal_mono hsub).trans (measureReal_union_le _ _)
     _ ≤ η / 2 + η / 2 := add_le_add (H₁ n h1) (H₂ n h2)

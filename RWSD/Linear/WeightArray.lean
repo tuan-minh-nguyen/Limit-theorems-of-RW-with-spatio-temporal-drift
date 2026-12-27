@@ -1,14 +1,14 @@
 module
 
 public import RWSD.Linear.Lyapunov
-public import RWSD.Probability.WeightedArray
+public import RWSD.Probability.WeightedSeries
 public import Mathlib.Data.Matrix.ColumnRowPartitioned
 
 /-! # Arrays of matrices
 
 Lemma 3.2 of the manuscript is applied to arrays `B n k`, `n ≥ 0`, `k ≥ 1`, of deterministic
-matrices. `IsWeightArray Sig B S` collects its hypotheses: the matrices are uniformly small as
-`n → ∞`, the sums of the squares of their norms are bounded, and `∑_k B n k Sig (B n k)ᵀ → S`.
+matrices. `IsWeightArray Sig B S` collects its hypotheses: `∑_k ‖B n k‖² < ∞` for every `n`, the
+matrices are uniformly small as `n → ∞`, and `∑_k B n k Sig (B n k)ᵀ → S`.
 
 If two arrays have this property and the mixed sums `∑_k B n k Sig (B' n k)ᵀ` tend to zero, then the
 array of the block matrices with the rows of `B n k` and `B' n k` has this property as well, and the
@@ -29,9 +29,8 @@ variable {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω} {d : ℕ}
 `S`. -/
 structure IsWeightArray (Sig : Matrix (Fin d) (Fin d) ℝ) (B : ℕ → ℕ → Matrix κ (Fin d) ℝ)
     (S : Matrix κ κ ℝ) : Prop where
-  exists_bound : ∃ b : ℕ → ℝ, Tendsto b atTop (𝓝 0) ∧ ∀ n k, ‖B n (k + 1)‖ ≤ b n
   summable : ∀ n, Summable fun k ↦ ‖B n (k + 1)‖ ^ 2
-  exists_tsum_le : ∃ C : ℝ, ∀ n, ∑' k, ‖B n (k + 1)‖ ^ 2 ≤ C
+  exists_bound : ∃ b : ℕ → ℝ, Tendsto b atTop (𝓝 0) ∧ ∀ n k, ‖B n (k + 1)‖ ≤ b n
   tendsto_cov : Tendsto (fun n ↦ ∑' k, B n (k + 1) * Sig * (B n (k + 1)).transpose) atTop (𝓝 S)
 
 namespace IsWeightArray
@@ -41,28 +40,22 @@ variable {B : ℕ → ℕ → Matrix κ (Fin d) ℝ} {S : Matrix κ κ ℝ} {B' 
 
 theorem summable_cov (h : IsWeightArray Sig B S) (n : ℕ) :
     Summable fun k ↦ B n (k + 1) * Sig * (B n (k + 1)).transpose :=
-  Summable.of_norm_bounded ((h.summable n).mul_right ‖Sig‖) fun _ ↦ norm_mul_mul_transpose_le _ _
+  summable_mul_mul_transpose (h.summable n) Sig
 
 /-- The limit covariance matrix is positive semidefinite. -/
-theorem posSemidef (h : IsWeightArray Sig B S) (hSig : Sig.PosSemidef) : S.PosSemidef := by
-  have h1 : ∀ n, (∑' k, B n (k + 1) * Sig * (B n (k + 1)).transpose).PosSemidef := fun n ↦ by
-    refine posSemidef_of_tendsto (h.summable_cov n).hasSum.tendsto_sum_nat
-      (Eventually.of_forall fun m ↦ Matrix.posSemidef_sum _ fun k _ ↦ ?_)
-    have h2 := hSig.mul_mul_conjTranspose_same (B n (k + 1))
-    rwa [Matrix.conjTranspose_eq_transpose_of_trivial] at h2
-  exact posSemidef_of_tendsto h.tendsto_cov (Eventually.of_forall h1)
+theorem posSemidef (h : IsWeightArray Sig B S) (hSig : Sig.PosSemidef) : S.PosSemidef :=
+  posSemidef_of_tendsto_tsum hSig h.summable h.tendsto_cov
 
 /-- **Lemma 3.2** in terms of `IsWeightArray`. If `T n` is the limit in `L²` of the partial sums
 `∑_{k ≤ m} B n k U k`, then `T n` converges in distribution to `N(0, S)`. -/
 theorem tendstoInDistribution [IsProbabilityMeasure μ] (h : IsWeightArray Sig B S)
-    {ℱ : Filtration ℕ m0} {U : ℕ → Ω → Vec d} (hU : IsNoise μ ℱ U Sig) (hSig : Sig.PosSemidef)
-    {T : ℕ → Ω → EuclideanSpace ℝ κ} (hTm : ∀ n, MemLp (T n) 2 μ)
+    {ℱ : Filtration ℕ m0} {U : ℕ → Ω → Vec d} (hU : IsNoise μ ℱ U Sig) (hSig : Sig.PosDef)
+    {T : ℕ → Ω → EuclideanSpace ℝ κ} (hT2 : ∀ n, MemLp (T n) 2 μ)
     (hT : ∀ n, Tendsto (fun m ↦ ∫ ω, ‖∑ k ∈ Finset.Icc 1 m, mulVec (B n k) (U k ω) - T n ω‖ ^ 2 ∂μ)
       atTop (𝓝 0)) :
     TendstoInDistribution T atTop id (fun _ ↦ μ) (multivariateGaussian 0 S) := by
   obtain ⟨b, hb, hB⟩ := h.exists_bound
-  obtain ⟨C, hC⟩ := h.exists_tsum_le
-  exact hU.tendstoInDistribution_tsum hb hB h.summable hC (h.posSemidef hSig) h.tendsto_cov hTm hT
+  exact hU.tendstoInDistribution_tsum hSig hb hB h.summable h.tendsto_cov hT2 hT
 
 end IsWeightArray
 
@@ -179,7 +172,7 @@ theorem IsWeightArray.fromRows {B : ℕ → ℕ → Matrix κ (Fin d) ℝ} {S : 
     (h.summable n).add (h'.summable n)
   have hsq : ∀ n, Summable fun k ↦ ‖Matrix.fromRows (B n (k + 1)) (B' n (k + 1))‖ ^ 2 := fun n ↦
     Summable.of_nonneg_of_le (fun _ ↦ by positivity) (fun _ ↦ norm_fromRows_sq_le _ _) (hsum n)
-  refine ⟨?_, hsq, ?_, ?_⟩
+  refine ⟨hsq, ?_, ?_⟩
   · obtain ⟨b, hb, hB⟩ := h.exists_bound
     obtain ⟨b', hb', hB'⟩ := h'.exists_bound
     refine ⟨fun n ↦ b n + b' n, by simpa using hb.add hb', fun n k ↦ ?_⟩
@@ -189,15 +182,6 @@ theorem IsWeightArray.fromRows {B : ℕ → ℕ → Matrix κ (Fin d) ℝ} {S : 
     have h1 := pow_le_pow_left₀ (norm_nonneg _) (hB n k) 2
     have h2 := pow_le_pow_left₀ (norm_nonneg _) (hB' n k) 2
     nlinarith
-  · obtain ⟨C, hC⟩ := h.exists_tsum_le
-    obtain ⟨C', hC'⟩ := h'.exists_tsum_le
-    refine ⟨C + C', fun n ↦ ?_⟩
-    calc ∑' k, ‖Matrix.fromRows (B n (k + 1)) (B' n (k + 1))‖ ^ 2
-        ≤ ∑' k, (‖B n (k + 1)‖ ^ 2 + ‖B' n (k + 1)‖ ^ 2) :=
-          (hsq n).tsum_le_tsum (fun _ ↦ norm_fromRows_sq_le _ _) (hsum n)
-      _ = ∑' k, ‖B n (k + 1)‖ ^ 2 + ∑' k, ‖B' n (k + 1)‖ ^ 2 :=
-          (h.summable n).tsum_add (h'.summable n)
-      _ ≤ C + C' := add_le_add (hC n) (hC' n)
   · have hm : ∀ n, Summable fun k ↦ B n (k + 1) * Sig * (B' n (k + 1)).transpose := fun n ↦
       Summable.of_norm_bounded ((hsum n).mul_right ‖Sig‖) fun _ ↦ norm_mul_mul_transpose_le' _ _ _
     have ht : ∀ n k, (B n (k + 1) * Sig * (B' n (k + 1)).transpose).transpose =

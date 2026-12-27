@@ -6,10 +6,11 @@ public import RWSD.Probability.MultivariateCLT
 
 /-! # Weighted sums of martingale differences
 
-This file contains Lemma 3.2 of the manuscript: a central limit theorem for the sums
-`∑ k, B n k U k`, where `(U k)` is a sequence of martingale differences in `ℝ^d` with bounded
-moments of an order `p > 2` whose conditional covariance matrices converge to `Sig` in `L¹`, and
-`B n k` are deterministic matrices. -/
+This file contains the proof of Lemma 3.2 of the manuscript for finite sums: a central limit theorem
+for the sums `∑ k, B n k U k` over `1 ≤ k ≤ r n`, where `(U k)` is a sequence of martingale
+differences in `ℝ^d` with bounded moments of an order `p > 2` whose conditional covariance matrices
+converge to `Sig` in `L¹`, and `B n k` are deterministic matrices. The lemma for infinite series is
+proved in `RWSD.Probability.WeightedSeries`. -/
 
 public section
 
@@ -419,92 +420,6 @@ theorem tendstoInDistribution_sum [IsProbabilityMeasure μ] (h : IsNoise μ ℱ 
         (ae_of_all _ fun _ ↦ hdet)
     have h1 := tendstoInMeasure_add hdiff hdet'
     simpa using h1
-
-/-! ### The central limit theorem for infinite series -/
-
-/-- The norm of `B Sig Bᵀ` is at most `‖B‖² ‖Sig‖`. -/
-theorem _root_.RWSD.norm_mul_mul_transpose_le (B : Matrix κ (Fin d) ℝ)
-    (Sig : Matrix (Fin d) (Fin d) ℝ) : ‖B * Sig * B.transpose‖ ≤ ‖B‖ ^ 2 * ‖Sig‖ := by
-  have h1 : ‖B.transpose‖ = ‖B‖ := by
-    rw [← Matrix.conjTranspose_eq_transpose_of_trivial, Matrix.l2_opNorm_conjTranspose]
-  calc ‖B * Sig * B.transpose‖ ≤ ‖B * Sig‖ * ‖B.transpose‖ := Matrix.l2_opNorm_mul _ _
-    _ ≤ ‖B‖ * ‖Sig‖ * ‖B‖ := by
-        rw [h1]
-        gcongr
-        exact Matrix.l2_opNorm_mul _ _
-    _ = ‖B‖ ^ 2 * ‖Sig‖ := by ring
-
-/-- **Lemma 3.2** of the manuscript for infinite series. For every `n` the series
-`∑ k ≥ 1, B n k U k` converges in `L²` to `T n`. If the matrices `B n k` are uniformly small, the
-sums of the squares of their norms are bounded, and `∑ k ≥ 1, B n k Sig (B n k)ᵀ → S`, then `T n`
-converges in distribution to `N(0, S)`. -/
-theorem tendstoInDistribution_tsum [IsProbabilityMeasure μ] (h : IsNoise μ ℱ U Sig)
-    {B : ℕ → ℕ → Matrix κ (Fin d) ℝ} {b : ℕ → ℝ} (hb : Tendsto b atTop (𝓝 0))
-    (hB : ∀ n k, ‖B n (k + 1)‖ ≤ b n) (hsq : ∀ n, Summable fun k ↦ ‖B n (k + 1)‖ ^ 2) {C : ℝ}
-    (hC : ∀ n, ∑' k, ‖B n (k + 1)‖ ^ 2 ≤ C) {S : Matrix κ κ ℝ} (hS : S.PosSemidef)
-    (hcov : Tendsto (fun n ↦ ∑' k, B n (k + 1) * Sig * (B n (k + 1)).transpose) atTop (𝓝 S))
-    {T : ℕ → Ω → EuclideanSpace ℝ κ} (hTm : ∀ n, MemLp (T n) 2 μ)
-    (hT : ∀ n, Tendsto (fun m ↦ ∫ ω, ‖∑ k ∈ Finset.Icc 1 m, mulVec (B n k) (U k ω) - T n ω‖ ^ 2 ∂μ)
-      atTop (𝓝 0)) :
-    TendstoInDistribution T atTop id (fun _ ↦ μ) (multivariateGaussian 0 S) := by
-  have hsum : ∀ n, Summable fun k ↦ B n (k + 1) * Sig * (B n (k + 1)).transpose := fun n ↦
-    Summable.of_norm_bounded ((hsq n).mul_right ‖Sig‖) fun k ↦ norm_mul_mul_transpose_le _ _
-  -- the truncation
-  have hex : ∀ n : ℕ, ∃ r : ℕ,
-      ∫ ω, ‖∑ k ∈ Finset.Icc 1 r, mulVec (B n k) (U k ω) - T n ω‖ ^ 2 ∂μ < 1 / ((n : ℝ) + 1) ∧
-      dist (∑ k ∈ Finset.Icc 1 r, B n k * Sig * (B n k).transpose)
-        (∑' k, B n (k + 1) * Sig * (B n (k + 1)).transpose) < 1 / ((n : ℝ) + 1) := by
-    intro n
-    have hn : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
-    have h1 := (hT n).eventually (gt_mem_nhds hn)
-    have h2 := (hsum n).hasSum.tendsto_sum_nat.eventually (Metric.ball_mem_nhds _ hn)
-    obtain ⟨r, h3, h4⟩ := (h1.and h2).exists
-    refine ⟨r, h3, ?_⟩
-    rw [sum_Icc_one_eq_sum_range (fun k ↦ B n k * Sig * (B n k).transpose)]
-    exact h4
-  choose r hr1 hr2 using hex
-  have hlim : Tendsto (fun n : ℕ ↦ 1 / ((n : ℝ) + 1)) atTop (𝓝 0) :=
-    tendsto_one_div_add_atTop_nhds_zero_nat
-  -- the finite sums
-  have hfin : TendstoInDistribution (fun n ω ↦ ∑ k ∈ Finset.Icc 1 (r n), mulVec (B n k) (U k ω))
-      atTop id (fun _ ↦ μ) (multivariateGaussian 0 S) := by
-    refine h.tendstoInDistribution_sum hb (fun n k hk ↦ ?_) (C := C) (fun n ↦ ?_) hS ?_
-    · obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le' (Finset.mem_Icc.1 hk).1
-      exact hB n i
-    · rw [sum_Icc_one_eq_sum_range (fun k ↦ ‖B n k‖ ^ 2)]
-      exact ((hsq n).sum_le_tsum _ fun _ _ ↦ by positivity).trans (hC n)
-    · refine (tendsto_iff_of_dist ?_).2 hcov
-      exact squeeze_zero (fun _ ↦ dist_nonneg) (fun n ↦ (hr2 n).le) hlim
-  have hmeas : ∀ n, MemLp (fun ω ↦ ∑ k ∈ Finset.Icc 1 (r n), mulVec (B n k) (U k ω)) 2 μ :=
-    fun n ↦ memLp_finsetSum _ fun k _ ↦ (mulVecCLM (B n k)).comp_memLp' (h.memLp_two k)
-  refine tendstoInDistribution_of_tendstoInMeasure_sub T id hfin ?_
-    fun n ↦ (hTm n).aestronglyMeasurable.aemeasurable
-  -- the difference tends to zero in `L²`
-  rw [tendstoInMeasure_iff_norm]
-  intro ε hε
-  have h1 : Tendsto (fun n : ℕ ↦ ENNReal.ofReal ((ε ^ 2)⁻¹ * (1 / ((n : ℝ) + 1)))) atTop (𝓝 0) := by
-    have h2 := (ENNReal.continuous_ofReal.tendsto _).comp (hlim.const_mul (ε ^ 2)⁻¹)
-    rw [mul_zero, ENNReal.ofReal_zero] at h2
-    exact h2
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h1 (fun _ ↦ zero_le)
-    fun n ↦ ?_
-  have hint : Integrable (fun ω ↦ ‖∑ k ∈ Finset.Icc 1 (r n), mulVec (B n k) (U k ω) - T n ω‖ ^ 2)
-      μ := ((hmeas n).sub (hTm n)).integrable_norm_pow two_ne_zero
-  have h2 := mul_meas_ge_le_integral_of_nonneg
-    (ae_of_all μ fun ω ↦ sq_nonneg ‖∑ k ∈ Finset.Icc 1 (r n), mulVec (B n k) (U k ω) - T n ω‖)
-    hint (ε ^ 2)
-  have h3 : {ω | ε ≤ ‖(T - fun n ω ↦ ∑ k ∈ Finset.Icc 1 (r n), mulVec (B n k) (U k ω)) n ω -
-      (0 : Ω → EuclideanSpace ℝ κ) ω‖} ⊆
-      {ω | ε ^ 2 ≤ ‖∑ k ∈ Finset.Icc 1 (r n), mulVec (B n k) (U k ω) - T n ω‖ ^ 2} := by
-    intro ω hω
-    simp only [Set.mem_ofPred_eq, Pi.sub_apply, Pi.zero_apply, sub_zero] at hω ⊢
-    rw [norm_sub_rev] at hω
-    exact pow_le_pow_left₀ hε.le hω 2
-  refine (measure_mono h3).trans ?_
-  rw [← ENNReal.ofReal_toReal (measure_ne_top μ _)]
-  refine ENNReal.ofReal_le_ofReal ?_
-  rw [inv_mul_eq_div, le_div_iff₀ (by positivity), mul_comm]
-  exact h2.trans (hr1 n).le
 
 end IsNoise
 

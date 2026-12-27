@@ -140,12 +140,12 @@ theorem isStoppingTime_lastIndex (h : DiffusionScheme P 𝓕 α Sig G U) {n : �
 
 /-- **Condition (ii)** in the proof of Lemma 2.4 of the manuscript. -/
 theorem exists_measureReal_step_le [IsProbabilityMeasure P] (h : DiffusionScheme P 𝓕 α Sig G U)
-    (hα : 0 < α) (hα1 : α < 1) (T : ℝ) {ε η : ℝ} (hε : 0 < ε) (hη : 0 < η) :
+    (hα : 0 < α) (hα1 : α < 1) {T ε η : ℝ} (hT : 0 ≤ T) (hε : 0 < ε) (hη : 0 < η) :
     ∃ δ > 0, ∀ᶠ n in atTop, ∀ (τ : Ω → ℝ) (θ : ℝ), (∀ ω, 0 ≤ τ ω) → 0 ≤ θ → θ ≤ δ →
       (∀ ω, τ ω + θ ≤ T) → (∀ s ∈ Set.Icc 0 T, MeasurableSet[⨆ u ∈ Set.Icc 0 s,
         MeasurableSpace.comap (G n (lastIndex n u)) inferInstance] {ω | τ ω ≤ s}) →
       P.real {ω | ε < ‖G n (lastIndex n (τ ω + θ)) ω - G n (lastIndex n (τ ω)) ω‖} ≤ η := by
-  obtain ⟨δ, hδ0, n₀, -, hδ⟩ := h.exists_measureReal_stopping_le hα hα1 T hε hη
+  obtain ⟨δ, hδ0, n₀, -, hδ⟩ := h.exists_measureReal_stopping_le hα hα1 hT hε hη
   have h1 : ∀ᶠ n : ℕ in atTop, 1 / ((n : ℝ) + 1) < δ / 2 :=
     tendsto_one_div_add_atTop_nhds_zero_nat.eventually (gt_mem_nhds (half_pos hδ0))
   refine ⟨δ / 2, half_pos hδ0, ?_⟩

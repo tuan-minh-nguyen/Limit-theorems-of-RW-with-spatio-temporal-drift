@@ -105,10 +105,11 @@ theorem isWeightArray_centerArray (hL : HasCriticalBound A' L) (R : Matrix ι (F
       (L n * natPow k (-A')) * (R * Sig * R.transpose) * (L n * natPow k (-A')).transpose) atTop
         (𝓝 S)) : IsWeightArray Sig (centerArray A' L R) S := by
   obtain ⟨C, hC0, hC⟩ := hL.exists_norm_sq_le R
-  obtain ⟨C', hC'0, hC'⟩ := hL.exists_sum_norm_sq_le R
   have hzero : ∀ n k, n < k → centerArray A' L R n k = 0 := fun n k hk ↦
     centerArray_eq_zero_of_lt R hk
-  refine ⟨⟨fun n ↦ Real.sqrt (C / Real.log n), ?_, fun n k ↦ ?_⟩, fun n ↦ ?_, ⟨C', fun n ↦ ?_⟩, ?_⟩
+  refine ⟨fun n ↦ ?_, ⟨fun n ↦ Real.sqrt (C / Real.log n), ?_, fun n k ↦ ?_⟩, ?_⟩
+  · exact summable_succ_of_eq_zero (f := fun k ↦ ‖centerArray A' L R n k‖ ^ 2) (n := n)
+      fun k hk ↦ by simp [hzero n k hk]
   · have h1 : Tendsto (fun n : ℕ ↦ C / Real.log n) atTop (𝓝 0) :=
       tendsto_const_nhds.div_atTop (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
     have h2 := h1.sqrt
@@ -122,11 +123,6 @@ theorem isWeightArray_centerArray (hL : HasCriticalBound A' L) (R : Matrix ι (F
         inv_le_one_of_one_le₀ (by exact_mod_cast Nat.succ_pos k)
       calc C / Real.log n * ((k + 1 : ℕ) : ℝ)⁻¹ ≤ C / Real.log n * 1 := by gcongr
         _ = _ := mul_one _
-  · exact summable_succ_of_eq_zero (f := fun k ↦ ‖centerArray A' L R n k‖ ^ 2) (n := n)
-      fun k hk ↦ by simp [hzero n k hk]
-  · rw [tsum_succ_eq_sum_Icc (f := fun k ↦ ‖centerArray A' L R n k‖ ^ 2) (n := n)
-      fun k hk ↦ by simp [hzero n k hk]]
-    exact hC' n
   · refine hS.congr' ?_
     filter_upwards [eventually_ge_atTop 3] with n hn
     rw [tsum_succ_eq_sum_Icc
