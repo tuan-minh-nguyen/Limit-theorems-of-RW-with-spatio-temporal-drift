@@ -1,7 +1,8 @@
 module
 
-public import Mathlib.Probability.Martingale.Convergence
 public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.LebesgueBochner
+public import Mathlib.Probability.Martingale.Convergence
 
 /-! # The Robbins–Siegmund theorem
 
@@ -11,7 +12,10 @@ the event `{∑ a n < ∞, ∑ b n < ∞}`, the sequence `Z n` converges to a fi
 
 We divide `Z n` by the product `(1 + a 0) ⋯ (1 + a (n-1))`, which removes the factor `1 + a n`, and
 we stop the process when the sum of the rescaled `b k` exceeds a level `m`. After adding the partial
-sums of the rescaled `Y k - b k` we obtain a supermartingale that is bounded from below. -/
+sums of the rescaled `Y k - b k` we obtain a supermartingale that is bounded from below.
+
+This is first done for integrable variables, `robbins_siegmund`. The general case is
+`robbins_siegmund_condLExp`. -/
 
 public section
 
@@ -58,7 +62,7 @@ theorem ae_exists_tendsto_of_supermartingale [IsFiniteMeasure μ] {U : ℕ → �
   have h := hω.neg
   simpa using h
 
-/-- **Proposition C.1** (Robbins and Siegmund). -/
+/-- **Proposition C.1** (Robbins and Siegmund) for integrable variables `Z n`. -/
 theorem robbins_siegmund [IsFiniteMeasure μ] {Z a b Y : ℕ → Ω → ℝ}
     (hZm : ∀ n, Measurable[ℱ n] (Z n)) (ham : ∀ n, Measurable[ℱ n] (a n))
     (hbm : ∀ n, Measurable[ℱ n] (b n)) (hYm : ∀ n, Measurable[ℱ n] (Y n))
@@ -295,5 +299,135 @@ theorem robbins_siegmund [IsFiniteMeasure μ] {Z a b Y : ℕ → Ω → ℝ}
           rw [mul_inv_cancel_left₀ (hQ0 _ ω).ne']
       _ ≤ Real.exp (∑' k, a k ω) * Y' n ω :=
           mul_le_mul_of_nonneg_right (hQle _) (hY'0 n ω)
+
+/-- `𝔼[f 1_B | m] = 𝔼[f | m] 1_B` for `B ∈ m` and `f ≥ 0`, where the conditional expectations have
+values in `[0, ∞]`. -/
+theorem condLExp_indicator [IsFiniteMeasure μ] {m : MeasurableSpace Ω} (hm : m ≤ m0)
+    (f : Ω → ℝ≥0∞) {B : Set Ω} (hB : MeasurableSet[m] B) :
+    μ⁻[B.indicator f | m] =ᵐ[μ] B.indicator (μ⁻[f | m]) := by
+  symm
+  refine ae_eq_condLExp hm μ _ ((measurable_condLExp m μ f).indicator hB) fun s hs ↦ ?_
+  rw [setLIntegral_indicator (hm _ hB), setLIntegral_indicator (hm _ hB),
+    setLIntegral_condLExp hm μ f (hB.inter hs)]
+
+/-- **Proposition C.1** (Robbins and Siegmund), without the assumption that the variables `Z n` are
+integrable. The conditional expectation is that of a random variable with values in `[0, ∞]`, and
+the inequality `𝔼[Z (n+1) | ℱ n] ≤ (1 + a n) Z n + b n - Y n` is written without a difference. We
+apply the theorem for integrable variables to the products of all variables with the indicators of
+the events `B n = {Z 0 ≤ K, and a k ≤ K, b k ≤ K for all k < n}`. -/
+theorem robbins_siegmund_condLExp [IsFiniteMeasure μ] {Z a b Y : ℕ → Ω → ℝ}
+    (hZm : ∀ n, Measurable[ℱ n] (Z n)) (ham : ∀ n, Measurable[ℱ n] (a n))
+    (hbm : ∀ n, Measurable[ℱ n] (b n)) (hYm : ∀ n, Measurable[ℱ n] (Y n))
+    (hZ : ∀ n ω, 0 ≤ Z n ω) (ha : ∀ n ω, 0 ≤ a n ω) (hb : ∀ n ω, 0 ≤ b n ω)
+    (hY : ∀ n ω, 0 ≤ Y n ω)
+    (h : ∀ n, ∀ᵐ ω ∂μ, (μ⁻[fun ω ↦ ENNReal.ofReal (Z (n + 1) ω) | ℱ n]) ω + ENNReal.ofReal (Y n ω) ≤
+      ENNReal.ofReal ((1 + a n ω) * Z n ω + b n ω)) :
+    ∀ᵐ ω ∂μ, Summable (fun n ↦ a n ω) → Summable (fun n ↦ b n ω) →
+      (∃ z, Tendsto (fun n ↦ Z n ω) atTop (𝓝 z)) ∧ Summable fun n ↦ Y n ω := by
+  -- the events `B n`
+  set B : ℕ → ℕ → Set Ω := fun K n ↦
+    {ω | Z 0 ω ≤ K} ∩ ⋂ k ∈ Finset.range n, ({ω | a k ω ≤ K} ∩ {ω | b k ω ≤ K}) with hB
+  have hBmem : ∀ K n ω, ω ∈ B K n ↔ Z 0 ω ≤ K ∧ ∀ k < n, a k ω ≤ K ∧ b k ω ≤ K := fun K n ω ↦ by
+    simp [hB]
+  have hBm : ∀ K n l, n ≤ l + 1 → MeasurableSet[ℱ l] (B K n) := by
+    intro K n l hl
+    have h1 : ∀ (f : ℕ → Ω → ℝ), (∀ k, Measurable[ℱ k] (f k)) → ∀ k ≤ l,
+        MeasurableSet[ℱ l] {ω | f k ω ≤ K} := fun f hf k hk ↦
+      ℱ.mono hk _ (hf k measurableSet_Iic)
+    refine MeasurableSet.inter (h1 Z hZm 0 (Nat.zero_le _)) ?_
+    refine Finset.measurableSet_biInter _ fun k hk ↦ ?_
+    have hk1 : k ≤ l := by have := Finset.mem_range.1 hk; omega
+    exact (h1 a ham k hk1).inter (h1 b hbm k hk1)
+  have hBs : ∀ K n, B K (n + 1) ⊆ B K n := fun K n ω hω ↦ by
+    rw [hBmem] at hω ⊢
+    exact ⟨hω.1, fun k hk ↦ hω.2 k (by omega)⟩
+  -- the theorem on the event that all `B n` occur
+  have key : ∀ K : ℕ, ∀ᵐ ω ∂μ, (∀ n, ω ∈ B K n) → Summable (fun n ↦ a n ω) →
+      Summable (fun n ↦ b n ω) →
+        (∃ z, Tendsto (fun n ↦ Z n ω) atTop (𝓝 z)) ∧ Summable fun n ↦ Y n ω := by
+    intro K
+    set Z' : ℕ → Ω → ℝ := fun n ↦ (B K n).indicator (Z n) with hZ'
+    set a' : ℕ → Ω → ℝ := fun n ↦ (B K (n + 1)).indicator (a n) with ha'
+    set b' : ℕ → Ω → ℝ := fun n ↦ (B K (n + 1)).indicator (b n) with hb'
+    set Y' : ℕ → Ω → ℝ := fun n ↦ (B K (n + 1)).indicator (Y n) with hY'
+    have hind : ∀ {f : Ω → ℝ} {l n : ℕ}, Measurable[ℱ l] f → n ≤ l + 1 →
+        Measurable[ℱ l] ((B K n).indicator f) := fun {f l n} hf hl ↦
+      @Measurable.indicator _ _ _ _ (ℱ l) _ _ hf (hBm K n l hl)
+    have hZ'm : ∀ n, Measurable[ℱ n] (Z' n) := fun n ↦ hind (hZm n) (by omega)
+    have hZ'0 : ∀ n ω, 0 ≤ Z' n ω := fun n ω ↦ Set.indicator_nonneg (fun ω _ ↦ hZ n ω) ω
+    -- the conditional expectations of the truncated variables
+    have hcond : ∀ n, ∀ᵐ ω ∂μ, (μ⁻[fun ω ↦ ENNReal.ofReal (Z' (n + 1) ω) | ℱ n]) ω +
+        ENNReal.ofReal (Y' n ω) ≤ ENNReal.ofReal ((1 + a' n ω) * Z' n ω + b' n ω) := by
+      intro n
+      have h1 : (fun ω ↦ ENNReal.ofReal (Z' (n + 1) ω)) =
+          (B K (n + 1)).indicator fun ω ↦ ENNReal.ofReal (Z (n + 1) ω) := by
+        funext ω
+        by_cases hω : ω ∈ B K (n + 1) <;> simp [hZ', hω]
+      rw [h1]
+      filter_upwards [h n, condLExp_indicator (ℱ.le n) (fun ω ↦ ENNReal.ofReal (Z (n + 1) ω))
+        (hBm K (n + 1) n le_rfl)] with ω h2 h3
+      rw [h3]
+      by_cases hω : ω ∈ B K (n + 1)
+      · simpa [hZ', ha', hb', hY', hω, hBs K n hω] using h2
+      · simp [hY', hω]
+    -- the truncated variables are integrable
+    have hint : ∀ n, Integrable (Z' n) μ := by
+      have h0 : ∀ n, ∫⁻ ω, ENNReal.ofReal (Z' n ω) ∂μ ≠ ∞ := by
+        intro n
+        induction n with
+        | zero =>
+          refine ne_top_of_le_ne_top (b := ∫⁻ _, ENNReal.ofReal K ∂μ) (by
+            rw [lintegral_const]
+            exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top (measure_ne_top _ _))
+            (lintegral_mono fun ω ↦ ENNReal.ofReal_le_ofReal ?_)
+          by_cases hω : ω ∈ B K 0
+          · simpa [hZ', hω] using ((hBmem K 0 ω).1 hω).1
+          · simp [hZ', hω]
+        | succ n ih =>
+          rw [← lintegral_condLExp (ℱ.le n)]
+          refine ne_top_of_le_ne_top (b := ∫⁻ ω, (ENNReal.ofReal (1 + K) * ENNReal.ofReal (Z' n ω) +
+            ENNReal.ofReal K) ∂μ) ?_ (lintegral_mono_ae ?_)
+          · rw [lintegral_add_right _ measurable_const, lintegral_const_mul' _ _
+              ENNReal.ofReal_ne_top, lintegral_const]
+            exact ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top ENNReal.ofReal_ne_top ih,
+              ENNReal.mul_ne_top ENNReal.ofReal_ne_top (measure_ne_top _ _)⟩
+          · filter_upwards [hcond n] with ω hω
+            refine (le_self_add.trans hω).trans ?_
+            rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add
+              (mul_nonneg (by positivity) (hZ'0 n ω)) (by positivity)]
+            refine ENNReal.ofReal_le_ofReal ?_
+            have h4 : a' n ω ≤ K ∧ b' n ω ≤ K := by
+              by_cases hω : ω ∈ B K (n + 1)
+              · simpa [ha', hb', hω] using ((hBmem K (n + 1) ω).1 hω).2 n n.lt_succ_self
+              · simp [ha', hb', hω]
+            have h5 := hZ'0 n ω
+            nlinarith [mul_le_mul_of_nonneg_right h4.1 h5, h4.2]
+      intro n
+      have h1 : Measurable (Z' n) := (hZ'm n).mono (ℱ.le n) le_rfl
+      exact (lintegral_ofReal_ne_top_iff_integrable h1.aestronglyMeasurable
+        (ae_of_all _ (hZ'0 n))).1 (h0 n)
+    have h1 := robbins_siegmund (ℱ := ℱ) hZ'm (fun n ↦ hind (ham n) le_rfl)
+      (fun n ↦ hind (hbm n) le_rfl) (fun n ↦ hind (hYm n) le_rfl) hZ'0
+      (fun n ω ↦ Set.indicator_nonneg (fun ω _ ↦ ha n ω) ω)
+      (fun n ω ↦ Set.indicator_nonneg (fun ω _ ↦ hb n ω) ω)
+      (fun n ω ↦ Set.indicator_nonneg (fun ω _ ↦ hY n ω) ω) hint fun n ↦ by
+        filter_upwards [hcond n, condLExp_ofReal (ℱ n) (hint (n + 1)) (ae_of_all _ (hZ'0 (n + 1))),
+          condExp_nonneg (m := ℱ n) (ae_of_all μ (hZ'0 (n + 1)))] with ω h2 h3 h4
+        have h5 : 0 ≤ Y' n ω := Set.indicator_nonneg (fun ω _ ↦ hY n ω) ω
+        have h6 : 0 ≤ a' n ω := Set.indicator_nonneg (fun ω _ ↦ ha n ω) ω
+        have h7 : 0 ≤ b' n ω := Set.indicator_nonneg (fun ω _ ↦ hb n ω) ω
+        rw [h3, ← ENNReal.ofReal_add h4 h5, ENNReal.ofReal_le_ofReal_iff
+          (add_nonneg (mul_nonneg (by linarith) (hZ'0 n ω)) h7)] at h2
+        linarith
+    filter_upwards [h1] with ω h2 h3
+    simpa only [hZ', ha', hb', hY', Set.indicator_of_mem (h3 _)] using h2
+  -- convergent series have bounded terms
+  filter_upwards [ae_all_iff.2 key] with ω hω h1 h2
+  obtain ⟨M₁, hM₁⟩ := h1.tendsto_atTop_zero.bddAbove_range
+  obtain ⟨M₂, hM₂⟩ := h2.tendsto_atTop_zero.bddAbove_range
+  obtain ⟨K, hK⟩ := exists_nat_ge (max (Z 0 ω) (max M₁ M₂))
+  refine hω K (fun n ↦ (hBmem K n ω).2 ⟨(le_max_left _ _).trans hK, fun k _ ↦ ⟨?_, ?_⟩⟩) h1 h2
+  · exact (hM₁ ⟨k, rfl⟩).trans (((le_max_left _ _).trans (le_max_right _ _)).trans hK)
+  · exact (hM₂ ⟨k, rfl⟩).trans (((le_max_right _ _).trans (le_max_right _ _)).trans hK)
 
 end RWSD

@@ -1163,20 +1163,23 @@ theorem corollary_B_2 {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) 
   · refine (covariance a c).congr' (hT.mono fun n hn ↦ ae_of_all _ fun ω ↦ ?_) .rfl
     simp only [hIcc, Nat.add_sub_cancel, hD2, hn]
 
-/-- **Proposition C.1** of the paper (Robbins and Siegmund). The variables `X_n` are assumed to be
-integrable, so that the conditional expectations are those of integrable random variables. -/
+/-- **Proposition C.1** of the paper (Robbins and Siegmund). The variables are not assumed to be
+integrable. Therefore `𝔼[X_(n+1) | ℱ_n]` is the conditional expectation of a random variable with
+values in `[0, ∞]`, and the inequality `𝔼[X_(n+1) | ℱ_n] ≤ (1 + α_n) X_n + β_n - Y_n` is written
+without a difference. -/
 theorem proposition_C_1 {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω)
     [IsProbabilityMeasure P] (ℱ : Filtration ℕ 𝒜) (X Y α β : ℕ → Ω → ℝ)
     (X_measurable : ∀ n, Measurable[ℱ n] (X n)) (Y_measurable : ∀ n, Measurable[ℱ n] (Y n))
     (α_measurable : ∀ n, Measurable[ℱ n] (α n)) (β_measurable : ∀ n, Measurable[ℱ n] (β n))
     (X_nonneg : ∀ n ω, 0 ≤ X n ω) (Y_nonneg : ∀ n ω, 0 ≤ Y n ω) (α_nonneg : ∀ n ω, 0 ≤ α n ω)
-    (β_nonneg : ∀ n ω, 0 ≤ β n ω) (X_integrable : ∀ n, Integrable (X n) P)
+    (β_nonneg : ∀ n ω, 0 ≤ β n ω)
     (recursion : ∀ n, ∀ᵐ ω ∂P,
-      (P[X (n + 1) | ℱ n]) ω ≤ (1 + α n ω) * X n ω + β n ω - Y n ω) :
+      (P⁻[fun ω ↦ ENNReal.ofReal (X (n + 1) ω) | ℱ n]) ω + ENNReal.ofReal (Y n ω) ≤
+        ENNReal.ofReal ((1 + α n ω) * X n ω + β n ω)) :
     ∀ᵐ ω ∂P, Summable (fun n ↦ α n ω) ∧ Summable (fun n ↦ β n ω) →
       (∃ x : ℝ, Tendsto (fun n ↦ X n ω) atTop (𝓝 x)) ∧ Summable fun n ↦ Y n ω := by
-  filter_upwards [robbins_siegmund X_measurable α_measurable β_measurable Y_measurable X_nonneg
-    α_nonneg β_nonneg Y_nonneg X_integrable recursion] with ω hω h
+  filter_upwards [robbins_siegmund_condLExp X_measurable α_measurable β_measurable Y_measurable
+    X_nonneg α_nonneg β_nonneg Y_nonneg recursion] with ω hω h
   exact hω h.1 h.2
 
 /-- **Theorem D.3** of the paper: exponential ergodicity in discrete time for a Markov kernel `Pr`
