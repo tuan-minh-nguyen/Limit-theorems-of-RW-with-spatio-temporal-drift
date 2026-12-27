@@ -20,7 +20,7 @@ The tightness and the convergence of these processes in the Skorokhod space are 
 public section
 
 open Filter MeasureTheory ProbabilityTheory
-open scoped NNReal ENNReal Topology BoundedContinuousFunction
+open scoped ENNReal Topology
 
 namespace RWSD
 

@@ -268,7 +268,8 @@ namespace NonConvergence
 
 /-- The theorem below for processes that satisfy the recursion for every `ω`. -/
 theorem measure_inter_tendsto_zero_eq_zero_of_forall {Ω : Type*} {m0 : MeasurableSpace Ω}
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℕ m0} {G F ε r : ℕ → Ω → Vec d} {υ c : ℕ → ℝ}
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℕ m0} {G F ε r : ℕ → Ω → Vec d}
+    {υ c : ℕ → ℝ}
     (hG : Adapted ℱ G) (hF : Adapted ℱ F) (hε : Adapted ℱ ε) (hr : Adapted ℱ r)
     (hυ : ∀ n, 0 ≤ υ n) (hc : ∀ n, 0 ≤ c n)
     (hrec : ∀ n ≥ 1, ∀ ω, G (n + 1) ω - G n ω =
@@ -319,8 +320,8 @@ end NonConvergence
 
 open NonConvergence in
 /-- **Non-convergence to an unstable equilibrium.** Let `G_{n+1} - G_n = υ_{n+1} F_n +
-c_{n+1} (ε_{n+1} + r_{n+1})` almost surely for `n ≥ 1`, where all processes are adapted, `(υ_n)` and `(c_n)` are
-deterministic and nonnegative, `0 < ∑_{k > n} c_k² < ∞` for `n ≥ 1`, and
+c_{n+1} (ε_{n+1} + r_{n+1})` almost surely for `n ≥ 1`, where all processes are adapted, `(υ_n)` and
+`(c_n)` are deterministic and nonnegative, `0 < ∑_{k > n} c_k² < ∞` for `n ≥ 1`, and
 `sup_{k > n} k c_k² = O(∑_{n < k ≤ 2n} c_k²)`. Suppose that `𝔼[ε_{n+1} | ℱ_n] = 0` for `n ≥ 1` and
 `sup_n 𝔼[‖ε_n‖^p] < ∞` for some `p > 2`. Let `Γ` be an event of the limiting `σ`-algebra such that
 almost surely on `Γ` we have `∑_k ‖r_k‖² < ∞` and, for all large `n`,

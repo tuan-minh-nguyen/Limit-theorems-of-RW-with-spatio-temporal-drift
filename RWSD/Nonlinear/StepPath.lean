@@ -50,7 +50,8 @@ theorem exists_lastIndex_eq_left (n : ℕ) {t : ℝ} (ht : 0 < t) :
     linarith [clock_strictMono (Nat.lt_succ_self j)]
 
 /-- The step function `t ↦ g(m(n, t))` on `[0, T]`. -/
-@[expose] noncomputable def stepPath (T : ℝ) (n : ℕ) (g : ℕ → Vec d) : SkorokhodSpace T (Vec d) where
+@[expose] noncomputable def stepPath (T : ℝ) (n : ℕ) (g : ℕ → Vec d) :
+    SkorokhodSpace T (Vec d) where
   toFun t := g (lastIndex n t)
   continuousWithinAt_Ici t := by
     have h1 : (t : ℝ) < clock (lastIndex n t + 1) - clock n := lt_clock_lastIndex_succ_sub n t.2.1
@@ -77,7 +78,8 @@ theorem stepPath_apply (n : ℕ) (g : ℕ → Vec d) (t : Icc (0 : ℝ) T) :
     stepPath T n g t = g (lastIndex n t) := rfl
 
 /-- The restriction of a continuous path to `[0, T]`. -/
-@[expose] noncomputable def restrictPath (T : ℝ) (w : C(ℝ≥0, Vec d)) : SkorokhodSpace T (Vec d) where
+@[expose] noncomputable def restrictPath (T : ℝ) (w : C(ℝ≥0, Vec d)) :
+    SkorokhodSpace T (Vec d) where
   toFun t := w (t : ℝ).toNNReal
   continuousWithinAt_Ici _ := by
     refine Continuous.continuousWithinAt ?_
@@ -91,7 +93,8 @@ theorem restrictPath_apply (w : C(ℝ≥0, Vec d)) (t : Icc (0 : ℝ) T) :
     restrictPath T w t = w (t : ℝ).toNNReal := rfl
 
 /-- The step function with the values `w(t_j - t_n)`. -/
-@[expose] noncomputable def stepOfPath (T : ℝ) (n : ℕ) (w : C(ℝ≥0, Vec d)) : SkorokhodSpace T (Vec d) :=
+@[expose] noncomputable def stepOfPath (T : ℝ) (n : ℕ) (w : C(ℝ≥0, Vec d)) :
+    SkorokhodSpace T (Vec d) :=
   stepPath T n fun j ↦ w (clock j - clock n).toNNReal
 
 /-- The time `t_{m(n,t)} - t_n` lies at most `1/(n+1)` before `t`. -/
