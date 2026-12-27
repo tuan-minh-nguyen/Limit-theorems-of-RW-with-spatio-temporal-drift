@@ -13,6 +13,7 @@ public import RWSD.Linear.Defs
 public import RWSD.Linear.Joint
 public import RWSD.Linear.JordanExp
 public import RWSD.Linear.LogSum
+public import RWSD.Linear.Logarithm
 public import RWSD.Linear.Lyapunov
 public import RWSD.Linear.MainTheorem
 public import RWSD.Linear.Noise

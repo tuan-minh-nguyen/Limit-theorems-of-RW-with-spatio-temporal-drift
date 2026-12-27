@@ -1,14 +1,16 @@
 module
 
+public import RWSD.Linear.Logarithm
 public import RWSD.Linear.Spectrum
 
 /-! # The products `Φ(n) = ∏_{j=1}^{n-1} (I + A/j)`
 
 This file contains Lemma 3.1 of the manuscript. Let `A` be a real matrix whose eigenvalues have
-positive real parts, and set `Ψ(n) = n^(-A) Φ(n)`. All matrices in question commute, and
-`Ψ(n+1) = (1 + E_n) Ψ(n)` with `1 + E_n = (1 + 1/n)^(-A) (1 + A/n)` and `‖E_n‖ ≤ C / n²`.
-Therefore `Ψ(n)` converges with the rate `1/n`. The inverses satisfy a recursion of the same form,
-and hence the limit is invertible. The bounds for `Φ(n) Φ(k)⁻¹ = (n/k)^A Ψ(n) Ψ(k)⁻¹` follow from
+positive real parts, and set `Ψ(n) = n^(-A) Φ(n)`. As in the manuscript, all matrices in question
+commute, and for `n ≥ j₀ > 2 ‖A‖` we have equation (53),
+`Ψ(n) = Φ(j₀) exp{(∑_{j₀ ≤ j < n} 1/j - log n) A + ∑_{j₀ ≤ j < n} (log(I + A/j) - A/j)}`.
+The two terms in the exponent converge with errors of order `1/n`. Hence `Ψ(n)` converges to an
+invertible matrix with the same rate. The bounds for `Φ(n) Φ(k)⁻¹ = (n/k)^A Ψ(n) Ψ(k)⁻¹` follow from
 the growth of the powers of `A`. -/
 
 public section
@@ -18,107 +20,14 @@ open scoped Topology Matrix.Norms.L2Operator
 
 namespace RWSD
 
-/-! ### Estimates in a Banach algebra -/
+/-! ### Convergence with the rate `1/n` -/
 
-section Algebra
-
-variable {𝔸 : Type*} [NormedRing 𝔸] [CompleteSpace 𝔸]
-
-/-- The remainder of the first-order expansion of the exponential:
-`‖e^X - 1 - X‖ ≤ ‖X‖² e^{‖X‖}`. -/
-theorem norm_exp_sub_one_sub_self_le [NormedAlgebra ℝ 𝔸] (X : 𝔸) :
-    ‖NormedSpace.exp X - 1 - X‖ ≤ ‖X‖ ^ 2 * Real.exp ‖X‖ := by
-  have h1 : HasSum (fun j : ℕ ↦ ((j.factorial : ℝ)⁻¹ • X ^ j)) (NormedSpace.exp X) :=
-    NormedSpace.exp_series_hasSum_exp' (𝕂 := ℝ) X
-  have h2 := (hasSum_nat_add_iff' 2).2 h1
-  have h3 : HasSum (fun j : ℕ ↦ ‖X‖ ^ 2 * (‖X‖ ^ j / (j.factorial : ℝ)))
-      (‖X‖ ^ 2 * Real.exp ‖X‖) := by
-    rw [Real.exp_eq_exp_ℝ]
-    exact (NormedSpace.expSeries_div_hasSum_exp ‖X‖).mul_left _
-  have h4 := h2.norm_le_of_bounded h3 fun j ↦ by
-    rw [norm_smul, norm_inv, Real.norm_natCast]
-    have h5 : ‖X ^ (j + 2)‖ ≤ ‖X‖ ^ (j + 2) := norm_pow_le' X (by omega)
-    have h6 : (j.factorial : ℝ) ≤ ((j + 2).factorial : ℝ) := by
-      exact_mod_cast Nat.factorial_le (by omega)
-    have h7 : (0 : ℝ) < (j.factorial : ℝ) := by exact_mod_cast j.factorial_pos
-    calc ((j + 2).factorial : ℝ)⁻¹ * ‖X ^ (j + 2)‖
-        ≤ (j.factorial : ℝ)⁻¹ * ‖X‖ ^ (j + 2) := by gcongr
-      _ = ‖X‖ ^ 2 * (‖X‖ ^ j / (j.factorial : ℝ)) := by ring
-  simpa [Finset.sum_range_succ, sub_sub] using h4
-
-/-- `‖(1 + 1/n)^(-A) (1 + A/n) - 1‖ ≤ C / n²` for `n ≥ 1`. -/
-theorem exists_norm_exp_log_mul_sub_one_le [NormedAlgebra ℝ 𝔸] (A : 𝔸) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, 1 ≤ n →
-      ‖NormedSpace.exp ((-Real.log (1 + (n : ℝ)⁻¹)) • A) * (1 + (n : ℝ)⁻¹ • A) - 1‖ ≤
-        C / (n : ℝ) ^ 2 := by
-  refine ⟨‖A‖ + ‖A‖ ^ 2 + ‖A‖ ^ 2 * Real.exp ‖A‖ * (1 + ‖A‖), by positivity, fun n hn ↦ ?_⟩
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  set u : ℝ := (n : ℝ)⁻¹ with hu
-  have hu0 : 0 < u := by positivity
-  have hu1 : u ≤ 1 := inv_le_one_of_one_le₀ (by exact_mod_cast hn)
-  set l : ℝ := Real.log (1 + u) with hl
-  have hl0 : 0 ≤ l := Real.log_nonneg (by linarith)
-  have hl1 : l ≤ u := by
-    have := Real.log_le_sub_one_of_pos (show 0 < 1 + u by linarith)
-    linarith
-  have hl2 : u - l ≤ u ^ 2 := by
-    have h1 := Real.one_sub_inv_le_log_of_pos (show 0 < 1 + u by linarith)
-    have h2 : u - (1 - (1 + u)⁻¹) ≤ u ^ 2 := by
-      have h3 : u - (1 - (1 + u)⁻¹) = u ^ 2 * (1 + u)⁻¹ := by
-        field_simp
-        ring
-      rw [h3]
-      exact mul_le_of_le_one_right (by positivity) (inv_le_one_of_one_le₀ (by linarith))
-    linarith
-  set X : 𝔸 := (-l) • A with hX
-  have hX1 : ‖X‖ ≤ u * ‖A‖ := by
-    rw [hX, norm_smul, norm_neg, Real.norm_eq_abs, abs_of_nonneg hl0]
-    gcongr
-  have hX2 : ‖X‖ ≤ ‖A‖ := hX1.trans (mul_le_of_le_one_left (norm_nonneg _) hu1)
-  set r : 𝔸 := NormedSpace.exp X - 1 - X with hr
-  have hr1 : ‖r‖ ≤ u ^ 2 * (‖A‖ ^ 2 * Real.exp ‖A‖) := by
-    calc ‖r‖ ≤ ‖X‖ ^ 2 * Real.exp ‖X‖ := norm_exp_sub_one_sub_self_le X
-      _ ≤ (u * ‖A‖) ^ 2 * Real.exp ‖A‖ := by gcongr
-      _ = u ^ 2 * (‖A‖ ^ 2 * Real.exp ‖A‖) := by ring
-  have h1 : NormedSpace.exp X * (1 + u • A) - 1 =
-      (u - l) • A - (l * u) • (A * A) + (r + u • (r * A)) := by
-    have h2 : NormedSpace.exp X = 1 + X + r := by rw [hr]; abel
-    rw [h2, hX]
-    simp only [mul_add, add_mul, mul_one, one_mul, mul_smul_comm, smul_mul_assoc]
-    module
-  have h3 : ‖(u - l) • A‖ ≤ u ^ 2 * ‖A‖ := by
-    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (by linarith)]
-    gcongr
-  have h4 : ‖(l * u) • (A * A)‖ ≤ u ^ 2 * ‖A‖ ^ 2 := by
-    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-    calc l * u * ‖A * A‖ ≤ u * u * (‖A‖ * ‖A‖) := by
-          gcongr
-          exact norm_mul_le _ _
-      _ = u ^ 2 * ‖A‖ ^ 2 := by ring
-  have h5 : ‖r + u • (r * A)‖ ≤ u ^ 2 * (‖A‖ ^ 2 * Real.exp ‖A‖) * (1 + ‖A‖) := by
-    calc ‖r + u • (r * A)‖ ≤ ‖r‖ + ‖u • (r * A)‖ := norm_add_le _ _
-      _ ≤ ‖r‖ + 1 * (‖r‖ * ‖A‖) := by
-          rw [norm_smul, Real.norm_eq_abs, abs_of_pos hu0]
-          gcongr
-          exact norm_mul_le _ _
-      _ = ‖r‖ * (1 + ‖A‖) := by ring
-      _ ≤ _ := by gcongr
-  rw [h1]
-  calc ‖(u - l) • A - (l * u) • (A * A) + (r + u • (r * A))‖
-      ≤ u ^ 2 * ‖A‖ + u ^ 2 * ‖A‖ ^ 2 +
-        u ^ 2 * (‖A‖ ^ 2 * Real.exp ‖A‖) * (1 + ‖A‖) :=
-        (norm_add_le _ _).trans (add_le_add ((norm_sub_le _ _).trans (add_le_add h3 h4)) h5)
-    _ = (‖A‖ + ‖A‖ ^ 2 + ‖A‖ ^ 2 * Real.exp ‖A‖ * (1 + ‖A‖)) / (n : ℝ) ^ 2 := by
-        rw [hu]
-        field_simp
-
-/-- If `x_{n+1} = (1 + E_n) x_n` for `n ≥ 1`, where `‖E_n‖ ≤ C / n²`, then the sequence `x_n` is
-bounded and converges with the rate `1/n`. -/
-theorem exists_limit_of_recursion {x E : ℕ → 𝔸} {C : ℝ} (hC : 0 ≤ C)
-    (hE : ∀ n : ℕ, 1 ≤ n → ‖E n‖ ≤ C / (n : ℝ) ^ 2)
-    (hx : ∀ n : ℕ, 1 ≤ n → x (n + 1) = (1 + E n) * x n) :
-    ∃ y : 𝔸, ∃ D : ℝ, 0 ≤ D ∧ (∀ n : ℕ, 1 ≤ n → ‖x n‖ ≤ D) ∧
-      ∀ n : ℕ, 1 ≤ n → ‖x n - y‖ ≤ D / n := by
+/-- If `‖y_{n+1} - y_n‖ ≤ C / n²` for `n ≥ n₀ ≥ 1`, then `y_n` converges, and the error is at most
+`2C / n`. -/
+theorem exists_limit_of_norm_sub_le {E : Type*} [NormedAddCommGroup E] [CompleteSpace E]
+    {y : ℕ → E} {C : ℝ} (hC : 0 ≤ C) {n₀ : ℕ} (hn₀ : 1 ≤ n₀)
+    (h : ∀ n ≥ n₀, ‖y (n + 1) - y n‖ ≤ C / (n : ℝ) ^ 2) :
+    ∃ z : E, ∀ n ≥ n₀, ‖y n - z‖ ≤ 2 * C / n := by
   -- the telescoping bound for `1 / n²`
   have h1 : ∀ n : ℕ, 1 ≤ n → C / (n : ℝ) ^ 2 ≤ 2 * C * ((n : ℝ)⁻¹ - ((n + 1 : ℕ) : ℝ)⁻¹) := by
     intro n hn
@@ -131,124 +40,76 @@ theorem exists_limit_of_recursion {x E : ℕ → 𝔸} {C : ℝ} (hC : 0 ≤ C)
     have h3 : 0 ≤ C * (n - 1) / ((n : ℝ) ^ 2 * (n + 1)) :=
       div_nonneg (mul_nonneg hC (by linarith)) (by positivity)
     linarith
-  have h2 : ∀ n : ℕ, 1 ≤ n → ‖x n‖ ≤ ‖x 1‖ * Real.exp (2 * C * (1 - (n : ℝ)⁻¹)) := by
-    intro n hn
-    induction n, hn using Nat.le_induction with
-    | base => simp
-    | succ n hn ih =>
-      have h3 : ‖x (n + 1)‖ ≤ (1 + C / (n : ℝ) ^ 2) * ‖x n‖ := by
-        rw [hx n hn, add_mul, one_mul]
-        refine (norm_add_le _ _).trans ?_
-        rw [add_mul, one_mul]
-        gcongr
-        exact (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (hE n hn) (norm_nonneg _))
-      have h4 : 1 + C / (n : ℝ) ^ 2 ≤ Real.exp (C / (n : ℝ) ^ 2) := by
-        have := Real.add_one_le_exp (C / (n : ℝ) ^ 2)
-        linarith
-      calc ‖x (n + 1)‖ ≤ Real.exp (C / (n : ℝ) ^ 2) *
-            (‖x 1‖ * Real.exp (2 * C * (1 - (n : ℝ)⁻¹))) := by
-            refine h3.trans ?_
-            gcongr
-        _ = ‖x 1‖ * Real.exp (C / (n : ℝ) ^ 2 + 2 * C * (1 - (n : ℝ)⁻¹)) := by
-            rw [Real.exp_add]
-            ring
-        _ ≤ ‖x 1‖ * Real.exp (2 * C * (1 - ((n + 1 : ℕ) : ℝ)⁻¹)) := by
-            gcongr
-            linarith [h1 n hn]
-  set D : ℝ := ‖x 1‖ * Real.exp (2 * C) with hD
-  have hD0 : 0 ≤ D := by positivity
-  have h3 : ∀ n : ℕ, 1 ≤ n → ‖x n‖ ≤ D := by
-    intro n hn
-    refine (h2 n hn).trans ?_
-    have h4 : 0 ≤ 2 * C * (n : ℝ)⁻¹ := by positivity
-    refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (norm_nonneg _)
-    linarith
-  have h4 : ∀ n m : ℕ, 1 ≤ n → n ≤ m →
-      ‖x m - x n‖ ≤ 2 * C * D * ((n : ℝ)⁻¹ - (m : ℝ)⁻¹) := by
+  have h2 : ∀ n m : ℕ, n₀ ≤ n → n ≤ m →
+      ‖y m - y n‖ ≤ 2 * C * ((n : ℝ)⁻¹ - (m : ℝ)⁻¹) := by
     intro n m hn hnm
     induction m, hnm using Nat.le_induction with
     | base => simp
     | succ m hm ih =>
-      have hm1 : 1 ≤ m := hn.trans hm
-      have h5 : ‖x (m + 1) - x m‖ ≤ 2 * C * D * ((m : ℝ)⁻¹ - ((m + 1 : ℕ) : ℝ)⁻¹) := by
-        have h6 : x (m + 1) - x m = E m * x m := by
-          rw [hx m hm1, add_mul, one_mul, add_sub_cancel_left]
-        rw [h6]
-        calc ‖E m * x m‖ ≤ ‖E m‖ * ‖x m‖ := norm_mul_le _ _
-          _ ≤ (2 * C * ((m : ℝ)⁻¹ - ((m + 1 : ℕ) : ℝ)⁻¹)) * D :=
-              mul_le_mul ((hE m hm1).trans (h1 m hm1)) (h3 m hm1) (norm_nonneg _)
-                ((by positivity : (0 : ℝ) ≤ C / (m : ℝ) ^ 2).trans (h1 m hm1))
-          _ = _ := by ring
-      have h7 : x (m + 1) - x n = (x (m + 1) - x m) + (x m - x n) := by abel
-      rw [h7]
-      refine (norm_add_le _ _).trans ((add_le_add h5 ih).trans (le_of_eq ?_))
+      have h3 : y (m + 1) - y n = (y (m + 1) - y m) + (y m - y n) := by abel
+      rw [h3]
+      refine (norm_add_le _ _).trans ((add_le_add ((h m (hn.trans hm)).trans
+        (h1 m (hn₀.trans (hn.trans hm)))) ih).trans (le_of_eq ?_))
       ring
-  have h5 : ∀ n m : ℕ, 1 ≤ n → n ≤ m → ‖x m - x n‖ ≤ 2 * C * D / n := by
+  have h3 : ∀ n m : ℕ, n₀ ≤ n → n ≤ m → ‖y m - y n‖ ≤ 2 * C / n := by
     intro n m hn hnm
-    refine (h4 n m hn hnm).trans ?_
+    refine (h2 n m hn hnm).trans ?_
     rw [div_eq_mul_inv]
-    have h6 : (0 : ℝ) ≤ (m : ℝ)⁻¹ := by positivity
+    have : (0 : ℝ) ≤ (m : ℝ)⁻¹ := by positivity
     gcongr
     linarith
-  have h6 : CauchySeq x := by
-    refine cauchySeq_of_le_tendsto_0' (fun n : ℕ ↦ if n = 0 then ‖x 0‖ + D else 2 * C * D / n)
-      (fun n m hnm ↦ ?_) ?_
-    · rcases Nat.eq_zero_or_pos n with rfl | hn
-      · rw [if_pos rfl]
-        rcases Nat.eq_zero_or_pos m with rfl | hm
-        · rw [dist_self]
-          positivity
-        · rw [dist_eq_norm]
-          exact (norm_sub_le _ _).trans (add_le_add le_rfl (h3 m hm))
-      · rw [if_neg hn.ne', dist_comm, dist_eq_norm]
-        exact h5 n m hn hnm
-    · refine (tendsto_const_div_atTop_nhds_zero_nat (2 * C * D)).congr' ?_
-      filter_upwards [eventually_ge_atTop 1] with n hn
-      rw [if_neg (by omega)]
-  obtain ⟨y, hy⟩ := cauchySeq_tendsto_of_complete h6
-  refine ⟨y, D + 2 * C * D, by positivity, fun n hn ↦ (h3 n hn).trans ?_, fun n hn ↦ ?_⟩
-  · have : 0 ≤ 2 * C * D := by positivity
-    linarith
-  · have h7 : Tendsto (fun m ↦ ‖x m - x n‖) atTop (𝓝 ‖y - x n‖) :=
-      (hy.sub_const (x n)).norm
-    have h8 : ‖y - x n‖ ≤ 2 * C * D / n := by
-      refine le_of_tendsto h7 ?_
-      filter_upwards [eventually_ge_atTop n] with m hm using h5 n m hn hm
-    rw [norm_sub_rev]
-    refine h8.trans ?_
-    gcongr
-    linarith
+  have h4 : CauchySeq fun n ↦ y (n + n₀) := by
+    refine cauchySeq_of_le_tendsto_0' (fun n : ℕ ↦ 2 * C / ((n + n₀ : ℕ) : ℝ)) (fun n m hnm ↦ ?_) ?_
+    · rw [dist_comm, dist_eq_norm]
+      exact h3 _ _ (by omega) (by omega)
+    · exact (tendsto_add_atTop_iff_nat n₀).2 (tendsto_const_div_atTop_nhds_zero_nat (2 * C))
+  obtain ⟨z, hz⟩ := cauchySeq_tendsto_of_complete h4
+  refine ⟨z, fun n hn ↦ ?_⟩
+  have h5 : Tendsto (fun m ↦ ‖y (m + n₀) - y n‖) atTop (𝓝 ‖z - y n‖) := (hz.sub_const (y n)).norm
+  rw [norm_sub_rev]
+  refine le_of_tendsto h5 ?_
+  filter_upwards [eventually_ge_atTop n] with m hm using h3 n _ hn (by omega)
 
-/-- If `g_n` are units with `‖g_n - 1‖ ≤ C / n²`, then the inverses satisfy an estimate of the same
-form. -/
-theorem exists_norm_inverse_sub_one_le {g : ℕ → 𝔸} {C : ℝ}
-    (hg : ∀ n : ℕ, 1 ≤ n → IsUnit (g n))
-    (hC : ∀ n : ℕ, 1 ≤ n → ‖g n - 1‖ ≤ C / (n : ℝ) ^ 2) :
-    ∃ D : ℝ, 0 ≤ D ∧ ∀ n : ℕ, 1 ≤ n → ‖Ring.inverse (g n) - 1‖ ≤ D / (n : ℝ) ^ 2 := by
-  have h1 : Tendsto (fun n ↦ g n - 1) atTop (𝓝 0) := by
-    refine squeeze_zero_norm' (a := fun n : ℕ ↦ C / (n : ℝ) ^ 2) ?_ ?_
-    · filter_upwards [eventually_ge_atTop 1] with n hn using hC n hn
-    · exact Tendsto.const_div_atTop
-        ((tendsto_pow_atTop two_ne_zero).comp tendsto_natCast_atTop_atTop) C
-  have h2 : Tendsto g atTop (𝓝 ((1 : 𝔸ˣ) : 𝔸)) := by
-    simpa using h1.add_const (1 : 𝔸)
-  have h3 : Tendsto (fun n ↦ Ring.inverse (g n)) atTop (𝓝 (Ring.inverse ((1 : 𝔸ˣ) : 𝔸))) :=
-    (NormedRing.inverse_continuousAt (1 : 𝔸ˣ)).tendsto.comp h2
-  obtain ⟨M, hM⟩ := h3.norm.bddAbove_range
-  have hM1 : ∀ n, ‖Ring.inverse (g n)‖ ≤ M := fun n ↦ hM ⟨n, rfl⟩
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM1 0)
-  have hC0 : 0 ≤ C := by simpa using (norm_nonneg _).trans (hC 1 le_rfl)
-  refine ⟨M * C, by positivity, fun n hn ↦ ?_⟩
-  have h4 : Ring.inverse (g n) - 1 = Ring.inverse (g n) * (1 - g n) := by
-    rw [mul_sub, mul_one, Ring.inverse_mul_cancel _ (hg n hn)]
-  rw [h4]
-  calc ‖Ring.inverse (g n) * (1 - g n)‖ ≤ ‖Ring.inverse (g n)‖ * ‖1 - g n‖ := norm_mul_le _ _
-    _ ≤ M * (C / (n : ℝ) ^ 2) := by
-        rw [norm_sub_rev]
-        exact mul_le_mul (hM1 n) (hC n hn) (norm_nonneg _) hM0
-    _ = M * C / (n : ℝ) ^ 2 := by ring
+/-- `0 ≤ 1/n - log(1 + 1/n) ≤ 1/n²` for `n ≥ 1`. -/
+theorem inv_sub_log_mem_Icc {n : ℕ} (hn : 1 ≤ n) :
+    (n : ℝ)⁻¹ - (Real.log ((n + 1 : ℕ) : ℝ) - Real.log n) ∈ Set.Icc 0 (1 / (n : ℝ) ^ 2) := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have h0 : Real.log ((n + 1 : ℕ) : ℝ) - Real.log n = Real.log (1 + (n : ℝ)⁻¹) := by
+    rw [← Real.log_div (by positivity) hn0.ne']
+    congr 1
+    push_cast
+    field_simp
+  have h1 := Real.log_le_sub_one_of_pos (show 0 < 1 + (n : ℝ)⁻¹ by positivity)
+  have h2 := Real.one_sub_inv_le_log_of_pos (show 0 < 1 + (n : ℝ)⁻¹ by positivity)
+  have h3 : (n : ℝ)⁻¹ - (1 - (1 + (n : ℝ)⁻¹)⁻¹) ≤ 1 / (n : ℝ) ^ 2 := by
+    have h4 : (n : ℝ)⁻¹ - (1 - (1 + (n : ℝ)⁻¹)⁻¹) = 1 / (n : ℝ) ^ 2 * (1 + (n : ℝ)⁻¹)⁻¹ := by
+      field_simp
+      ring
+    rw [h4]
+    refine mul_le_of_le_one_right (by positivity) (inv_le_one_of_one_le₀ ?_)
+    linarith [inv_pos.2 hn0]
+  rw [h0]
+  constructor <;> linarith
 
-end Algebra
+/-- `‖exp(Z) - 1‖ ≤ ‖Z‖ e^{‖Z‖}`. -/
+theorem norm_exp_sub_one_le {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] [CompleteSpace 𝔸]
+    (Z : 𝔸) : ‖NormedSpace.exp Z - 1‖ ≤ ‖Z‖ * Real.exp ‖Z‖ := by
+  have h1 : HasSum (fun j : ℕ ↦ ((j.factorial : ℝ)⁻¹ • Z ^ j)) (NormedSpace.exp Z) :=
+    NormedSpace.exp_series_hasSum_exp' (𝕂 := ℝ) Z
+  have h2 := (hasSum_nat_add_iff' 1).2 h1
+  have h3 : HasSum (fun j : ℕ ↦ ‖Z‖ * (‖Z‖ ^ j / (j.factorial : ℝ))) (‖Z‖ * Real.exp ‖Z‖) := by
+    rw [Real.exp_eq_exp_ℝ]
+    exact (NormedSpace.expSeries_div_hasSum_exp ‖Z‖).mul_left _
+  have h4 := h2.norm_le_of_bounded h3 fun j ↦ by
+    rw [norm_smul, norm_inv, Real.norm_natCast]
+    have h5 : ‖Z ^ (j + 1)‖ ≤ ‖Z‖ ^ (j + 1) := norm_pow_le' Z (by omega)
+    have h6 : (j.factorial : ℝ) ≤ ((j + 1).factorial : ℝ) := by
+      exact_mod_cast Nat.factorial_le (by omega)
+    have h7 : (0 : ℝ) < (j.factorial : ℝ) := by exact_mod_cast j.factorial_pos
+    calc ((j + 1).factorial : ℝ)⁻¹ * ‖Z ^ (j + 1)‖
+        ≤ (j.factorial : ℝ)⁻¹ * ‖Z‖ ^ (j + 1) := by gcongr
+      _ = ‖Z‖ * (‖Z‖ ^ j / (j.factorial : ℝ)) := by ring
+  simpa using h4
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
@@ -351,69 +212,154 @@ theorem isUnit_scaledPhi {A : Matrix ι ι ℝ} (hA : ∀ z ∈ eigenvalues A, 0
     IsUnit (scaledPhi A n) :=
   (isUnit_natPow _ n).mul (isUnit_Phi hA n)
 
-/-- `Ψ(n+1) = (1 + 1/n)^(-A) (1 + A/n) Ψ(n)` for `n ≥ 1`. -/
-theorem scaledPhi_succ (A : Matrix ι ι ℝ) {n : ℕ} (hn : 1 ≤ n) :
-    scaledPhi A (n + 1) = NormedSpace.exp ((-Real.log (1 + (n : ℝ)⁻¹)) • A) *
-      (1 + (n : ℝ)⁻¹ • A) * scaledPhi A n := by
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  have h1 : natPow (n + 1) (-A) =
-      NormedSpace.exp ((-Real.log (1 + (n : ℝ)⁻¹)) • A) * natPow n (-A) := by
-    rw [natPow, natPow, smul_neg, smul_neg, ← neg_smul, ← neg_smul, ← exp_add_smul]
-    congr 2
-    have h2 : ((n + 1 : ℕ) : ℝ) = (1 + (n : ℝ)⁻¹) * n := by
-      push_cast
-      field_simp
-    rw [h2, Real.log_mul (by positivity) hn0.ne']
-    ring
-  have h2 : Commute (natPow n (-A)) (1 + (n : ℝ)⁻¹ • A) :=
-    (Commute.one_right _).add_right ((commute_natPow_neg A n).symm.smul_right _)
-  rw [scaledPhi, scaledPhi, Phi, h1, mul_assoc, ← mul_assoc (natPow n (-A)), h2.eq]
-  simp only [mul_assoc]
+/-- The exponent in equation (53) of the manuscript. -/
+@[expose] noncomputable def productExponent (A : Matrix ι ι ℝ) (j₀ n : ℕ) : Matrix ι ι ℝ :=
+  (∑ j ∈ Finset.Ico j₀ n, (j : ℝ)⁻¹ - Real.log n) • A +
+    ∑ j ∈ Finset.Ico j₀ n, (logOneAdd ((j : ℝ)⁻¹ • A) - (j : ℝ)⁻¹ • A)
 
-/-- The normalised products converge to an invertible matrix with the rate `1/n`, and the products
-and their inverses are bounded. -/
+/-- A matrix that commutes with `A` commutes with the exponent. -/
+theorem commute_productExponent {A Y : Matrix ι ι ℝ} (h : Commute Y A) (j₀ n : ℕ) :
+    Commute Y (productExponent A j₀ n) :=
+  (h.smul_right _).add_right (Commute.sum_right _ _ _ fun _ _ ↦
+    (commute_logOneAdd (h.smul_right _)).sub_right (h.smul_right _))
+
+/-- **Equation (53)** of the manuscript: if `j₀ ≥ 1` and `‖A/j‖ < 1` for `j ≥ j₀`, then
+`n^(-A) Φ(n) = Φ(j₀) exp{(∑_{j₀ ≤ j < n} 1/j - log n) A + ∑_{j₀ ≤ j < n} (log(I + A/j) - A/j)}`
+for `n ≥ j₀`. -/
+theorem scaledPhi_eq_mul_exp (A : Matrix ι ι ℝ) {j₀ n : ℕ}
+    (hj : ∀ j ≥ j₀, ‖(j : ℝ)⁻¹ • A‖ < 1) (hn : j₀ ≤ n) :
+    scaledPhi A n = Phi A j₀ * NormedSpace.exp (productExponent A j₀ n) := by
+  -- the factors commute, and their logarithms can be added
+  have hc : ∀ (Y : Matrix ι ι ℝ), Commute Y A → ∀ s : Finset ℕ,
+      Commute Y (∑ j ∈ s, logOneAdd ((j : ℝ)⁻¹ • A)) := fun Y hY s ↦
+    Commute.sum_right _ _ _ fun _ _ ↦ commute_logOneAdd (hY.smul_right _)
+  have h1 : Phi A n = Phi A j₀ *
+      NormedSpace.exp (∑ j ∈ Finset.Ico j₀ n, logOneAdd ((j : ℝ)⁻¹ • A)) := by
+    induction n, hn using Nat.le_induction with
+    | base => simp
+    | succ n hn ih =>
+      have h2 : Commute (logOneAdd ((n : ℝ)⁻¹ • A))
+          (∑ j ∈ Finset.Ico j₀ n, logOneAdd ((j : ℝ)⁻¹ • A)) :=
+        hc _ (commute_logOneAdd ((Commute.refl A).smul_right _)).symm _
+      have h3 : Commute (1 + (n : ℝ)⁻¹ • A) (Phi A j₀) :=
+        (Commute.one_left _).add_left ((commute_Phi A j₀).smul_left _)
+      rw [Phi, ih, Finset.sum_Ico_succ_top hn, add_comm (∑ j ∈ Finset.Ico j₀ n, _),
+        Matrix.exp_add_of_commute _ _ h2, exp_logOneAdd (hj n hn), ← mul_assoc, h3.eq, mul_assoc]
+  have h2 : productExponent A j₀ n = Real.log n • (-A) +
+      ∑ j ∈ Finset.Ico j₀ n, logOneAdd ((j : ℝ)⁻¹ • A) := by
+    rw [productExponent, Finset.sum_sub_distrib, ← Finset.sum_smul]
+    module
+  have h3 : Commute (Real.log n • (-A)) (∑ j ∈ Finset.Ico j₀ n, logOneAdd ((j : ℝ)⁻¹ • A)) :=
+    hc _ ((Commute.refl A).neg_left.smul_left _) _
+  rw [scaledPhi, h1, h2, Matrix.exp_add_of_commute _ _ h3, ← mul_assoc, ← mul_assoc, natPow,
+    (((commute_Phi A j₀).neg_left.smul_left (Real.log n)).exp_left).eq]
+
+/-- The exponent in equation (53) converges, with an error of order `1/n`. -/
+theorem exists_productExponent_limit (A : Matrix ι ι ℝ) {j₀ : ℕ} (hj₀ : 1 ≤ j₀)
+    (hj : ∀ j ≥ j₀, ‖(j : ℝ)⁻¹ • A‖ ≤ 1 / 2) :
+    ∃ Y : Matrix ι ι ℝ, ∃ C : ℝ, 0 ≤ C ∧
+      ∀ n ≥ j₀, ‖productExponent A j₀ n - Y‖ ≤ C / n := by
+  obtain ⟨Y, hY⟩ := exists_limit_of_norm_sub_le (y := productExponent A j₀) (C := ‖A‖ + ‖A‖ ^ 2)
+    (by positivity) hj₀ fun n hn ↦ by
+      have hn1 : 1 ≤ n := hj₀.trans hn
+      have h1 : productExponent A j₀ (n + 1) - productExponent A j₀ n =
+          ((n : ℝ)⁻¹ - (Real.log ((n + 1 : ℕ) : ℝ) - Real.log n)) • A +
+            (logOneAdd ((n : ℝ)⁻¹ • A) - (n : ℝ)⁻¹ • A) := by
+        rw [productExponent, productExponent, Finset.sum_Ico_succ_top hn,
+          Finset.sum_Ico_succ_top hn]
+        module
+      obtain ⟨h2, h3⟩ := inv_sub_log_mem_Icc hn1
+      rw [h1]
+      calc _ ≤ 1 / (n : ℝ) ^ 2 * ‖A‖ + ‖(n : ℝ)⁻¹ • A‖ ^ 2 := by
+            refine (norm_add_le _ _).trans (add_le_add ?_ (norm_logOneAdd_sub_le (hj n hn)))
+            rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg h2]
+            gcongr
+        _ = (‖A‖ + ‖A‖ ^ 2) / (n : ℝ) ^ 2 := by
+            rw [norm_smul, norm_inv, Real.norm_natCast]
+            ring
+  exact ⟨Y, 2 * (‖A‖ + ‖A‖ ^ 2), by positivity, hY⟩
+
+/-- **Equation (50)** of the manuscript: the normalised products converge to an invertible matrix,
+which commutes with `A`, with an error of order `1/n`. -/
+theorem exists_norm_scaledPhi_sub_le {A : Matrix ι ι ℝ} (hA : ∀ z ∈ eigenvalues A, 0 < z.re) :
+    ∃ Φ : Matrix ι ι ℝ, IsUnit Φ ∧ Commute A Φ ∧ ∃ C : ℝ, 0 ≤ C ∧
+      ∀ n : ℕ, 1 ≤ n → ‖scaledPhi A n - Φ‖ ≤ C / n := by
+  -- the choice of `j₀`
+  obtain ⟨j₀, hj₀, hj⟩ : ∃ j₀ : ℕ, 1 ≤ j₀ ∧ ∀ j ≥ j₀, ‖(j : ℝ)⁻¹ • A‖ ≤ 1 / 2 := by
+    refine ⟨max 1 ⌈2 * ‖A‖⌉₊, le_max_left _ _, fun j hj ↦ ?_⟩
+    have hj1 : (0 : ℝ) < j := by exact_mod_cast (le_max_left _ _).trans hj
+    have h1 : 2 * ‖A‖ ≤ j := Nat.ceil_le.1 ((le_max_right _ _).trans hj)
+    rw [norm_smul, norm_inv, Real.norm_natCast, inv_mul_le_iff₀ hj1]
+    linarith
+  obtain ⟨Y, C, hC0, hC⟩ := exists_productExponent_limit A hj₀ hj
+  have hAY : ∀ Z : Matrix ι ι ℝ, Commute Z A → Commute Z Y := fun Z hZ ↦ by
+    have h1 : Tendsto (productExponent A j₀) atTop (𝓝 Y) := by
+      rw [tendsto_iff_norm_sub_tendsto_zero]
+      exact squeeze_zero' (Eventually.of_forall fun n ↦ norm_nonneg _)
+        ((eventually_ge_atTop j₀).mono hC) (tendsto_const_div_atTop_nhds_zero_nat C)
+    exact tendsto_nhds_unique (tendsto_const_nhds.mul h1)
+      ((h1.mul tendsto_const_nhds).congr fun n ↦ (commute_productExponent hZ j₀ n).eq.symm)
+  -- the estimate for `n ≥ j₀`
+  set Φ : Matrix ι ι ℝ := Phi A j₀ * NormedSpace.exp Y with hΦ
+  have h1 : ∀ n ≥ j₀, ‖scaledPhi A n - Φ‖ ≤ ‖Φ‖ * (C * Real.exp C) / n := by
+    intro n hn
+    have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hj₀.trans hn
+    have h2 : Commute Y (productExponent A j₀ n - Y) :=
+      (commute_productExponent (hAY A (Commute.refl A)).symm j₀ n).sub_right (Commute.refl Y)
+    have h3 : scaledPhi A n - Φ = Φ * (NormedSpace.exp (productExponent A j₀ n - Y) - 1) := by
+      rw [scaledPhi_eq_mul_exp A (fun j hj' ↦ (hj j hj').trans_lt (by norm_num)) hn, mul_sub,
+        mul_one, hΦ, mul_assoc, ← Matrix.exp_add_of_commute _ _ h2, add_sub_cancel]
+    have h4 : ‖productExponent A j₀ n - Y‖ ≤ C := (hC n hn).trans (div_le_self hC0 hn1)
+    rw [h3]
+    calc _ ≤ ‖Φ‖ * (C / n * Real.exp C) := by
+          refine (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
+          refine (norm_exp_sub_one_le _).trans ?_
+          gcongr
+          exact hC n hn
+      _ = ‖Φ‖ * (C * Real.exp C) / n := by ring
+  -- the finitely many indices `n < j₀`
+  set D : ℝ := ∑ n ∈ Finset.range j₀, n * ‖scaledPhi A n - Φ‖ with hD
+  have hD0 : 0 ≤ D := Finset.sum_nonneg fun _ _ ↦ by positivity
+  have hexp : IsUnit (NormedSpace.exp Y) := Matrix.isUnit_exp _
+  refine ⟨Φ, (isUnit_Phi hA j₀).mul hexp, (commute_Phi A j₀).mul_right
+    (hAY A (Commute.refl A)).exp_right, ‖Φ‖ * (C * Real.exp C) + D, by positivity, fun n hn ↦ ?_⟩
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  rcases le_or_gt j₀ n with h2 | h2
+  · refine (h1 n h2).trans ?_
+    gcongr
+    linarith
+  · have h3 : (n : ℝ) * ‖scaledPhi A n - Φ‖ ≤ D :=
+      Finset.single_le_sum (f := fun n : ℕ ↦ (n : ℝ) * ‖scaledPhi A n - Φ‖)
+        (fun _ _ ↦ by positivity) (Finset.mem_range.2 h2)
+    rw [le_div_iff₀ hn0, mul_comm]
+    have h4 : 0 ≤ ‖Φ‖ * (C * Real.exp C) := by positivity
+    linarith
+
+/-- Equations (50) and (54) of the manuscript: the normalised products converge to an invertible
+matrix with the rate `1/n`, and the products and their inverses are bounded. -/
 theorem exists_scaledPhi_limit {A : Matrix ι ι ℝ} (hA : ∀ z ∈ eigenvalues A, 0 < z.re) :
     ∃ Φ : Matrix ι ι ℝ, IsUnit Φ ∧ Commute A Φ ∧ ∃ C : ℝ, 0 ≤ C ∧
       (∀ n : ℕ, 1 ≤ n → ‖scaledPhi A n‖ ≤ C) ∧
       (∀ n : ℕ, 1 ≤ n → ‖(scaledPhi A n)⁻¹‖ ≤ C) ∧
       ∀ n : ℕ, 1 ≤ n → ‖scaledPhi A n - Φ‖ ≤ C / n := by
-  set g : ℕ → Matrix ι ι ℝ := fun n ↦
-    NormedSpace.exp ((-Real.log (1 + (n : ℝ)⁻¹)) • A) * (1 + (n : ℝ)⁻¹ • A) with hg
-  have hgu : ∀ n, IsUnit (g n) := fun n ↦ (Matrix.isUnit_exp _).mul (isUnit_one_add_smul hA n)
-  have hgc : ∀ n k, Commute (g n) (scaledPhi A k) := fun n k ↦
-    ((commute_scaledPhi A k).smul_left _).exp_left.mul_left
-      ((Commute.one_left _).add_left ((commute_scaledPhi A k).smul_left _))
-  have hgs : ∀ n : ℕ, 1 ≤ n → scaledPhi A (n + 1) = g n * scaledPhi A n := fun n hn ↦
-    scaledPhi_succ A hn
-  obtain ⟨C, hC0, hC⟩ := exists_norm_exp_log_mul_sub_one_le A
-  obtain ⟨D, hD0, hD⟩ := exists_norm_inverse_sub_one_le (fun n _ ↦ hgu n) hC
-  obtain ⟨Φ, C₁, hC₁, hb₁, hl₁⟩ := exists_limit_of_recursion (x := scaledPhi A)
-    (E := fun n ↦ g n - 1) hC0 hC fun n hn ↦ by rw [add_sub_cancel, hgs n hn]
-  obtain ⟨Θ, C₂, hC₂, hb₂, hl₂⟩ := exists_limit_of_recursion (x := fun n ↦ (scaledPhi A n)⁻¹)
-    (E := fun n ↦ Ring.inverse (g n) - 1) hD0 hD fun n hn ↦ by
-      rw [add_sub_cancel, ← Matrix.nonsing_inv_eq_ringInverse, ← Matrix.mul_inv_rev,
-        ← (hgc n n).eq, hgs n hn]
-  have h0 : Tendsto (fun n : ℕ ↦ C₁ / (n : ℝ)) atTop (𝓝 0) :=
-    tendsto_const_div_atTop_nhds_zero_nat C₁
+  obtain ⟨Φ, hΦ, hAΦ, C, hC0, hC⟩ := exists_norm_scaledPhi_sub_le hA
   have h1 : Tendsto (scaledPhi A) atTop (𝓝 Φ) := by
     rw [tendsto_iff_norm_sub_tendsto_zero]
-    refine squeeze_zero' (Eventually.of_forall fun n ↦ norm_nonneg _) ?_ h0
-    filter_upwards [eventually_ge_atTop 1] with n hn using hl₁ n hn
-  have h2 : Tendsto (fun n ↦ (scaledPhi A n)⁻¹) atTop (𝓝 Θ) := by
-    rw [tendsto_iff_norm_sub_tendsto_zero]
-    refine squeeze_zero' (Eventually.of_forall fun n ↦ norm_nonneg _) ?_
-      (tendsto_const_div_atTop_nhds_zero_nat C₂)
-    filter_upwards [eventually_ge_atTop 1] with n hn using hl₂ n hn
-  have h3 : Φ * Θ = 1 := by
-    refine tendsto_nhds_unique (h1.mul h2) ?_
-    refine tendsto_const_nhds.congr fun n ↦ ?_
-    exact (Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).1
-      (isUnit_scaledPhi hA n))).symm
-  refine ⟨Φ, IsUnit.of_mul_eq_one Θ h3, ?_, C₁ + C₂, by positivity,
-    fun n hn ↦ (hb₁ n hn).trans (by linarith), fun n hn ↦ (hb₂ n hn).trans (by linarith),
-    fun n hn ↦ (hl₁ n hn).trans (by gcongr; linarith)⟩
-  exact tendsto_nhds_unique (tendsto_const_nhds.mul h1)
-    ((h1.mul tendsto_const_nhds).congr fun n ↦ (commute_scaledPhi A n).eq.symm)
+    exact squeeze_zero' (Eventually.of_forall fun n ↦ norm_nonneg _)
+      ((eventually_ge_atTop 1).mono hC) (tendsto_const_div_atTop_nhds_zero_nat C)
+  -- a convergent sequence is bounded, and the inverses converge to the inverse of the limit
+  have h2 : Tendsto (fun n ↦ (scaledPhi A n)⁻¹) atTop (𝓝 Φ⁻¹) := by
+    simp only [Matrix.nonsing_inv_eq_ringInverse]
+    obtain ⟨u, rfl⟩ := hΦ
+    exact (NormedRing.inverse_continuousAt u).tendsto.comp h1
+  obtain ⟨D₁, hD₁⟩ := h1.norm.bddAbove_range
+  obtain ⟨D₂, hD₂⟩ := h2.norm.bddAbove_range
+  refine ⟨Φ, hΦ, hAΦ, C + |D₁| + |D₂|, by positivity, fun n _ ↦ ?_, fun n _ ↦ ?_, fun n hn ↦ ?_⟩
+  · linarith [hD₁ ⟨n, rfl⟩, le_abs_self D₁, abs_nonneg D₂]
+  · linarith [hD₂ ⟨n, rfl⟩, le_abs_self D₂, abs_nonneg D₁]
+  · refine (hC n hn).trans ?_
+    gcongr
+    linarith [abs_nonneg D₁, abs_nonneg D₂]
 
 /-- `k^A n^(-A) Φ(n) Φ(k)⁻¹ = Ψ(n) Ψ(k)⁻¹`. -/
 theorem natPow_mul_Phi_mul_inv (A : Matrix ι ι ℝ) (n k : ℕ) :

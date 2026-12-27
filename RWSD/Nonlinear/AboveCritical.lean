@@ -2,7 +2,6 @@ module
 
 public import RWSD.Nonlinear.Growth
 public import RWSD.Probability.NormalizedMartingale
-public import Mathlib.Algebra.Order.Chebyshev
 
 /-! # Theorem 1.1(a): above the critical line
 
@@ -23,111 +22,78 @@ namespace RWSD
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} {d : ℕ} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {X : ℕ → Ω → Vec d} {hX : ∀ n, Measurable (X n)} {α β : ℝ} {Sig : Matrix (Fin d) (Fin d) ℝ}
 
-/-! ### Second moments of the walk -/
+/-! ### Moments of the walk -/
 
-/-- `sup_{n ≥ 1} 𝔼[‖X_n‖²] < ∞`. -/
-theorem MomentAssumption.exists_integral_sq_le (hm : MomentAssumption μ X)
-    (hX : ∀ n, Measurable (X n)) : ∃ K : ℝ, 0 ≤ K ∧ ∀ n ≥ 1, ∫ ω, ‖X n ω‖ ^ 2 ∂μ ≤ K := by
-  obtain ⟨p, hp, -, K, hK⟩ := hm.exists_eLpNorm_le
-  refine ⟨(K : ℝ) ^ 2, by positivity, fun n hn ↦ ?_⟩
-  have h2 := hm.memLp_two hX hn
-  have h1 : eLpNorm (X n) 2 μ ≤ K :=
-    (eLpNorm_le_eLpNorm_of_exponent_le hp.le (hX n).aestronglyMeasurable).trans (hK n hn)
-  have h3 := h2.eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top
-  have h0 : 0 ≤ ∫ ω, ‖X n ω‖ ^ 2 ∂μ := integral_nonneg fun _ ↦ by positivity
-  simp only [ENNReal.toReal_ofNat, Real.rpow_two] at h3
-  rw [h3, ← ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_le_ofReal_iff K.coe_nonneg] at h1
-  calc ∫ ω, ‖X n ω‖ ^ 2 ∂μ = ((∫ ω, ‖X n ω‖ ^ 2 ∂μ) ^ (2 : ℝ)⁻¹) ^ 2 := by
-        rw [← Real.rpow_two, ← Real.rpow_mul h0, inv_mul_cancel₀ two_ne_zero, Real.rpow_one]
-    _ ≤ (K : ℝ) ^ 2 := by gcongr
-
-/-- `𝔼[‖S_n‖²] ≤ K n²`. -/
-theorem MomentAssumption.exists_integral_walk_sq_le (hm : MomentAssumption μ X)
+omit [IsProbabilityMeasure μ] in
+/-- Equation (10) of the manuscript in terms of the norm of `L^p`: there are `p > 2` and `K` such
+that `𝔼[‖S_n‖^p]^(1/p) ≤ K n`. -/
+theorem MomentAssumption.exists_eLpNorm_walk_le (hm : MomentAssumption μ X)
     (hX : ∀ n, Measurable (X n)) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ n, ∫ ω, ‖walk X n ω‖ ^ 2 ∂μ ≤ K * (n : ℝ) ^ 2 := by
-  obtain ⟨K, hK0, hK⟩ := hm.exists_integral_sq_le hX
-  refine ⟨K, hK0, fun n ↦ ?_⟩
-  have hi : ∀ k ∈ Finset.Icc 1 n, Integrable (fun ω ↦ ‖X k ω‖ ^ 2) μ := fun k hk ↦
-    (hm.memLp_two hX (Finset.mem_Icc.1 hk).1).integrable_norm_pow two_ne_zero
-  calc ∫ ω, ‖walk X n ω‖ ^ 2 ∂μ ≤ ∫ ω, (n : ℝ) * ∑ k ∈ Finset.Icc 1 n, ‖X k ω‖ ^ 2 ∂μ := by
-        refine integral_mono ((hm.memLp_two_walk hX n).integrable_norm_pow two_ne_zero)
-          ((integrable_finsetSum _ hi).const_mul _) fun ω ↦ ?_
-        have h1 : ‖walk X n ω‖ ≤ ∑ k ∈ Finset.Icc 1 n, ‖X k ω‖ := norm_sum_le _ _
-        have h2 := sq_sum_le_card_mul_sum_sq (s := Finset.Icc 1 n) (f := fun k ↦ ‖X k ω‖)
-        rw [Nat.card_Icc, Nat.add_sub_cancel] at h2
-        exact (pow_le_pow_left₀ (norm_nonneg _) h1 2).trans h2
-    _ = (n : ℝ) * ∑ k ∈ Finset.Icc 1 n, ∫ ω, ‖X k ω‖ ^ 2 ∂μ := by
-        rw [integral_const_mul, integral_finsetSum _ hi]
-    _ ≤ (n : ℝ) * ∑ _k ∈ Finset.Icc 1 n, K := by
-        gcongr with k hk
-        exact hK k (Finset.mem_Icc.1 hk).1
-    _ = K * (n : ℝ) ^ 2 := by
-        rw [Finset.sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul]
-        ring
+    ∃ p : ℝ≥0∞, 2 < p ∧ ∃ K : ℝ≥0, ∀ n : ℕ, eLpNorm (walk X n) p μ ≤ K * n := by
+  obtain ⟨p, hp, -, K, hK⟩ := hm.exists_eLpNorm_le
+  refine ⟨p, hp, K, fun n ↦ ?_⟩
+  have h1 : walk X n = ∑ k ∈ Finset.Icc 1 n, X k := by
+    funext ω
+    rw [Finset.sum_apply]
+    rfl
+  rw [h1]
+  calc eLpNorm (∑ k ∈ Finset.Icc 1 n, X k) p μ ≤ ∑ k ∈ Finset.Icc 1 n, eLpNorm (X k) p μ :=
+        eLpNorm_sum_le (fun k _ ↦ (hX k).aestronglyMeasurable) (one_le_two.trans hp.le)
+    _ ≤ ∑ _k ∈ Finset.Icc 1 n, (K : ℝ≥0∞) :=
+        Finset.sum_le_sum fun k hk ↦ hK k (Finset.mem_Icc.1 hk).1
+    _ = K * n := by
+        rw [Finset.sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul, mul_comm]
 
 /-! ### The martingale differences -/
 
-/-- `𝔼[‖D_n‖²] ≤ C n^(2α - 2β)` for `n ≥ 1`. -/
+/-- `𝔼[‖D_n‖²] = n^(-2β) 𝔼[‖S_n‖^(2α)] ≤ C n^(2α - 2β)` for `n ≥ 1`, since `2α ≤ 2 < p` and
+`𝔼[‖S_n‖^(2α)] ≤ 𝔼[‖S_n‖^p]^(2α/p)`. -/
 theorem MomentAssumption.exists_integral_nonlinearDrift_sq_le (hm : MomentAssumption μ X)
     (hX : ∀ n, Measurable (X n)) (hα : 0 < α) (hα1 : α ≤ 1) (β : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, 1 ≤ n →
       Integrable (fun ω ↦ ‖nonlinearDrift α β X n ω‖ ^ 2) μ ∧
       ∫ ω, ‖nonlinearDrift α β X n ω‖ ^ 2 ∂μ ≤ C * (n : ℝ) ^ (2 * α - 2 * β) := by
-  obtain ⟨K, hK0, hK⟩ := hm.exists_integral_walk_sq_le hX
-  refine ⟨K + 1, by positivity, fun n hn ↦ ?_⟩
+  obtain ⟨p, hp, K, hK⟩ := hm.exists_eLpNorm_walk_le hX
+  refine ⟨(K : ℝ) ^ (2 * α), by positivity, fun n hn ↦ ?_⟩
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  have hSi := (hm.memLp_two_walk hX n).integrable_norm_pow two_ne_zero
-  -- `w^(2α) ≤ n^(2α-2) w² + n^(2α)`
-  have hle : ∀ ω, ‖nonlinearDrift α β X n ω‖ ^ 2 ≤ (n : ℝ) ^ (-(2 * β)) *
-      ((n : ℝ) ^ (2 * α - 2) * ‖walk X n ω‖ ^ 2 + (n : ℝ) ^ (2 * α)) := by
-    intro ω
-    have h1 : ‖nonlinearDrift α β X n ω‖ ^ 2 =
-        (n : ℝ) ^ (-(2 * β)) * ‖walk X n ω‖ ^ (2 * α) := by
-      rw [norm_nonlinearDrift hα, mul_pow, ← Real.rpow_neg hn0.le, ← Real.rpow_two,
-        ← Real.rpow_mul hn0.le, ← Real.rpow_two, ← Real.rpow_mul (norm_nonneg _)]
-      ring_nf
-    rw [h1]
-    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-    rcases le_total ‖walk X n ω‖ n with h2 | h2
-    · have h3 : ‖walk X n ω‖ ^ (2 * α) ≤ (n : ℝ) ^ (2 * α) :=
-        Real.rpow_le_rpow (norm_nonneg _) h2 (by linarith)
-      have h4 : 0 ≤ (n : ℝ) ^ (2 * α - 2) * ‖walk X n ω‖ ^ 2 := by positivity
-      linarith
-    · have h3 : 0 < ‖walk X n ω‖ := hn0.trans_le h2
-      have h4 : ‖walk X n ω‖ ^ (2 * α) = ‖walk X n ω‖ ^ (2 * α - 2) * ‖walk X n ω‖ ^ 2 := by
-        rw [← Real.rpow_two, ← Real.rpow_add h3]
-        ring_nf
-      have h5 : ‖walk X n ω‖ ^ (2 * α - 2) ≤ (n : ℝ) ^ (2 * α - 2) :=
-        Real.rpow_le_rpow_of_nonpos hn0 h2 (by linarith)
-      have h6 : 0 ≤ (n : ℝ) ^ (2 * α) := by positivity
-      rw [h4]
-      nlinarith [mul_le_mul_of_nonneg_right h5 (sq_nonneg ‖walk X n ω‖)]
-  have hdm : Measurable (nonlinearDrift α β X n) :=
-    Measurable.const_smul (M := ℝ) ((measurable_driftField α).comp (measurable_walk hX n)) _
-  have hbi : Integrable (fun ω ↦ (n : ℝ) ^ (-(2 * β)) *
-      ((n : ℝ) ^ (2 * α - 2) * ‖walk X n ω‖ ^ 2 + (n : ℝ) ^ (2 * α))) μ :=
-    ((hSi.const_mul _).add (integrable_const _)).const_mul _
-  have hi : Integrable (fun ω ↦ ‖nonlinearDrift α β X n ω‖ ^ 2) μ :=
-    hbi.mono' (hdm.norm.pow_const 2).aestronglyMeasurable (ae_of_all _ fun ω ↦ by
-      rw [Real.norm_of_nonneg (by positivity)]
-      exact hle ω)
-  refine ⟨hi, (integral_mono hi hbi hle).trans ?_⟩
-  rw [integral_const_mul, integral_add (hSi.const_mul _) (integrable_const _), integral_const_mul,
-    integral_const, probReal_univ, one_smul]
-  calc (n : ℝ) ^ (-(2 * β)) * ((n : ℝ) ^ (2 * α - 2) * ∫ ω, ‖walk X n ω‖ ^ 2 ∂μ + (n : ℝ) ^ (2 * α))
-      ≤ (n : ℝ) ^ (-(2 * β)) * ((n : ℝ) ^ (2 * α - 2) * (K * (n : ℝ) ^ 2) + (n : ℝ) ^ (2 * α)) := by
-        gcongr
-        exact hK n
-    _ = (K + 1) * ((n : ℝ) ^ (-(2 * β)) * (n : ℝ) ^ (2 * α)) := by
-        have h1 : (n : ℝ) ^ (2 * α - 2) * (n : ℝ) ^ 2 = (n : ℝ) ^ (2 * α) := by
-          rw [← Real.rpow_two, ← Real.rpow_add hn0]
-          ring_nf
-        calc _ = (n : ℝ) ^ (-(2 * β)) * (K * ((n : ℝ) ^ (2 * α - 2) * (n : ℝ) ^ 2)
-              + (n : ℝ) ^ (2 * α)) := by ring
-          _ = _ := by rw [h1]; ring
-    _ = (K + 1) * (n : ℝ) ^ (2 * α - 2 * β) := by
-        rw [← Real.rpow_add hn0]
-        ring_nf
+  have h2α : 0 < 2 * α := by linarith
+  have h1 : ∀ ω, ‖nonlinearDrift α β X n ω‖ ^ 2 =
+      (n : ℝ) ^ (-(2 * β)) * ‖walk X n ω‖ ^ (2 * α) := fun ω ↦ by
+    rw [norm_nonlinearDrift hα, mul_pow, ← Real.rpow_neg hn0.le, ← Real.rpow_two,
+      ← Real.rpow_mul hn0.le, ← Real.rpow_two, ← Real.rpow_mul (norm_nonneg _)]
+    ring_nf
+  -- the moment of order `2α`
+  set q : ℝ≥0∞ := ENNReal.ofReal (2 * α) with hq
+  have hqr : q.toReal = 2 * α := ENNReal.toReal_ofReal h2α.le
+  have hq0 : q ≠ 0 := by simpa [hq] using hα
+  have hq2 : q ≤ 2 := by
+    rw [hq, ← ENNReal.ofReal_ofNat]
+    exact ENNReal.ofReal_le_ofReal (by linarith)
+  have hmem : MemLp (walk X n) q μ := (hm.memLp_two_walk hX n).mono_exponent hq2
+  have hi : Integrable (fun ω ↦ ‖walk X n ω‖ ^ (2 * α)) μ := by
+    simpa only [hqr] using hmem.integrable_norm_rpow hq0 ENNReal.ofReal_ne_top
+  have h2 : ∫ ω, ‖walk X n ω‖ ^ (2 * α) ∂μ ≤ ((K : ℝ) * n) ^ (2 * α) := by
+    have h3 := (eLpNorm_le_eLpNorm_of_exponent_le (hq2.trans hp.le)
+      (measurable_walk hX n).aestronglyMeasurable).trans (hK n)
+    have h4 : (K : ℝ≥0∞) * n = ENNReal.ofReal (K * n) := by
+      rw [ENNReal.ofReal_mul K.coe_nonneg, ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_natCast]
+    rw [hmem.eLpNorm_eq_integral_rpow_norm hq0 ENNReal.ofReal_ne_top, hqr, h4,
+      ENNReal.ofReal_le_ofReal_iff (by positivity)] at h3
+    have h5 : 0 ≤ ∫ ω, ‖walk X n ω‖ ^ (2 * α) ∂μ := integral_nonneg fun _ ↦ by positivity
+    calc ∫ ω, ‖walk X n ω‖ ^ (2 * α) ∂μ =
+          ((∫ ω, ‖walk X n ω‖ ^ (2 * α) ∂μ) ^ (2 * α)⁻¹) ^ (2 * α) := by
+          rw [← Real.rpow_mul h5, inv_mul_cancel₀ h2α.ne', Real.rpow_one]
+      _ ≤ ((K : ℝ) * n) ^ (2 * α) := Real.rpow_le_rpow (by positivity) h3 h2α.le
+  simp only [h1]
+  refine ⟨hi.const_mul _, ?_⟩
+  rw [integral_const_mul]
+  calc (n : ℝ) ^ (-(2 * β)) * ∫ ω, ‖walk X n ω‖ ^ (2 * α) ∂μ
+      ≤ (n : ℝ) ^ (-(2 * β)) * ((K : ℝ) * n) ^ (2 * α) := by gcongr
+    _ = (K : ℝ) ^ (2 * α) * ((n : ℝ) ^ (-(2 * β)) * (n : ℝ) ^ (2 * α)) := by
+        rw [Real.mul_rpow K.coe_nonneg hn0.le]
+        ring
+    _ = (K : ℝ) ^ (2 * α) * (n : ℝ) ^ (2 * α - 2 * β) := by
+        rw [← Real.rpow_add hn0, neg_add_eq_sub]
 
 /-- If `α < β`, the conditional covariance matrices of the noise converge to `Sig` in `L¹`. -/
 theorem NonlinearAssumption.isNoise (hα : 0 < α) (hα1 : α ≤ 1) (hαβ : α < β)

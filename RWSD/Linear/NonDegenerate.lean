@@ -7,10 +7,10 @@ public import Mathlib.Probability.Moments.Variance
 /-! # Non-degeneracy of the limit in the supercritical case
 
 Let `M` be the limit in `L²` of the martingale `M_n = ∑_{k ≤ n} Φ(k)⁻¹ U_k`. We show that
-`𝔼[⟪u, M⟫] = 0` and `𝔼[⟪u, M⟫²] > 0` for every vector `u ≠ 0`. Since the martingale differences are
-orthogonal, `𝔼[⟪u, M_n⟫²] ≥ 𝔼[⟪u, Φ(k)⁻¹ U_k⟫²]` for all `n ≥ k`, and the right side is positive for
-large `k`, because the covariance matrices of `U_k` converge to the positive definite matrix `Sig`.
--/
+`𝔼[⟪u, M⟫] = 0` and `𝔼[⟪u, M⟫²] > 0` for every vector `u ≠ 0`. As in the manuscript,
+`𝔼[⟪u, M⟫²] = ∑_k 𝔼[⟪u, Φ(k)⁻¹ U_k⟫²]` by the orthogonality of the martingale differences, and the
+terms with a large index `k` are positive, because the covariance matrices of `U_k` converge to the
+positive definite matrix `Sig`. -/
 
 public section
 
@@ -121,21 +121,75 @@ theorem integral_inner_eq_zero_of_tendsto (hm : MomentAssumption μ X)
     exact ge_of_tendsto h2 (Eventually.of_forall hle)
   exact abs_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm h1 (by positivity)))
 
+omit [IsProbabilityMeasure μ] in
+/-- If `f_n → g` in `L²`, then `𝔼[f_n²] → 𝔼[g²]`. -/
+theorem tendsto_integral_sq_of_tendsto {f : ℕ → Ω → ℝ} {g : Ω → ℝ} (hf : ∀ n, MemLp (f n) 2 μ)
+    (hg : MemLp g 2 μ) (h : Tendsto (fun n ↦ ∫ ω, (f n ω - g ω) ^ 2 ∂μ) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ ∫ ω, f n ω ^ 2 ∂μ) atTop (𝓝 (∫ ω, g ω ^ 2 ∂μ)) := by
+  have h1 : ∀ {F : Ω → ℝ} (hF : MemLp F 2 μ), ‖hF.toLp F‖ ^ 2 = ∫ ω, F ω ^ 2 ∂μ := fun hF ↦ by
+    rw [← real_inner_self_eq_norm_sq, L2.inner_def]
+    refine integral_congr_ae ?_
+    filter_upwards [hF.coeFn_toLp] with ω hω
+    rw [hω, real_inner_self_eq_norm_sq, Real.norm_eq_abs, sq_abs]
+  have h2 : Tendsto (fun n ↦ ‖(hf n).toLp (f n) - hg.toLp g‖) atTop (𝓝 0) := by
+    have h3 : ∀ n, ‖(hf n).toLp (f n) - hg.toLp g‖ = √(∫ ω, (f n ω - g ω) ^ 2 ∂μ) := fun n ↦ by
+      rw [← MemLp.toLp_sub, ← Real.sqrt_sq (norm_nonneg _), h1 ((hf n).sub hg)]
+      rfl
+    simp only [h3]
+    simpa using h.sqrt
+  have h4 := ((tendsto_iff_norm_sub_tendsto_zero.2 h2).norm).pow 2
+  simpa only [h1] using h4
+
+/-- By the orthogonality of the martingale differences,
+`𝔼[⟪u, M⟫²] = ∑_{k ≥ 1} 𝔼[⟪u, Φ(k)⁻¹ U_k⟫²]`. -/
+theorem hasSum_integral_inner_sq_of_tendsto (hm : MomentAssumption μ X)
+    (h : LinearAssumption μ (history X hX) X A Sig) {M : Ω → Vec d} (hM2 : MemLp M 2 μ)
+    (hM : Tendsto (fun n ↦ ∫ ω, ‖linearMartingale A A 1 X n ω - M ω‖ ^ 2 ∂μ) atTop (𝓝 0))
+    (u : Vec d) :
+    HasSum (fun k ↦ ∫ ω, ⟪u, mulVec ((Phi A (k + 1))⁻¹ * 1)
+      (noise X (linearDrift A X) (k + 1) ω)⟫ ^ 2 ∂μ) (∫ ω, ⟪u, M ω⟫ ^ 2 ∂μ) := by
+  have hD := h.isDrift hm
+  have hMn : ∀ n, MemLp (linearMartingale A A 1 X n) 2 μ := fun n ↦
+    memLp_two_sum_mulVec (hD.memLp_two_noise hm) _ _
+  rw [hasSum_iff_tendsto_nat_of_nonneg fun _ ↦ integral_nonneg fun _ ↦ sq_nonneg _]
+  -- the convergence in `L²`
+  have h1 : Tendsto (fun n ↦ ∫ ω, ⟪u, linearMartingale A A 1 X n ω⟫ ^ 2 ∂μ) atTop
+      (𝓝 (∫ ω, ⟪u, M ω⟫ ^ 2 ∂μ)) := by
+    refine tendsto_integral_sq_of_tendsto (fun n ↦ (innerSL ℝ u).comp_memLp' (hMn n))
+      ((innerSL ℝ u).comp_memLp' hM2) ?_
+    have h2 := hM.const_mul (‖u‖ ^ 2)
+    rw [mul_zero] at h2
+    refine squeeze_zero (fun n ↦ integral_nonneg fun _ ↦ sq_nonneg _) (fun n ↦ ?_) h2
+    rw [← integral_const_mul]
+    have h3 : MemLp (fun ω ↦ ⟪u, linearMartingale A A 1 X n ω - M ω⟫) 2 μ :=
+      (innerSL ℝ u).comp_memLp' ((hMn n).sub hM2)
+    simp only [← inner_sub_right]
+    refine integral_mono h3.integrable_sq
+      ((((hMn n).sub hM2).integrable_norm_pow two_ne_zero).const_mul _) fun ω ↦ ?_
+    have h4 := pow_le_pow_left₀ (abs_nonneg _)
+      (abs_real_inner_le_norm u (linearMartingale A A 1 X n ω - M ω)) 2
+    rwa [sq_abs, mul_pow] at h4
+  -- the orthogonality of the martingale differences
+  refine h1.congr fun n ↦ ?_
+  have hdiff := (hD.isMartingaleDiff_mulVec hm fun k ↦ (Phi A k)⁻¹ * 1).inner_left u
+  have h2 := hdiff.integral_norm_sq_sum 0 n
+  rw [zero_add] at h2
+  have h3 : ∀ ω, ⟪u, linearMartingale A A 1 X n ω⟫ ^ 2 = ‖∑ k ∈ Finset.Ico 1 (n + 1),
+      ⟪u, mulVec ((Phi A k)⁻¹ * 1) (noise X (linearDrift A X) k ω)⟫‖ ^ 2 := fun ω ↦ by
+    rw [linearMartingale, inner_sum, Real.norm_eq_abs, sq_abs]
+    rfl
+  simp only [h3]
+  rw [h2, Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [add_comm 1 k]
+  simp only [Real.norm_eq_abs, sq_abs]
+
 /-- `𝔼[⟪u, M⟫²] > 0` for `u ≠ 0`. -/
 theorem integral_inner_sq_pos_of_tendsto (hm : MomentAssumption μ X)
     (h : LinearAssumption μ (history X hX) X A Sig) {M : Ω → Vec d} (hM2 : MemLp M 2 μ)
     (hM : Tendsto (fun n ↦ ∫ ω, ‖linearMartingale A A 1 X n ω - M ω‖ ^ 2 ∂μ) atTop (𝓝 0))
     {u : Vec d} (hu : u ≠ 0) : 0 < ∫ ω, ⟪u, M ω⟫ ^ 2 ∂μ := by
-  have hD := h.isDrift hm
-  have hMn : ∀ n, MemLp (linearMartingale A A 1 X n) 2 μ := fun n ↦
-    memLp_two_sum_mulVec (hD.memLp_two_noise hm) _ _
-  have huM : MemLp (fun ω ↦ ⟪u, M ω⟫) 2 μ := (innerSL ℝ u).comp_memLp' hM2
-  refine lt_of_le_of_ne (integral_nonneg fun _ ↦ sq_nonneg _) fun h0 ↦ ?_
-  have h1 : ∀ᵐ ω ∂μ, ⟪u, M ω⟫ = 0 := by
-    have h2 := (integral_eq_zero_iff_of_nonneg (fun _ ↦ sq_nonneg _) huM.integrable_sq).1 h0.symm
-    filter_upwards [h2] with ω hω
-    exact pow_eq_zero_iff two_ne_zero |>.1 hω
-  -- a lower bound for the second moments of the martingale
+  -- a lower bound for the covariance matrices with a large index
   obtain ⟨c, hc, hck⟩ := (h.isNoise hm).exists_eventually_le_integral_inner_sq h.posDef
   obtain ⟨k, hk⟩ := hck.exists
   set w : Vec d := mulVec ((Phi A (k + 1))⁻¹ * 1).transpose u with hw
@@ -151,42 +205,13 @@ theorem integral_inner_sq_pos_of_tendsto (hm : MomentAssumption μ X)
     rw [EuclideanSpace.inner_eq_star_dotProduct, EuclideanSpace.inner_eq_star_dotProduct]
     simp only [mulVec_ofLp, star_trivial]
     rw [dotProduct_comm, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, dotProduct_comm]
-  have hdiff := (hD.isMartingaleDiff_mulVec hm fun k ↦ (Phi A k)⁻¹ * 1).inner_left u
-  have hlow : ∀ n ≥ k + 1, c * ‖w‖ ^ 2 ≤ ∫ ω, ⟪u, linearMartingale A A 1 X n ω⟫ ^ 2 ∂μ := by
-    intro n hn
-    have h2 := hdiff.integral_norm_sq_sum 0 n
-    rw [zero_add] at h2
-    have h3 : ∀ ω, ⟪u, linearMartingale A A 1 X n ω⟫ ^ 2 = ‖∑ k ∈ Finset.Ico 1 (n + 1),
-        ⟪u, mulVec ((Phi A k)⁻¹ * 1) (noise X (linearDrift A X) k ω)⟫‖ ^ 2 := fun ω ↦ by
-      rw [linearMartingale, inner_sum, Real.norm_eq_abs, sq_abs]
-      rfl
-    simp only [h3]
-    rw [h2]
-    refine le_trans ?_ (Finset.single_le_sum (f := fun k ↦ ∫ ω, ‖⟪u, mulVec ((Phi A k)⁻¹ * 1)
-      (noise X (linearDrift A X) k ω)⟫‖ ^ 2 ∂μ) (fun _ _ ↦ integral_nonneg fun _ ↦ by positivity)
-        (Finset.mem_Ico.2 ⟨Nat.le_add_left 1 k, Nat.lt_succ_of_le hn⟩))
-    simp only [hinner, Real.norm_eq_abs, sq_abs]
-    exact hk w
-  -- the second moments of the martingale tend to zero
-  have hup : ∀ n, ∫ ω, ⟪u, linearMartingale A A 1 X n ω⟫ ^ 2 ∂μ ≤
-      ‖u‖ ^ 2 * ∫ ω, ‖linearMartingale A A 1 X n ω - M ω‖ ^ 2 ∂μ := fun n ↦ by
-    rw [← integral_const_mul]
-    refine integral_mono_ae ((innerSL ℝ u).comp_memLp' (hMn n)).integrable_sq
-      ((((hMn n).sub hM2).integrable_norm_pow two_ne_zero).const_mul _) ?_
-    filter_upwards [h1] with ω hω
-    have h2 : ⟪u, linearMartingale A A 1 X n ω⟫ = ⟪u, linearMartingale A A 1 X n ω - M ω⟫ := by
-      rw [inner_sub_right, hω, sub_zero]
-    have h3 := pow_le_pow_left₀ (abs_nonneg _)
-      (abs_real_inner_le_norm u (linearMartingale A A 1 X n ω - M ω)) 2
-    rw [sq_abs, mul_pow, ← h2] at h3
-    exact h3
-  have h2 := hM.const_mul (‖u‖ ^ 2)
-  rw [mul_zero] at h2
-  have h3 : c * ‖w‖ ^ 2 ≤ 0 := ge_of_tendsto h2
-    ((eventually_ge_atTop (k + 1)).mono fun n hn ↦ (hlow n hn).trans (hup n))
-  have h4 : 0 < c * ‖w‖ ^ 2 := by
-    have := norm_pos_iff.2 hw0
-    positivity
-  linarith
+  -- the term with the index `k` of the series
+  have h1 := le_hasSum (hasSum_integral_inner_sq_of_tendsto hm h hM2 hM u) k
+    fun _ _ ↦ integral_nonneg fun _ ↦ sq_nonneg _
+  simp only [hinner] at h1
+  have h2 := norm_pos_iff.2 hw0
+  calc 0 < c * ‖w‖ ^ 2 := by positivity
+    _ ≤ _ := hk w
+    _ ≤ _ := h1
 
 end RWSD
