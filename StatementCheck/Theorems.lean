@@ -19,7 +19,7 @@ distribution to the law `γ` as `n → ∞`. -/
 public section
 
 open Filter Matrix MeasureTheory ProbabilityTheory RWSD
-open scoped ComplexConjugate ENNReal NNReal Nat Topology RealInnerProductSpace
+open scoped ComplexConjugate ENNReal Kronecker NNReal Nat Topology RealInnerProductSpace
 open scoped Matrix.Norms.L2Operator
 
 namespace StatementCheck
@@ -348,6 +348,26 @@ theorem theorem_1_2_b
     ⟨lmin_pos, lmax_lt, posDef, drift, ℰ, ℰ_measurable, covariance, ℰ_tendsto⟩ supercritical
   exact ⟨W, h1, h2, h3, h4, h5, Ξ, fun Ξ' ↦ ⟨h8 Ξ', fun h ↦ h ▸ h7⟩, h6, h9⟩
 
+/-- The formula `vec(Ξ) = (I ⊗ B + B ⊗ I)⁻¹ vec(Sig)` with `B = I/2 - A` for the solution of the
+Lyapunov equation, which follows Theorem 1.2 in the paper. Here `vec` stacks the columns of a
+matrix. -/
+theorem vec_lyapunov_solution {d : ℕ} (A Sig : Matrix (Fin d) (Fin d) ℝ) (lmin lmax : ℝ)
+    (lmin_def : IsLeast (Complex.re '' spectrum ℂ (A.map (algebraMap ℝ ℂ))) lmin)
+    (lmax_def : IsGreatest (Complex.re '' spectrum ℂ (A.map (algebraMap ℝ ℂ))) lmax)
+    (sub_or_super : lmax < 1 / 2 ∨ 1 / 2 < lmin)
+    (B : Matrix (Fin d) (Fin d) ℝ) (B_def : B = (1 / 2 : ℝ) • 1 - A) :
+    IsUnit (1 ⊗ₖ B + B ⊗ₖ 1) ∧ ∀ Ξ : Matrix (Fin d) (Fin d) ℝ,
+      ((1 / 2 : ℝ) • 1 - A) * Ξ + Ξ * ((1 / 2 : ℝ) • 1 - Aᵀ) = Sig →
+        vec Ξ = (1 ⊗ₖ B + B ⊗ₖ 1)⁻¹ *ᵥ vec Sig := by
+  subst B_def
+  obtain rfl := lambdaMin_eq lmin_def
+  obtain rfl := lambdaMax_eq lmax_def
+  have h0 : ∀ Δ : Matrix (Fin d) (Fin d) ℝ, lyapunov A Δ = 0 → Δ = 0 := fun Δ hΔ ↦
+    sub_or_super.elim (fun h ↦ eq_zero_of_lyapunov_eq_zero_of_re_lt (re_lt_of_lambdaMax_lt h) hΔ)
+      fun h ↦ eq_zero_of_lyapunov_eq_zero_of_lt_re (lt_re_of_lt_lambdaMin h) hΔ
+  obtain ⟨h1, h2⟩ := vec_eq_inv_mulVec_of_lyapunov h0
+  exact ⟨h1, fun Ξ hΞ ↦ h2 Ξ Sig hΞ⟩
+
 /-- The matrix `𝒱` of Theorem 1.2(c) in the library. -/
 theorem jordanCov_eq {d : ℕ} {K V : Matrix (Fin d) (Fin d) ℂ} {last : Fin d}
     (last_def : (last : ℕ) + 1 = d) (V_def : ∀ i j : Fin d, V i j =
@@ -392,8 +412,9 @@ theorem coIndex_add_half {k : ℕ} (i : Fin k) :
   linarith
 
 /-- **Theorem 1.2(c)** of the paper: the critical case. The matrices `D n` are complex in general,
-and `N(0, Q V Q*)` is the law of a centred Gaussian vector `Z` in `ℂ^d` with
-`𝔼[Z Z*] = Q V Q*`. -/
+and `N(0, Q V Q*)` is the law of a centred Gaussian vector `Z` in `ℂ^d` with `𝔼[Z Z*] = Q V Q*`. If
+the vectors are not real, then this does not determine the law of `Z`. Therefore we also give the
+matrix `𝔼[Z Zᵀ] = Q V' Qᵀ`, which does not occur in the paper. -/
 theorem theorem_1_2_c
     -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`
     {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}
@@ -426,10 +447,16 @@ theorem theorem_1_2_c
     (last : Fin d) (last_def : (last : ℕ) + 1 = d) (V : Matrix (Fin d) (Fin d) ℂ)
     (V_def : ∀ i j : Fin d, V i j = (-1) ^ ((i + 1 : ℕ) + (j + 1)) /
       ((d - (i + 1))! * (d - (j + 1))! * (2 * d - ((i : ℕ) + 1) - ((j : ℕ) + 1) + 1)) *
-        (Q⁻¹ * Sig.map (algebraMap ℝ ℂ) * Q⁻¹ᴴ) last last) :
+        (Q⁻¹ * Sig.map (algebraMap ℝ ℂ) * Q⁻¹ᴴ) last last)
+    -- the matrix `𝒱'`, which is defined like `𝒱` with `(Q⁻¹)ᵀ` instead of `(Q⁻¹)*`
+    (V' : Matrix (Fin d) (Fin d) ℂ)
+    (V'_def : ∀ i j : Fin d, V' i j = (-1) ^ ((i + 1 : ℕ) + (j + 1)) /
+      ((d - (i + 1))! * (d - (j + 1))! * (2 * d - ((i : ℕ) + 1) - ((j : ℕ) + 1) + 1)) *
+        (Q⁻¹ * Sig.map (algebraMap ℝ ℂ) * Q⁻¹ᵀ) last last) :
     -- `D_n⁻¹ n^(-A) S_n` converges in distribution to `γ = N(0, Q V Q*)`
     ∃ (γ : Measure (EuclideanSpace ℂ (Fin d))) (_ : IsProbabilityMeasure γ),
       IsGaussian γ ∧ ∫ z, z ∂γ = 0 ∧ (∀ i j, ∫ z, z i * conj (z j) ∂γ = (Q * V * Qᴴ) i j) ∧
+      (∀ i j, ∫ z, z i * z j ∂γ = (Q * V' * Qᵀ) i j) ∧
       TendstoInDistribution (fun (n : ℕ) ω ↦ WithLp.toLp 2 (((D n)⁻¹ *
         (NormedSpace.exp (Real.log n • (-A))).map (algebraMap ℝ ℂ)) *ᵥ fun j ↦ (S n ω j : ℂ)))
         atTop id (fun _ ↦ P) γ := by
@@ -444,8 +471,9 @@ theorem theorem_1_2_c
     jordan (D := D) fun n ↦ by
       rw [D_def, jordanScale]
       simp only [coIndex_add_half]
-  refine ⟨γ, hγ, h1.isGaussian, h1.integral_eq_zero, fun i j ↦ ?_, h2⟩
-  rw [h1.covariance, jordanCov_eq last_def V_def]
+  refine ⟨γ, hγ, h1.isGaussian, h1.integral_eq_zero, fun i j ↦ ?_, fun i j ↦ ?_, h2⟩
+  · rw [h1.covariance, jordanCov_eq last_def V_def]
+  · rw [h1.pseudoCovariance, jordanCov_eq last_def V'_def]
 
 /-- **Theorem 1.2(c)** of the paper in the case that the matrices `D n` are real. -/
 theorem theorem_1_2_c_real
@@ -502,17 +530,17 @@ theorem theorem_1_2_c_real
 /-! ### Theorem 1.3 -/
 
 /-- The matrix `𝒱` of Theorem 1.3 in the library. -/
-theorem criticalMatrix_eq {R : ℕ} {m : Fin R → ℕ} {lam : Fin R → ℂ}
+theorem criticalMatrix_eq {R : ℕ} {m : Fin R → ℕ} {lam lam' : Fin R → ℂ}
     {T V : Matrix (Σ r, Fin (m r)) (Σ r, Fin (m r)) ℂ}
     (V_def : ∀ r s (i last_r : Fin (m r)) (j last_s : Fin (m s)), (last_r : ℕ) + 1 = m r →
-      (last_s : ℕ) + 1 = m s → lam r = lam s →
+      (last_s : ℕ) + 1 = m s → lam r = lam' s →
         V ⟨r, i⟩ ⟨s, j⟩ = (-1) ^ (m r + m s - (i + 1) - (j + 1)) /
           ((m r - (i + 1))! * (m s - (j + 1))! *
             (m r + m s - ((i : ℕ) + 1) - ((j : ℕ) + 1) + 1)) * T ⟨r, last_r⟩ ⟨s, last_s⟩)
-    (V_zero : ∀ r s (i : Fin (m r)) (j : Fin (m s)), lam r ≠ lam s → V ⟨r, i⟩ ⟨s, j⟩ = 0) :
-    V = criticalMatrix m lam lam T := by
+    (V_zero : ∀ r s (i : Fin (m r)) (j : Fin (m s)), lam r ≠ lam' s → V ⟨r, i⟩ ⟨s, j⟩ = 0) :
+    V = criticalMatrix m lam lam' T := by
   ext ⟨r, i⟩ ⟨s, j⟩
-  by_cases h : lam r = lam s
+  by_cases h : lam r = lam' s
   · have h1 : ∀ {k : ℕ} (i : Fin k), (blockLast i : ℕ) + 1 = k := fun {k} i ↦ by
       have := i.isLt
       simp only [blockLast]
@@ -566,7 +594,8 @@ theorem isCriticalJordanForm {R : ℕ} {m : Fin R → ℕ} {lam : Fin R → ℂ}
 
 /-- **Theorem 1.3** of the paper. The matrices `D n` are complex in general, and the limit is the
 law of a centred Gaussian vector `(Zs, Zc, Zu)` with values in `ℝ^s × ℂ^c × ℝ^u` whose covariance
-matrix is `diag(Ξs, Q V Q*, Ξu)`. -/
+matrix is `diag(Ξs, Q V Q*, Ξu)`. As in Theorem 1.2(c) we also give the matrix
+`𝔼[Zc Zcᵀ] = Q V' Qᵀ`. -/
 theorem theorem_1_3
     -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`
     {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}
@@ -631,7 +660,19 @@ theorem theorem_1_3
         V ⟨r, i⟩ ⟨s, j⟩ = (-1) ^ (m r + m s - (i + 1) - (j + 1)) /
           ((m r - (i + 1))! * (m s - (j + 1))! *
             (m r + m s - ((i : ℕ) + 1) - ((j : ℕ) + 1) + 1)) * T ⟨r, last_r⟩ ⟨s, last_s⟩)
-    (V_zero : ∀ r s (i : Fin (m r)) (j : Fin (m s)), lam r ≠ lam s → V ⟨r, i⟩ ⟨s, j⟩ = 0) :
+    (V_zero : ∀ r s (i : Fin (m r)) (j : Fin (m s)), lam r ≠ lam s → V ⟨r, i⟩ ⟨s, j⟩ = 0)
+    -- the matrices `Σ̃'` and `𝒱'`, which are defined like `Σ̃` and `𝒱` with `(Q⁻¹)ᵀ` instead of
+    -- `(Q⁻¹)*` and with the conjugate of `lam s` instead of `lam s`
+    (T' : Matrix (Σ r, Fin (m r)) (Σ r, Fin (m r)) ℂ)
+    (T'_def : T' = Q⁻¹ * (Bc * Pc * Sig * Pcᵀ * Bcᵀ).map (algebraMap ℝ ℂ) * Q⁻¹ᵀ)
+    (V' : Matrix (Σ r, Fin (m r)) (Σ r, Fin (m r)) ℂ)
+    (V'_def : ∀ r s (i last_r : Fin (m r)) (j last_s : Fin (m s)), (last_r : ℕ) + 1 = m r →
+      (last_s : ℕ) + 1 = m s → lam r = conj (lam s) →
+        V' ⟨r, i⟩ ⟨s, j⟩ = (-1) ^ (m r + m s - (i + 1) - (j + 1)) /
+          ((m r - (i + 1))! * (m s - (j + 1))! *
+            (m r + m s - ((i : ℕ) + 1) - ((j : ℕ) + 1) + 1)) * T' ⟨r, last_r⟩ ⟨s, last_s⟩)
+    (V'_zero : ∀ r s (i : Fin (m r)) (j : Fin (m s)), lam r ≠ conj (lam s) →
+      V' ⟨r, i⟩ ⟨s, j⟩ = 0) :
     ∃ (Wu : Ω → EuclideanSpace ℝ (Fin d)) (Ξs : Matrix ιs ιs ℝ) (Ξu : Matrix ιu ιu ℝ)
       (γ : Measure (EuclideanSpace ℝ ιs × EuclideanSpace ℂ (Σ r, Fin (m r)) × EuclideanSpace ℝ ιu))
       (_ : IsProbabilityMeasure γ),
@@ -648,6 +689,7 @@ theorem theorem_1_3
       IsGaussian γ ∧ ∫ z, z ∂γ = 0 ∧
       (∀ i j, ∫ z, z.1 i * z.1 j ∂γ = Ξs i j) ∧
       (∀ i j, ∫ z, z.2.1 i * conj (z.2.1 j) ∂γ = (Q * V * Qᴴ) i j) ∧
+      (∀ i j, ∫ z, z.2.1 i * z.2.1 j ∂γ = (Q * V' * Qᵀ) i j) ∧
       (∀ i j, ∫ z, z.2.2 i * z.2.2 j ∂γ = Ξu i j) ∧
       (∀ i j, ∫ z, (z.1 i : ℂ) * z.2.1 j ∂γ = 0) ∧ (∀ i j, ∫ z, z.1 i * z.2.2 j ∂γ = 0) ∧
       (∀ i j, ∫ z, z.2.1 i * (z.2.2 j : ℂ) ∂γ = 0) ∧
@@ -669,9 +711,9 @@ theorem theorem_1_3
   obtain rfl : Bs = basisMatrix bs := Matrix.ext Bs_def
   obtain rfl : Bc = basisMatrix bc := Matrix.ext Bc_def
   obtain rfl : Bu = basisMatrix bu := Matrix.ext Bu_def
-  subst As_def Ac_def Au_def T_def
+  subst As_def Ac_def Au_def T_def T'_def
   have hJ := isCriticalJordanForm lam_re N_def Q_isUnit jordan
-  obtain ⟨W, Ξs, Ξu, γ, hγ, h1, -, h2, h3, h4, h5, h6, h7, -, h8⟩ :=
+  obtain ⟨W, Ξs, Ξu, γ, hγ, h1, -, h2, h3, h4, h5, h6, h7, h9, h8⟩ :=
     exists_tendstoInDistribution_spectral_complex (hX := X_measurable)
       (momentAssumption mean moment)
       ⟨lmin_pos, lmax_lt, posDef, drift, ℰ, ℰ_measurable, covariance, ℰ_tendsto⟩
@@ -680,8 +722,10 @@ theorem theorem_1_3
         simp only [coIndex_add_half]
   rw [mul_mul_transpose_eq] at h3 h4 h5 h6 h7
   rw [← criticalMatrix_eq V_def V_zero] at h7
+  rw [mul_mul_transpose_eq, ← criticalMatrix_eq V'_def V'_zero] at h9
   refine ⟨W, Ξs, Ξu, γ, hγ, h1, h2, fun Ξ ↦ ?_, fun Ξ ↦ ?_, h7.isGaussian, h7.integral_eq_zero,
-    h7.stable, h7.center, h7.unstable, h7.stable_center, h7.stable_unstable, h7.center_unstable, h8⟩
+    h7.stable, h7.center, h9, h7.unstable, h7.stable_center, h7.stable_unstable,
+    h7.center_unstable, h8⟩
   · rw [half_sub_mul_add]
     exact ⟨h4 Ξ, fun h ↦ h ▸ h3⟩
   · rw [sub_half_mul_add, neg_eq_iff_eq_neg]

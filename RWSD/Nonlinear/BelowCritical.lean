@@ -123,7 +123,8 @@ theorem NonlinearAssumption.measure_tendsto_zero_eq_zero [NeZero d] (hα : 0 < �
     (F := fun n ω ↦ rescaledField α γ (G n ω)) (ε := noise X (nonlinearDrift α β X)) (r := r)
     (υ := fun n ↦ (n : ℝ)⁻¹) (c := fun n ↦ (n : ℝ) ^ (-γ)) hGm
     (fun n ↦ (measurable_rescaledField α γ).comp (hGm n)) hD.measurable_noise hrm
-    (fun n ↦ by positivity) (fun n ↦ by positivity) (fun n hn ω ↦ ?_) hsum (fun n _ ↦ ?_)
+    (fun n ↦ by positivity) (fun n ↦ by positivity) (fun n hn ↦ ae_of_all _ fun ω ↦ ?_) hsum
+    (fun n _ ↦ ?_)
     ⟨(2 : ℝ) ^ (2 * γ), eventually_atTop.2 ⟨1, fun n hn k hk ↦ mul_rpow_sq_le_sum hγ2.le hn hk⟩⟩
     (fun n _ ↦ hD.condExp_noise hm n) ?_ hΓm (ρ := 1 / 2) (C₁ := Sig.trace / 2) (C₂ := Sig.trace)
     one_half_pos (half_pos htr) ?_ ?_ ?_

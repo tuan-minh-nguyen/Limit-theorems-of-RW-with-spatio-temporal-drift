@@ -18,6 +18,7 @@ semigroup `Q` of the equation.
 * `exists_isLimitSemigroup`: the limits exist and are Markov kernels.
 * `IsLimitSemigroup.integral_mul_eq`: the Markov property `𝔼[g f(X_{s+t})] = 𝔼[g (Q_t f)(X_s)]` for
   every weak solution `X`, every bounded measurable `f` and every bounded `ℱ_s`-measurable `g`.
+* `IsLimitSemigroup.condExp_eq`: the Markov property `𝔼[f(X_{s+t}) | ℱ_s] = (Q_t f)(X_s)`.
 * `IsLimitSemigroup.map_add_eq`: if `X_s` has the law `ν`, then `X_{s+t}` has the law `ν Q_t`.
 * `IsLimitSemigroup.add_eq_comp`: the semigroup property `Q_{s+t} = Q_s Q_t`. -/
 
@@ -226,6 +227,37 @@ theorem IsLimitSemigroup.integral_mul_eq [NeZero d] {α : ℝ} (hα : 0 < α) (h
       (M := C + C) (fun ω ↦ by linarith [(abs_le.1 (hgC ω)).2])
   · obtain ⟨ω₀⟩ := nonempty_of_isProbabilityMeasure P
     exact key measurable_const (fun _ ↦ (abs_nonneg _).trans (hgC ω₀)) (fun _ ↦ le_rfl)
+
+/-- **The Markov property** in terms of conditional expectations: if `f` is bounded and measurable,
+then `𝔼[f(X_{s+t}) | ℱ_s] = (Q_t f)(X_s)` almost surely. -/
+theorem IsLimitSemigroup.condExp_eq [NeZero d] {α : ℝ} (hα : 0 < α) (hα1 : α < 1)
+    {Sig : Matrix (Fin d) (Fin d) ℝ} (hSig : Sig.PosDef) {Q : ℝ≥0 → Kernel (Vec d) (Vec d)}
+    (hQ : IsLimitSemigroup α Sig Q)
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
+    {ℱ : Filtration ℝ≥0 mΩ} {X B : ℝ≥0 → Ω → Vec d}
+    (h : IsWeakSolution P ℱ (limitDrift α) (sqrtMatrix Sig) X B) (s t : ℝ≥0)
+    {f : Vec d → ℝ} (hf : Measurable f) {K : ℝ} (hK : ∀ y, |f y| ≤ K) :
+    P[fun ω ↦ f (X (s + t) ω) | ℱ s] =ᵐ[P] fun ω ↦ ∫ y, f y ∂(Q t (X s ω)) := by
+  have := hQ.isMarkovKernel t
+  have hX (r : ℝ≥0) : Measurable (X r) := (h.measurable r).mono (ℱ.le r) le_rfl
+  have h1 : Measurable fun x ↦ ∫ y, f y ∂(Q t x) := hf.stronglyMeasurable.integral_kernel.measurable
+  have h2 : Integrable (fun ω ↦ ∫ y, f y ∂(Q t (X s ω))) P :=
+    Integrable.of_bound (h1.comp (hX s)).aestronglyMeasurable K
+      (ae_of_all _ fun ω ↦ abs_integral_le_of_abs_le hK)
+  refine (ae_eq_condExp_of_forall_setIntegral_eq (ℱ.le s)
+    (Integrable.of_bound (hf.comp (hX (s + t))).aestronglyMeasurable K (ae_of_all _ fun ω ↦ hK _))
+    (fun _ _ _ ↦ h2.integrableOn) (fun A hA _ ↦ ?_)
+    (h1.comp (h.measurable s)).stronglyMeasurable.aestronglyMeasurable).symm
+  have h3 := hQ.integral_mul_eq hα hα1 hSig h s t hf hK (g := A.indicator fun _ ↦ 1)
+    (measurable_const.indicator hA) (C := 1) fun ω ↦ by
+      by_cases hω : ω ∈ A <;> simp [hω]
+  have h4 : ∀ u : Ω → ℝ, ∫ ω, A.indicator (fun _ ↦ (1 : ℝ)) ω * u ω ∂P = ∫ ω in A, u ω ∂P :=
+    fun u ↦ by
+      rw [← integral_indicator (ℱ.le s _ hA)]
+      refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
+      by_cases hω : ω ∈ A <;> simp [hω]
+  rw [h4, h4] at h3
+  exact h3.symm
 
 /-! ### The semigroup property -/
 

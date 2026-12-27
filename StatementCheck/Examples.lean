@@ -1,6 +1,6 @@
 module
 
-public import RWSD
+public import StatementCheck.Definitions
 public import Mathlib.Probability.HasLawExists
 public import Mathlib.Probability.Independence.Integration
 
@@ -11,7 +11,8 @@ The assumptions of the paper can be satisfied:
 * `exists_nonlinearAssumption`: for all `d ≥ 1`, `0 < α < 1` and `β ≥ α` there is a walk that
   satisfies Assumptions 1 and 2;
 * `exists_linearAssumption`: for all matrices `A` with `0 < λ_min(A) ≤ λ_max(A) < 1` and all
-  positive definite matrices `Sig` there is a walk that satisfies Assumptions 1 and 3.
+  positive definite matrices `Sig` there is a walk that satisfies Assumptions 1 and 3;
+* `exists_linearAssumption_jordanBlock`: this includes the critical case of Theorem 1.2(c).
 
 For the first walk we choose `L > 0` with `d L^α = L`. If the walk is at the point `s` at the time
 `n`, then it moves to `s ± L e_i` with the probabilities `(1 ± d H_i(s) / (L n^β)) / (2 d)` for
@@ -19,7 +20,10 @@ For the first walk we choose `L > 0` with `d L^α = L`. If the walk is at the po
 `d ‖H(S_n)‖ / n^β ≤ d L^α n^(α - β) ≤ L`. The matrix in Assumption 2 is `(L²/d) I`.
 
 The second walk is `S_{n+1} = S_n + A S_n / n + ω_{n+1}`, where `ω_1, ω_2, …` are independent with
-the law `N(0, Sig)`. -/
+the law `N(0, Sig)`.
+
+In Assumption 2 the matrix `Sig` cannot be arbitrary, since the drift is bounded by the conditional
+second moments: `rpow_neg_le_trace_rpow` shows that `(tr Sig)^(1-α) ≥ 4^(-β)`. -/
 
 public section
 
@@ -670,5 +674,100 @@ theorem exists_linearAssumption {A Sig : Matrix (Fin d) (Fin d) ℝ} (hA : 0 < l
       _ = d * d * ‖linearDrift A X n ω‖ ^ 2 := by
           simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
           ring
+
+/-! ### The critical case -/
+
+/-- The hypotheses of Theorem 1.2(c) can be satisfied for every `d ≥ 1` and every positive definite
+matrix `Sig`: the matrix `A = I/2 + N` has the Jordan form in the theorem with `Q = I`, and there is
+a walk that satisfies Assumptions 1 and 3. The matrices `D_n` are real in this case. -/
+theorem exists_linearAssumption_jordanBlock (d_pos : 1 ≤ d) {Sig : Matrix (Fin d) (Fin d) ℝ}
+    (hSig : Sig.PosDef) :
+    ∃ A : Matrix (Fin d) (Fin d) ℝ, A.map (algebraMap ℝ ℂ) = jordanBlock d (1 / 2) ∧
+      ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+        (X : ℕ → Ω → Vec d) (hX : ∀ n, Measurable (X n)),
+        MomentAssumption P X ∧ LinearAssumption P (history X hX) X A Sig := by
+  have : Nonempty (Fin d) := ⟨⟨0, by omega⟩⟩
+  let A : Matrix (Fin d) (Fin d) ℝ := fun i j ↦
+    if i = j then 1 / 2 else if (i : ℕ) + 1 = j then 1 else 0
+  have h1 : A.map (algebraMap ℝ ℂ) = jordanBlock d (1 / 2) := by
+    ext i j
+    change ((if i = j then 1 / 2 else if (i : ℕ) + 1 = j then 1 else 0 : ℝ) : ℂ) = _
+    rw [jordanBlock]
+    split_ifs <;> simp
+  -- the only eigenvalue is `1/2`
+  have h2 : ∀ z ∈ eigenvalues A, z.re = 1 / 2 := fun z hz ↦ by
+    have h3 : ¬ IsUnit (algebraMap ℂ (Matrix (Fin d) (Fin d) ℂ) z - A.map (algebraMap ℝ ℂ)) :=
+      spectrum.mem_iff.1 hz
+    have h4 : (algebraMap ℂ (Matrix (Fin d) (Fin d) ℂ) z -
+        A.map (algebraMap ℝ ℂ)).BlockTriangular id := fun i j hij ↦ by
+      have h5 : (j : ℕ) < i := hij
+      have h6 : i ≠ j := fun h ↦ by simp [h] at h5
+      rw [h1, Matrix.sub_apply, Matrix.algebraMap_matrix_apply, if_neg h6, jordanBlock, if_neg h6,
+        if_neg (by omega), sub_zero]
+    rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_of_isUpperTriangular h4, isUnit_iff_ne_zero,
+      not_not, Finset.prod_eq_zero_iff] at h3
+    obtain ⟨i, -, h5⟩ := h3
+    rw [h1, Matrix.sub_apply, Matrix.algebraMap_matrix_apply, if_pos rfl, jordanBlock, if_pos rfl,
+      sub_eq_zero] at h5
+    have h6 : z = 1 / 2 := h5
+    rw [h6]
+    norm_num
+  obtain ⟨z, hz, h3⟩ := (isLeast_lambdaMin A).1
+  obtain ⟨w, hw, h4⟩ := (isGreatest_lambdaMax A).1
+  exact ⟨A, h1, exists_linearAssumption (by rw [← h3, h2 z hz]; norm_num)
+    (by rw [← h4, h2 w hw]; norm_num) hSig⟩
+
+/-! ### A restriction in Assumption 2 -/
+
+/-- Assumption 2 restricts the matrix `Sig`. The conditional second moment `tr Sig` of `X_{n+1}` is
+at least the square `‖S_n‖^(2α) / n^(2β)` of the norm of the conditional mean. For `n = 2` we obtain
+`tr Sig ≤ 𝔼[‖S_2‖²] ≤ (4^β tr Sig)^(1/α)`. Hence there is no walk that satisfies Assumptions 1 and 2
+if `(tr Sig)^(1-α) < 4^(-β)`. -/
+theorem rpow_neg_le_trace_rpow (d_pos : 1 ≤ d) {Ω : Type*} {𝒜 : MeasurableSpace Ω} {P : Measure Ω}
+    [IsProbabilityMeasure P] {X : ℕ → Ω → Vec d} {hX : ∀ n, Measurable (X n)}
+    {Sig : Matrix (Fin d) (Fin d) ℝ} {α β : ℝ} (hα : 0 < α) (hm : MomentAssumption P X)
+    (h : NonlinearAssumption P (history X hX) X α β Sig) :
+    (4 : ℝ) ^ (-β) ≤ Sig.trace ^ (1 - α) := by
+  have : Nonempty (Fin d) := ⟨⟨0, by omega⟩⟩
+  have ht : 0 < Sig.trace := h.posDef.trace_pos
+  -- the bound for `‖S_2‖`
+  have h1 : ∀ᵐ ω ∂P, ‖walk X 2 ω‖ ^ 2 ≤ (4 ^ β * Sig.trace) ^ α⁻¹ := by
+    have h2 : 0 ≤ᵐ[P] P[fun ω ↦ ‖noise X (nonlinearDrift α β X) (2 + 1) ω‖ ^ 2 | history X hX 2] :=
+      condExp_nonneg (ae_of_all _ fun ω ↦ sq_nonneg _)
+    filter_upwards [h2, h.condExp_norm_noise_sq hm one_le_two] with ω h3 h4
+    rw [h4] at h3
+    have h5 : ‖nonlinearDrift α β X 2 ω‖ ^ 2 = (4 ^ β)⁻¹ * (‖walk X 2 ω‖ ^ 2) ^ α := by
+      have h6 : ((2 : ℝ) ^ β) ^ 2 = 4 ^ β := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul zero_le_two, mul_comm, Real.rpow_mul zero_le_two]
+        norm_num
+      have h7 : (‖walk X 2 ω‖ ^ α) ^ 2 = (‖walk X 2 ω‖ ^ 2) ^ α := by
+        rw [← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul (norm_nonneg _),
+          ← Real.rpow_mul (norm_nonneg _), mul_comm]
+      rw [nonlinearDrift, norm_smul, norm_driftField hα, Real.norm_of_nonneg (by positivity),
+        mul_pow, inv_pow, Nat.cast_ofNat, h6, h7]
+    rw [Real.le_rpow_inv_iff_of_pos (sq_nonneg _) (by positivity) hα, ← inv_mul_le_iff₀
+      (by positivity), ← h5]
+    exact sub_nonneg.1 h3
+  -- the lower bound for `𝔼[‖S_2‖²]`
+  have h2 : Sig.trace ≤ ∫ ω, ‖walk X 2 ω‖ ^ 2 ∂P := by
+    rw [← integral_condExp ((history X hX).le 1)]
+    calc Sig.trace = ∫ _, Sig.trace ∂P := by simp
+      _ ≤ ∫ ω, (P[fun ω ↦ ‖walk X 2 ω‖ ^ 2 | history X hX 1]) ω ∂P := by
+        refine integral_mono_ae (integrable_const _) integrable_condExp ?_
+        filter_upwards [h.condExp_norm_walk_sq hα hm le_rfl] with ω hω
+        rw [hω]
+        have h3 : 0 ≤ ‖walk X 1 ω‖ ^ 2 + 2 * ((((1 : ℕ) : ℝ) ^ β)⁻¹ * ‖walk X 1 ω‖ ^ (α + 1)) := by
+          positivity
+        linarith
+  have h3 : Sig.trace ≤ (4 ^ β * Sig.trace) ^ α⁻¹ := by
+    refine h2.trans ?_
+    calc ∫ ω, ‖walk X 2 ω‖ ^ 2 ∂P ≤ ∫ _, (4 ^ β * Sig.trace) ^ α⁻¹ ∂P :=
+          integral_mono_ae ((hm.memLp_two_walk hX 2).integrable_norm_pow two_ne_zero)
+            (integrable_const _) h1
+      _ = (4 ^ β * Sig.trace) ^ α⁻¹ := by simp
+  rw [Real.le_rpow_inv_iff_of_pos ht.le (by positivity) hα] at h3
+  rw [Real.rpow_neg (by norm_num), Real.rpow_sub ht, Real.rpow_one, inv_le_iff_one_le_mul₀
+    (by positivity), div_mul_eq_mul_div, le_div_iff₀ (by positivity), one_mul, mul_comm]
+  exact h3
 
 end StatementCheck

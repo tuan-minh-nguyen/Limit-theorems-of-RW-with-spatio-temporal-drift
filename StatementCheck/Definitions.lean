@@ -16,12 +16,14 @@ Mathlib.
   with `((A - z) (A - z̄))^d x = 0`, and `spectralSubspace_eq` is the corresponding description of
   the spaces `E_s`, `E_c` and `E_u`.
 * `existsUnique_isSpectralProjections`: the projections `P_s`, `P_c` and `P_u` exist and are
-  unique. -/
+  unique.
+* `exists_homeomorph_skorokhodSpace`: the type `SkorokhodSpace T F` is the space of the functions on
+  `[0, T]` that are right-continuous and have left limits, with Skorokhod's topology. -/
 
 public section
 
 open Filter MeasureTheory ProbabilityTheory Polynomial RWSD
-open scoped ComplexConjugate Matrix.Norms.L2Operator
+open scoped ComplexConjugate Matrix.Norms.L2Operator Topology
 
 namespace StatementCheck
 
@@ -180,5 +182,49 @@ theorem existsUnique_isSpectralProjections (A : Matrix (Fin d) (Fin d) ℝ) :
   refine ⟨(Ps, Pc, Pu), h, fun P hP ↦ ?_⟩
   obtain ⟨h1, h2, h3⟩ := h.unique hP
   exact Prod.ext h1 (Prod.ext h2 h3)
+
+/-! ### The Skorokhod space -/
+
+/-- Let `D` be a topological space whose points are the functions on `[0, T]` that are
+right-continuous and have left limits, and suppose that a set `O` is open if and only if for every
+`x ∈ O` there is an `ε > 0` such that `O` contains every `y` with `|λ(t) - t| ≤ ε` and
+`d(x(λ(t)), y(t)) ≤ ε` for all `t` and some increasing bijection `λ` of `[0, T]`. Then `D` is
+homeomorphic to the Skorokhod space of the library. -/
+theorem exists_homeomorph_skorokhodSpace {F D : Type*} [PseudoMetricSpace F] [TopologicalSpace D]
+    {T : ℝ} {eval : D → Set.Icc (0 : ℝ) T → F} (h1 : Function.Injective eval)
+    (h2 : Set.range eval = {x | ∀ t, ContinuousWithinAt x (Set.Ici t) t ∧
+      ∃ y, Filter.Tendsto x (𝓝[<] t) (𝓝 y)})
+    (h3 : ∀ O : Set D, IsOpen O ↔ ∀ x ∈ O, ∃ ε : ℝ, 0 < ε ∧ ∀ y,
+      (∃ lam : Set.Icc (0 : ℝ) T ≃o Set.Icc (0 : ℝ) T, (∀ t, |(lam t : ℝ) - t| ≤ ε) ∧
+        ∀ t, dist (eval x (lam t)) (eval y t) ≤ ε) → y ∈ O) :
+    ∃ e : D ≃ₜ SkorokhodSpace T F, ∀ x t, e x t = eval x t := by
+  have h4 : ∀ x : D, ∀ t, ContinuousWithinAt (eval x) (Set.Ici t) t ∧
+      ∃ y, Filter.Tendsto (eval x) (𝓝[<] t) (𝓝 y) := fun x ↦ by
+    have h5 : eval x ∈ Set.range eval := ⟨x, rfl⟩
+    rwa [h2] at h5
+  obtain ⟨f, hf⟩ : ∃ f : D → SkorokhodSpace T F, ∀ x t, f x t = eval x t :=
+    ⟨fun x ↦ ⟨eval x, fun t ↦ (h4 x t).1, fun t ↦ (h4 x t).2⟩, fun _ _ ↦ rfl⟩
+  have hf' : Function.Bijective f := by
+    refine ⟨fun x y hxy ↦ h1 (funext fun t ↦ by rw [← hf x t, hxy, hf y t]), fun z ↦ ?_⟩
+    have h5 : ⇑z ∈ Set.range eval := by
+      rw [h2]
+      exact fun t ↦ ⟨z.continuousWithinAt_Ici t, z.exists_tendsto_Iio t⟩
+    obtain ⟨x, hx⟩ := h5
+    exact ⟨x, SkorokhodSpace.ext fun t ↦ by rw [hf, hx]⟩
+  refine ⟨(Equiv.ofBijective f hf').toHomeomorph fun s ↦ ?_, hf⟩
+  rw [h3, SkorokhodSpace.isOpen_iff]
+  constructor
+  · intro h x hx
+    obtain ⟨x, rfl⟩ := hf'.2 x
+    obtain ⟨ε, hε, h5⟩ := h x hx
+    refine ⟨ε, hε, fun y hy ↦ ?_⟩
+    obtain ⟨y, rfl⟩ := hf'.2 y
+    simp only [hf] at hy
+    exact h5 y hy
+  · intro h x hx
+    obtain ⟨ε, hε, h5⟩ := h (f x) hx
+    refine ⟨ε, hε, fun y hy ↦ h5 (f y) ?_⟩
+    simp only [hf]
+    exact hy
 
 end StatementCheck

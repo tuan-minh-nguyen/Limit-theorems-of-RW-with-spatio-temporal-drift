@@ -1,6 +1,6 @@
 module
 
-public import RWSD.Nonlinear.StepProcess
+public import RWSD.Nonlinear.StepPath
 public import StatementCheck.Theorems
 
 /-! # The lemmas of the paper in terms of Mathlib
@@ -9,13 +9,10 @@ The lemmas and propositions that are used in the proofs of the main theorems are
 any definition of this project; see `Theorems.lean` for the notation. Every proof is an application
 of the corresponding results of the library.
 
-The Skorokhod space `D([0, T], ℝ^d)` is not available in Mathlib. For this reason we state Lemma 2.4
-(tightness) in the form of the two conditions of Aldous' criterion, which are verified in the paper,
-and Lemma 2.7 (weak convergence) in the form of the convergence of the finite-dimensional
-distributions; for tight sequences this is equivalent to weak convergence in `D([0, T], ℝ^d)`. The
-library also contains both lemmas for the piecewise linear interpolation of the walk and the space
-`C([0, ∞), ℝ^d)` of continuous functions, see `DiffusionScheme.isTight_path` and
-`DiffusionScheme.exists_tendsto_pathLaw`.
+The Skorokhod space `D([0, T], ℝ^d)` is not available in Mathlib. For this reason its points and its
+topology are written out in Lemmas 2.4 and 2.7: we take any topological space whose points are the
+functions on `[0, T]` that are right-continuous and have left limits, and whose open sets are those
+of Skorokhod's distance.
 
 Some hypotheses of the paper are not needed in the proofs. They are kept in the statements, and the
 linter for unused variables is switched off. -/
@@ -66,9 +63,10 @@ theorem lemma_2_1
 
 /-! ### Section 2.2: on the critical line -/
 
-/-- **Lemma 2.2** of the paper. `Solution P' Y` means that `Y` is a weak solution of the stochastic
-differential equation `dY_t = (-Y_t/2 + H(Y_t)) dt + Sig^(1/2) dB_t` under the probability measure
-`P'`. The function `P_t f` of the paper is `x ↦ ∫ y, f y ∂(Q t x)`. -/
+/-- **Lemma 2.2** of the paper. `Solution P' 𝒢 Y` means that `Y` is a weak solution of the
+stochastic differential equation `dY_t = (-Y_t/2 + H(Y_t)) dt + Sig^(1/2) dB_t` under the
+probability measure `P'` with respect to the filtration `𝒢`. The function `P_t f` of the paper is
+`x ↦ ∫ y, f y ∂(Q t x)`. -/
 theorem lemma_2_2 {d : ℕ} (d_pos : 1 ≤ d) (α : ℝ) (hα : 0 < α) (hα1 : α < 1)
     (H : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (H_def : ∀ s, s ≠ 0 → H s = ‖s‖ ^ (α - 1) • s) (H_zero : H 0 = 0)
@@ -76,11 +74,10 @@ theorem lemma_2_2 {d : ℕ} (d_pos : 1 ≤ d) (α : ℝ) (hα : 0 < α) (hα1 : 
     (root : Matrix (Fin d) (Fin d) ℝ) (root_posSemidef : root.PosSemidef)
     (root_sq : root * root = Sig)
     (Solution : ∀ {Ω' : Type} {𝒜' : MeasurableSpace Ω'},
-      Measure Ω' → (ℝ≥0 → Ω' → EuclideanSpace ℝ (Fin d)) → Prop)
+      Measure Ω' → Filtration ℝ≥0 𝒜' → (ℝ≥0 → Ω' → EuclideanSpace ℝ (Fin d)) → Prop)
     (Solution_def : ∀ {Ω' : Type} {𝒜' : MeasurableSpace Ω'} (P' : Measure Ω')
-      (Y : ℝ≥0 → Ω' → EuclideanSpace ℝ (Fin d)), Solution P' Y ↔
-      IsProbabilityMeasure P' ∧
-      ∃ (𝒢 : Filtration ℝ≥0 𝒜') (B : ℝ≥0 → Ω' → EuclideanSpace ℝ (Fin d)),
+      (𝒢 : Filtration ℝ≥0 𝒜') (Y : ℝ≥0 → Ω' → EuclideanSpace ℝ (Fin d)), Solution P' 𝒢 Y ↔
+      IsProbabilityMeasure P' ∧ ∃ B : ℝ≥0 → Ω' → EuclideanSpace ℝ (Fin d),
         -- `B` is a standard Brownian motion with respect to the filtration `𝒢`
         (∀ t, Measurable[𝒢 t] (B t)) ∧ (∀ᵐ ω ∂P', Continuous fun t ↦ B t ω) ∧
         (∀ᵐ ω ∂P', B 0 ω = 0) ∧
@@ -95,20 +92,23 @@ theorem lemma_2_2 {d : ℕ} (d_pos : 1 ≤ d) (α : ℝ) (hα : 0 < α) (hα1 : 
             toEuclideanLin root (B t ω)) :
     -- for every initial law there is a global weak solution
     (∀ ν : Measure (EuclideanSpace ℝ (Fin d)), IsProbabilityMeasure ν →
-      ∃ (Ω' : Type) (𝒜' : MeasurableSpace Ω') (P' : Measure Ω')
-        (Y : ℝ≥0 → Ω' → EuclideanSpace ℝ (Fin d)), Solution P' Y ∧ P'.map (Y 0) = ν) ∧
+      ∃ (Ω' : Type) (𝒜' : MeasurableSpace Ω') (P' : Measure Ω') (𝒢 : Filtration ℝ≥0 𝒜')
+        (Y : ℝ≥0 → Ω' → EuclideanSpace ℝ (Fin d)), Solution P' 𝒢 Y ∧ P'.map (Y 0) = ν) ∧
     -- the law of the solution is determined by the initial law
     (∀ (Ω₁ Ω₂ : Type) (𝒜₁ : MeasurableSpace Ω₁) (𝒜₂ : MeasurableSpace Ω₂) (P₁ : Measure Ω₁)
-      (P₂ : Measure Ω₂) (Y₁ : ℝ≥0 → Ω₁ → EuclideanSpace ℝ (Fin d))
-      (Y₂ : ℝ≥0 → Ω₂ → EuclideanSpace ℝ (Fin d)), Solution P₁ Y₁ → Solution P₂ Y₂ →
-        P₁.map (Y₁ 0) = P₂.map (Y₂ 0) →
+      (P₂ : Measure Ω₂) (𝒢₁ : Filtration ℝ≥0 𝒜₁) (𝒢₂ : Filtration ℝ≥0 𝒜₂)
+      (Y₁ : ℝ≥0 → Ω₁ → EuclideanSpace ℝ (Fin d)) (Y₂ : ℝ≥0 → Ω₂ → EuclideanSpace ℝ (Fin d)),
+        Solution P₁ 𝒢₁ Y₁ → Solution P₂ 𝒢₂ Y₂ → P₁.map (Y₁ 0) = P₂.map (Y₂ 0) →
           P₁.map (fun ω t ↦ Y₁ t ω) = P₂.map (fun ω t ↦ Y₂ t ω)) ∧
-    -- the Markov semigroup
+    -- the Markov semigroup: `Q t x` is the law of `Y_t` for the solution with `Y_0 = x`
     ∃ Q : ℝ≥0 → Kernel (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)),
-      (∀ t, IsMarkovKernel (Q t)) ∧ (∀ s t, Q (s + t) = Q t ∘ₖ Q s) ∧
-      (∀ (Ω' : Type) (𝒜' : MeasurableSpace Ω') (P' : Measure Ω')
-        (Y : ℝ≥0 → Ω' → EuclideanSpace ℝ (Fin d)), Solution P' Y →
-          ∀ s t, P'.map (Y (s + t)) = Q t ∘ₘ P'.map (Y s)) ∧
+      (∀ t, IsMarkovKernel (Q t)) ∧ Q 0 = Kernel.id ∧ (∀ s t, Q (s + t) = Q t ∘ₖ Q s) ∧
+      (∀ (Ω' : Type) (𝒜' : MeasurableSpace Ω') (P' : Measure Ω') (𝒢 : Filtration ℝ≥0 𝒜')
+        (Y : ℝ≥0 → Ω' → EuclideanSpace ℝ (Fin d)), Solution P' 𝒢 Y →
+          (∀ x, P'.map (Y 0) = Measure.dirac x → ∀ t, P'.map (Y t) = Q t x) ∧
+          -- the Markov property
+          ∀ (f : EuclideanSpace ℝ (Fin d) → ℝ) (K : ℝ), Measurable f → (∀ y, |f y| ≤ K) → ∀ s t,
+            P'[fun ω ↦ f (Y (s + t) ω) | 𝒢 s] =ᵐ[P'] fun ω ↦ ∫ y, f y ∂(Q t (Y s ω))) ∧
       -- the unique stationary distribution, and the exponential ergodicity
       ∃ π : Measure (EuclideanSpace ℝ (Fin d)), IsProbabilityMeasure π ∧ (∀ t, Q t ∘ₘ π = π) ∧
         (∀ π' : Measure (EuclideanSpace ℝ (Fin d)), IsProbabilityMeasure π' →
@@ -122,32 +122,33 @@ theorem lemma_2_2 {d : ℕ} (d_pos : 1 ≤ d) (α : ℝ) (hα : 0 < α) (hα1 : 
   obtain rfl := eq_driftField H_def H_zero
   -- the solutions in the library
   have hsol : ∀ {Ω' : Type} {𝒜' : MeasurableSpace Ω'} (P' : Measure Ω')
-      (Y : ℝ≥0 → Ω' → Vec d), Solution P' Y ↔ IsProbabilityMeasure P' ∧
-        ∃ (𝒢 : Filtration ℝ≥0 𝒜') (B : ℝ≥0 → Ω' → Vec d),
+      (𝒢 : Filtration ℝ≥0 𝒜') (Y : ℝ≥0 → Ω' → Vec d), Solution P' 𝒢 Y ↔
+        IsProbabilityMeasure P' ∧ ∃ B : ℝ≥0 → Ω' → Vec d,
           IsWeakSolution P' 𝒢 (limitDrift α) (sqrtMatrix Sig) Y B := by
-    intro Ω' 𝒜' P' Y
+    intro Ω' 𝒜' P' 𝒢 Y
     rw [Solution_def, sqrtMatrix_eq root_posSemidef root_sq]
-    refine and_congr_right fun _ ↦ exists_congr fun 𝒢 ↦ exists_congr fun B ↦ ?_
+    refine and_congr_right fun _ ↦ exists_congr fun B ↦ ?_
     constructor
     · rintro ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩
       exact ⟨⟨h1, h2, h3, h4, h5⟩, h6, h7, h8⟩
     · rintro ⟨⟨h1, h2, h3, h4, h5⟩, h6, h7, h8⟩
       exact ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩
   have hex := hasWeakSolution_limitDrift (d := d) hα hα1 posDef
-  refine ⟨fun ν hν ↦ ?_, fun Ω₁ Ω₂ 𝒜₁ 𝒜₂ P₁ P₂ Y₁ Y₂ h1 h2 h0 ↦ ?_, ?_⟩
+  refine ⟨fun ν hν ↦ ?_, fun Ω₁ Ω₂ 𝒜₁ 𝒜₂ P₁ P₂ 𝒢₁ 𝒢₂ Y₁ Y₂ h1 h2 h0 ↦ ?_, ?_⟩
   · obtain ⟨Ω', 𝒜', P', 𝒢, Y, B, hP, hY, h0⟩ := hex ν hν
-    exact ⟨Ω', 𝒜', P', Y, (hsol P' Y).2 ⟨hP, 𝒢, B, hY⟩, h0⟩
-  · obtain ⟨hP₁, 𝒢₁, B₁, hY₁⟩ := (hsol P₁ Y₁).1 h1
-    obtain ⟨hP₂, 𝒢₂, B₂, hY₂⟩ := (hsol P₂ Y₂).1 h2
+    exact ⟨Ω', 𝒜', P', 𝒢, Y, (hsol P' 𝒢 Y).2 ⟨hP, B, hY⟩, h0⟩
+  · obtain ⟨hP₁, B₁, hY₁⟩ := (hsol P₁ 𝒢₁ Y₁).1 h1
+    obtain ⟨hP₂, B₂, hY₂⟩ := (hsol P₂ 𝒢₂ Y₂).1 h2
     exact hY₁.map_eq_of_limitDrift hα hα1 posDef hY₂ h0
   · obtain ⟨Q, hQ⟩ := exists_isLimitSemigroup hα hα1 posDef hex
     obtain ⟨π, hπ, hinv, huniq, -, C, lam, hC, hlam, herg⟩ :=
       hQ.exists_invariant hα hα1 posDef hex
-    refine ⟨Q, hQ.isMarkovKernel, hQ.add_eq_comp hα hα1 posDef hex, fun Ω' 𝒜' P' Y hY s t ↦ ?_, π,
-      hπ, fun t ↦ hinv t, fun π' hπ' h' ↦ huniq π' hπ' (h' 1), C, lam, hC, hlam,
-      fun f K hf hK x t ↦ ?_⟩
-    · obtain ⟨hP, 𝒢, B, hY'⟩ := (hsol P' Y).1 hY
-      exact hQ.map_add_eq hα hα1 posDef hY' s t
+    refine ⟨Q, hQ.isMarkovKernel, hQ.zero_eq_id hα hα1 posDef hex,
+      hQ.add_eq_comp hα hα1 posDef hex, fun Ω' 𝒜' P' 𝒢 Y hY ↦ ?_, π, hπ, fun t ↦ hinv t,
+      fun π' hπ' h' ↦ huniq π' hπ' (h' 1), C, lam, hC, hlam, fun f K hf hK x t ↦ ?_⟩
+    · obtain ⟨hP, B, hY'⟩ := (hsol P' 𝒢 Y).1 hY
+      exact ⟨fun x hx ↦ hQ.map_eq_of_map_zero_eq_dirac hα hα1 posDef hY' hx,
+        fun f K hf hK s t ↦ hQ.condExp_eq hα hα1 posDef hY' s t hf hK⟩
     · have h1 := herg t x f hf K hK
       rwa [← neg_mul] at h1
 
@@ -194,10 +195,83 @@ theorem eq_lastIndex {m : ℕ → ℝ → ℕ}
   (m_def n s hs).unique ⟨⟨le_lastIndex n hs, clock_lastIndex_sub_le n hs⟩,
     fun k hk ↦ (le_lastIndex_iff hk.1 hs).2 hk.2⟩
 
-/-- **Lemma 2.4** of the paper: the two conditions of Aldous' criterion for the tightness of the
-processes `s ↦ G_(m(n,s))`, `0 ≤ s ≤ T`, in the Skorokhod space `D([0, T], ℝ^d)`. In (ii) the
-`σ`-algebras `𝒢_s = σ(G_(m(n,u)) : 0 ≤ u ≤ s)` are those generated by the process. -/
+/-- **Lemma 2.4** of the paper: the processes `t ↦ G_(m(n,t))`, `0 ≤ t ≤ T`, are random elements of
+the Skorokhod space `D([0, T], ℝ^d)`, and their laws are tight. -/
 theorem lemma_2_4
+    -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`
+    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}
+    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (X_measurable : ∀ n, Measurable (X n))
+    (S : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (S_def : ∀ n ω, S n ω = ∑ k ∈ Finset.Icc 1 n, X k ω)
+    (ℱ : ℕ → MeasurableSpace Ω)
+    (ℱ_def : ∀ n, ℱ n = ⨆ k ∈ Finset.Icc 1 n, MeasurableSpace.comap (X k) inferInstance)
+    -- Assumption 1
+    (mean : ∫ ω, X 1 ω ∂P = 0)
+    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖X n ω‖ ^ p) ∂P) < ∞)
+    -- Assumption 2 with the parameters on the critical line
+    (α β : ℝ) (hα : 0 < α) (hα1 : α < 1) (hβ : β = (α + 1) / 2)
+    (H : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (H_def : ∀ s, s ≠ 0 → H s = ‖s‖ ^ (α - 1) • s) (H_zero : H 0 = 0)
+    (Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef)
+    (drift : ∀ n ≥ 1, P[X (n + 1) | ℱ n] =ᵐ[P] fun ω ↦ ((n : ℝ) ^ β)⁻¹ • H (S n ω))
+    (covariance : ∀ n ≥ 1, ∀ i j,
+      P[fun ω ↦ X (n + 1) ω i * X (n + 1) ω j | ℱ n] =ᵐ[P] fun _ ↦ Sig i j)
+    (G : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (G_def : ∀ n ω, G n ω = (√n)⁻¹ • S n ω)
+    -- `t_n = 1 + 1/2 + ⋯ + 1/n` and `m(n, s) = max {k ≥ n : t_k - t_n ≤ s}`
+    (t : ℕ → ℝ) (t_def : ∀ n, t n = ∑ k ∈ Finset.Icc 1 n, 1 / (k : ℝ))
+    (m : ℕ → ℝ → ℕ) (m_def : ∀ n s, 0 ≤ s → IsGreatest {k | n ≤ k ∧ t k - t n ≤ s} (m n s))
+    (T : ℝ) (hT : 0 < T)
+    -- the Skorokhod space `D = D([0, T], ℝ^d)`: its points are the functions on `[0, T]` that are
+    -- right-continuous and have left limits, and its topology is that of Skorokhod's distance
+    -- `inf_λ max (sup_t |λ(t) - t|, sup_t ‖x(λ(t)) - y(t)‖)`
+    {D : Type*} [TopologicalSpace D] [MeasurableSpace D] [BorelSpace D]
+    (eval : D → Set.Icc (0 : ℝ) T → EuclideanSpace ℝ (Fin d))
+    (eval_injective : Function.Injective eval)
+    (range_eval : Set.range eval = {x | ∀ t, ContinuousWithinAt x (Set.Ici t) t ∧
+      ∃ y, Tendsto x (𝓝[<] t) (𝓝 y)})
+    (isOpen_def : ∀ O : Set D, IsOpen O ↔ ∀ x ∈ O, ∃ ε : ℝ, 0 < ε ∧ ∀ y,
+      (∃ lam : Set.Icc (0 : ℝ) T ≃o Set.Icc (0 : ℝ) T, (∀ t, |(lam t : ℝ) - t| ≤ ε) ∧
+        ∀ t, dist (eval x (lam t)) (eval y t) ≤ ε) → y ∈ O)
+    -- the process `Ḡ^(n)(t) = G_(m(n,t))`, `0 ≤ t ≤ T`
+    (Gbar : ℕ → Ω → D) (Gbar_def : ∀ n ω t, eval (Gbar n ω) t = G (m n t) ω) :
+    (∀ n, Measurable (Gbar n)) ∧ IsTightMeasureSet {μ | ∃ n ≥ 1, μ = P.map (Gbar n)} := by
+  obtain rfl : S = walk X := funext₂ S_def
+  obtain rfl := eq_driftField H_def H_zero
+  obtain rfl : ℱ = fun n ↦ history X X_measurable n := funext ℱ_def
+  have h : NonlinearAssumption P (history X X_measurable) X α β Sig := ⟨posDef, drift, covariance⟩
+  have hD := h.diffusionScheme hα hα1 hβ (momentAssumption mean moment)
+  obtain rfl : G = rescaled (1 / 2) X := by
+    funext n ω
+    rw [G_def, rescaled, Real.sqrt_eq_rpow, Real.rpow_neg (Nat.cast_nonneg n)]
+  obtain rfl : t = clock := by
+    funext n
+    simp only [t_def, clock, one_div]
+  have hm := eq_lastIndex m_def
+  -- `D` and the Skorokhod space of the library are homeomorphic
+  obtain ⟨e, he⟩ := exists_homeomorph_skorokhodSpace eval_injective range_eval isOpen_def
+  have hG : ∀ n ω, e (Gbar n ω) = stepPath T n fun j ↦ rescaled (1 / 2) X j ω := fun n ω ↦
+    SkorokhodSpace.ext fun s ↦ by rw [he, Gbar_def, hm n s s.2.1, stepPath_apply]
+  have hmeas : ∀ n, Measurable (Gbar n) := fun n ↦ by
+    have h1 := e.symm.continuous.measurable.comp (hD.measurable_stepPath T n)
+    refine (congrArg Measurable (funext fun ω ↦ ?_)).mp h1
+    rw [Function.comp_apply, ← hG, e.symm_apply_apply]
+  refine ⟨hmeas, isTightMeasureSet_iff_exists_isCompact_measure_compl_le.2 fun ε hε ↦ ?_⟩
+  obtain ⟨K, hK, hKε⟩ := isTightMeasureSet_iff_exists_isCompact_measure_compl_le.1
+    (hD.isTight_stepPath hα hα1 T) ε hε
+  have hK' : IsClosed (closure K) := isClosed_closure
+  refine ⟨e ⁻¹' closure K, e.isCompact_preimage.2 hK.closure, ?_⟩
+  rintro _ ⟨n, hn, rfl⟩
+  rw [Measure.map_apply (hmeas n) (hK'.preimage e.continuous).measurableSet.compl]
+  refine le_trans (le_of_eq ?_) ((measure_mono (Set.compl_subset_compl.2 subset_closure)).trans
+    (hKε _ ⟨n, hn, rfl⟩))
+  rw [Measure.map_apply (hD.measurable_stepPath T n) hK'.measurableSet.compl]
+  congr 1
+  ext ω
+  simp only [Set.mem_preimage, Set.mem_compl_iff, hG]
+
+/-- The conditions (i) and (ii) of Aldous' criterion in the proof of Lemma 2.4 of the paper for the
+processes `s ↦ G_(m(n,s))`, `0 ≤ s ≤ T`. In (ii) the `σ`-algebras `𝒢_s = σ(G_(m(n,u)) : 0 ≤ u ≤ s)`
+are those generated by the process. -/
+theorem lemma_2_4_conditions
     -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`
     {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}
     (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (X_measurable : ∀ n, Measurable (X n))
@@ -386,9 +460,10 @@ theorem lemma_2_6
   rw [Set.uIcc_of_le hs.1] at hu
   simp only [Gbar_def, hm n u hu.1]
 
-/-- **Lemma 2.7** of the paper: the convergence of the finite-dimensional distributions of the
-processes `s ↦ G_(m(n,s))`, `0 ≤ s ≤ T`, along the subsequence `n = θ k`. The limit `Y` is a weak
-solution of the stochastic differential equation with the initial law `ν`. -/
+/-- **Lemma 2.7** of the paper: if `G_n` converges weakly to `ν` along the subsequence `n = θ k`,
+then the processes `t ↦ G_(m(n,t))`, `0 ≤ t ≤ T`, with `n = θ k` converge weakly in the Skorokhod
+space `D([0, T], ℝ^d)` to the weak solution `Y` of the stochastic differential equation with the
+initial law `ν`. The solution is unique in law by Lemma 2.2. -/
 theorem lemma_2_7
     -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`
     {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}
@@ -412,15 +487,27 @@ theorem lemma_2_7
     -- `t_n = 1 + 1/2 + ⋯ + 1/n` and `m(n, s) = max {k ≥ n : t_k - t_n ≤ s}`
     (t : ℕ → ℝ) (t_def : ∀ n, t n = ∑ k ∈ Finset.Icc 1 n, 1 / (k : ℝ))
     (m : ℕ → ℝ → ℕ) (m_def : ∀ n s, 0 ≤ s → IsGreatest {k | n ≤ k ∧ t k - t n ≤ s} (m n s))
-    -- the process `s ↦ G_(m(n,s))`
-    (Gbar : ℕ → ℝ → Ω → EuclideanSpace ℝ (Fin d)) (Gbar_def : ∀ n s ω, Gbar n s ω = G (m n s) ω)
     (T : ℝ) (hT : 0 < T)
+    -- the Skorokhod space `D = D([0, T], ℝ^d)`: its points are the functions on `[0, T]` that are
+    -- right-continuous and have left limits, and its topology is that of Skorokhod's distance
+    -- `inf_λ max (sup_t |λ(t) - t|, sup_t ‖x(λ(t)) - y(t)‖)`
+    {D : Type*} [TopologicalSpace D] [MeasurableSpace D] [BorelSpace D]
+    (eval : D → Set.Icc (0 : ℝ) T → EuclideanSpace ℝ (Fin d))
+    (eval_injective : Function.Injective eval)
+    (range_eval : Set.range eval = {x | ∀ t, ContinuousWithinAt x (Set.Ici t) t ∧
+      ∃ y, Tendsto x (𝓝[<] t) (𝓝 y)})
+    (isOpen_def : ∀ O : Set D, IsOpen O ↔ ∀ x ∈ O, ∃ ε : ℝ, 0 < ε ∧ ∀ y,
+      (∃ lam : Set.Icc (0 : ℝ) T ≃o Set.Icc (0 : ℝ) T, (∀ t, |(lam t : ℝ) - t| ≤ ε) ∧
+        ∀ t, dist (eval x (lam t)) (eval y t) ≤ ε) → y ∈ O)
+    -- the process `Ḡ^(n)(t) = G_(m(n,t))`, `0 ≤ t ≤ T`
+    (Gbar : ℕ → Ω → D) (Gbar_def : ∀ n ω t, eval (Gbar n ω) t = G (m n t) ω)
     -- the subsequence of `(G_n)` that converges weakly to `ν`
     (θ : ℕ → ℕ) (hθ : StrictMono θ)
     (ν : Measure (EuclideanSpace ℝ (Fin d))) (hν : IsProbabilityMeasure ν)
     (weak : ∀ f : BoundedContinuousFunction (EuclideanSpace ℝ (Fin d)) ℝ,
       Tendsto (fun k ↦ ∫ ω, f (G (θ k) ω) ∂P) atTop (𝓝 (∫ x, f x ∂ν)))
-    -- the solution of `dY_t = (-Y_t/2 + H(Y_t)) dt + Sig^(1/2) dB_t` with `Y_0 ∼ ν`
+    -- the solution of `dY_t = (-Y_t/2 + H(Y_t)) dt + Sig^(1/2) dB_t` with `Y_0 ∼ ν`, and its path
+    -- `(Y_t)`, `0 ≤ t ≤ T`, as a random element of `D`
     (root : Matrix (Fin d) (Fin d) ℝ) (root_posSemidef : root.PosSemidef)
     (root_sq : root * root = Sig)
     {Ω' : Type*} {𝒜' : MeasurableSpace Ω'} (P' : Measure Ω') [IsProbabilityMeasure P']
@@ -436,10 +523,8 @@ theorem lemma_2_7
       (∫ s in (0 : ℝ)..t, (-(1 / 2 : ℝ) • Y s.toNNReal ω + H (Y s.toNNReal ω))) +
         toEuclideanLin root (B t ω))
     (Y_zero : P'.map (Y 0) = ν)
-    -- finitely many times
-    (k : ℕ) (s : Fin k → ℝ≥0) (hs : ∀ i, s i ≤ T) :
-    TendstoInDistribution (fun j ω i ↦ Gbar (θ j) (s i) ω) atTop (fun ω i ↦ Y (s i) ω) (fun _ ↦ P)
-      P' := by
+    (Ybar : Ω' → D) (Ybar_def : ∀ᵐ ω ∂P', ∀ t, eval (Ybar ω) t = Y (t : ℝ).toNNReal ω) :
+    TendstoInDistribution (fun k ↦ Gbar (θ k)) atTop Ybar (fun _ ↦ P) P' := by
   have : NeZero d := ⟨by omega⟩
   obtain rfl : S = walk X := funext₂ S_def
   obtain rfl := eq_driftField H_def H_zero
@@ -453,16 +538,18 @@ theorem lemma_2_7
     funext n
     simp only [t_def, clock, one_div]
   have hm := eq_lastIndex m_def
+  -- `D` and the Skorokhod space of the library are homeomorphic
+  obtain ⟨e, he⟩ := exists_homeomorph_skorokhodSpace eval_injective range_eval isOpen_def
+  have hG : ∀ n ω, e (Gbar n ω) = stepPath T n fun j ↦ rescaled (1 / 2) X j ω := fun n ω ↦
+    SkorokhodSpace.ext fun s ↦ by rw [he, Gbar_def, hm n s s.2.1, stepPath_apply]
   have hY : IsWeakSolution P' 𝒢 (limitDrift α) (sqrtMatrix Sig) Y B := by
     rw [sqrtMatrix_eq root_posSemidef root_sq]
     exact ⟨⟨B_measurable, B_continuous, B_zero, B_law, B_indep⟩, Y_measurable, Y_continuous, Y_eq⟩
-  have h1 := hD.tendstoInDistribution_step hα hα1 posDef hθ.tendsto_atTop weak hY Y_zero s
-  have h2 : (fun j ω i ↦ Gbar (θ j) (s i) ω) =
-      fun j ω i ↦ rescaled (1 / 2) X (lastIndex (θ j) (s i)) ω := by
-    funext j ω i
-    rw [Gbar_def, hm (θ j) (s i) (s i).2]
-  rw [h2]
-  exact h1
+  have h1 := (hD.tendstoInDistribution_stepPath hα hα1 posDef hθ.tendsto_atTop weak hY Y_zero
+    (Z := fun ω ↦ e (Ybar ω)) (by simpa only [he] using Ybar_def)).continuous_comp e.symm.continuous
+  refine h1.congr (fun k ↦ ae_of_all _ fun ω ↦ ?_) (ae_of_all _ fun ω ↦ ?_)
+  · rw [Function.comp_apply, ← hG, e.symm_apply_apply]
+  · rw [Function.comp_apply, e.symm_apply_apply]
 
 /-! ### Section 2.3: below the critical line -/
 
@@ -844,6 +931,8 @@ theorem lemma_3_1 {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) (lmin lmax : ℝ)
     (lmin_pos : 0 < lmin) (lmax_lt : lmax < 1)
     (Φ : ℕ → Matrix (Fin d) (Fin d) ℝ) (Φ_one : Φ 1 = 1)
     (Φ_succ : ∀ n : ℕ, 1 ≤ n → Φ (n + 1) = (1 + (n : ℝ)⁻¹ • A) * Φ n) :
+    -- the matrices `Φ(n)` are invertible
+    (∀ n : ℕ, 1 ≤ n → IsUnit (Φ n)) ∧
     -- (50)
     (∃ Φ_inf : Matrix (Fin d) (Fin d) ℝ, IsUnit Φ_inf ∧ Commute A Φ_inf ∧ ∃ C : ℝ,
       ∀ n : ℕ, 1 ≤ n → ‖NormedSpace.exp (Real.log n • (-A)) * Φ n - Φ_inf‖ ≤ C / n) ∧
@@ -862,7 +951,10 @@ theorem lemma_3_1 {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) (lmin lmax : ℝ)
     | base => simp [Φ_one, Phi]
     | succ n hn ih => rw [Φ_succ n hn, ih, Phi]
   obtain ⟨Φ_inf, h1, h2, C, -, h3, h4⟩ := exists_Phi_limit hpos
-  refine ⟨⟨Φ_inf, h1, h2, C, fun n hn ↦ ?_⟩, fun a ha ↦ ?_, fun b hb ↦ ?_, C, fun n k hn hk ↦ ?_⟩
+  refine ⟨fun n hn ↦ ?_, ⟨Φ_inf, h1, h2, C, fun n hn ↦ ?_⟩, fun a ha ↦ ?_, fun b hb ↦ ?_, C,
+    fun n k hn hk ↦ ?_⟩
+  · rw [hΦ n hn]
+    exact isUnit_Phi hpos n
   · rw [hΦ n hn]
     exact h3 n hn
   · obtain ⟨C, -, hC⟩ := exists_norm_Phi_mul_inv_le hpos (a := a) fun z hz ↦
@@ -982,7 +1074,7 @@ theorem proposition_A_2 {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω
     (ε_measurable : ∀ n ≥ 1, Measurable[ℱ n] (ε n)) (r_measurable : ∀ n ≥ 1, Measurable[ℱ n] (r n))
     (υ_nonneg : ∀ n, 0 ≤ υ n) (c_nonneg : ∀ n, 0 ≤ c n)
     -- (94)
-    (recursion : ∀ n ≥ 1, ∀ ω, G (n + 1) ω - G n ω =
+    (recursion : ∀ n ≥ 1, ∀ᵐ ω ∂P, G (n + 1) ω - G n ω =
       υ (n + 1) • F n ω + c (n + 1) • (ε (n + 1) ω + r (n + 1) ω))
     -- (95)
     (c_summable : Summable fun k ↦ c k ^ 2) (c_pos : ∀ n ≥ 1, 0 < ∑' k, c (n + 1 + k) ^ 2)
@@ -1015,7 +1107,7 @@ theorem proposition_A_2 {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω
         exact hf n hn
   obtain ⟨p, hp, hlt⟩ := moment
   have h := measure_inter_tendsto_zero_eq_zero (μ := P) (hz2 G G_measurable) (hz2 F F_measurable)
-    (hz2 ε ε_measurable) (hz2 r r_measurable) υ_nonneg c_nonneg (fun n hn ω ↦ ?_) c_summable c_pos
+    (hz2 ε ε_measurable) (hz2 r r_measurable) υ_nonneg c_nonneg (fun n hn ↦ ?_) c_summable c_pos
     c_sup (fun n hn ↦ ?_) ⟨p, hp, ?_⟩ hΓ hρ hC₁ (C₂ := C₂) ?_ ?_ ?_
   · convert h using 4
     ext ω
@@ -1024,7 +1116,7 @@ theorem proposition_A_2 {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω
     rw [hz1 G n hn]
   · rw [hz1 G n hn, hz1 G (n + 1) (by omega), hz1 F n hn, hz1 ε (n + 1) (by omega),
       hz1 r (n + 1) (by omega)]
-    exact recursion n hn ω
+    exact recursion n hn
   · rw [hz1 ε (n + 1) (by omega)]
     exact ε_condExp n hn
   · refine lt_of_le_of_lt (iSup₂_mono fun n hn ↦ ?_) hlt
@@ -1199,6 +1291,8 @@ theorem theorem_D_3 {d : ℕ}
     ∃ π : Measure (EuclideanSpace ℝ (Fin d)), IsProbabilityMeasure π ∧ Pr ∘ₘ π = π ∧
       (∀ π' : Measure (EuclideanSpace ℝ (Fin d)), IsProbabilityMeasure π' →
         Pr ∘ₘ π' = π' → π' = π) ∧
+      -- the functions `f` below are integrable with respect to `π`
+      Integrable V π ∧
       ∃ M q : ℝ, 0 < M ∧ 0 < q ∧ q < 1 ∧
         ∀ f : EuclideanSpace ℝ (Fin d) → ℝ, Measurable f → (∃ C : ℝ, ∀ x, |f x| ≤ C * (1 + V x)) →
           ∀ L : ℝ, (∀ x, |f x - ∫ y, f y ∂π| ≤ L * (1 + V x)) →
@@ -1207,7 +1301,7 @@ theorem theorem_D_3 {d : ℕ}
   obtain ⟨π, hπ, hinv, huniq, hVπ, M, q, hM, hq, hq1, herg⟩ :=
     exists_invariant_of_drift_of_minorisation Pr V_measurable V_nonneg hγ.le hγ1 hK drift
       (R := R) (by rwa [div_eq_mul_inv]) ⟨α, ν, hα, hν, minorisation⟩
-  refine ⟨π, hπ, hinv, fun π' h1 h2 ↦ huniq π' h1 h2, M, q, hM, hq, hq1,
+  refine ⟨π, hπ, hinv, fun π' h1 h2 ↦ huniq π' h1 h2, hVπ, M, q, hM, hq, hq1,
     fun f hf ⟨C, hC⟩ L hL n x ↦ ?_⟩
   -- `f` is integrable
   have hint : ∀ μ : Measure (EuclideanSpace ℝ (Fin d)), IsProbabilityMeasure μ → Integrable V μ →

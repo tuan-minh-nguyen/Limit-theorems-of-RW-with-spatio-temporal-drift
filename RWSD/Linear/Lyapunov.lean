@@ -2,6 +2,7 @@ module
 
 public import RWSD.Linear.Product
 public import RWSD.MulVec
+public import Mathlib.LinearAlgebra.Matrix.Vec
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.Matrix.Order
 
@@ -174,5 +175,37 @@ theorem posDef_of_lyapunov {A Ξ : Matrix ι ι ℝ} (hΞ : Ξ.PosSemidef)
     Matrix.mulVec_zero, dotProduct_sub, dotProduct_sub, ← Matrix.mulVec_mulVec,
     Matrix.dotProduct_mulVec v Ξ, h2]
   simp
+
+/-! ### The Lyapunov equation and the Kronecker product -/
+
+open scoped Kronecker in
+/-- With `B = I/2 - A` we have `vec(B Ξ + Ξ Bᵀ) = (I ⊗ B + B ⊗ I) vec(Ξ)`, where `vec` stacks the
+columns of a matrix. -/
+theorem vec_lyapunov (A Ξ : Matrix ι ι ℝ) : (lyapunov A Ξ).vec =
+    ((1 : Matrix ι ι ℝ) ⊗ₖ ((1 / 2 : ℝ) • 1 - A) + ((1 / 2 : ℝ) • 1 - A) ⊗ₖ 1).mulVec Ξ.vec := by
+  rw [Matrix.add_mulVec, Matrix.kronecker_mulVec_vec, Matrix.kronecker_mulVec_vec,
+    Matrix.transpose_one, mul_one, one_mul, Matrix.transpose_sub, Matrix.transpose_smul,
+    Matrix.transpose_one, lyapunov, Matrix.vec_add]
+
+open scoped Kronecker in
+/-- Suppose that `(I/2 - A) Ξ + Ξ (I/2 - Aᵀ) = 0` has only the solution `Ξ = 0`, and let
+`B = I/2 - A`. Then `I ⊗ B + B ⊗ I` is invertible, and the solution of
+`(I/2 - A) Ξ + Ξ (I/2 - Aᵀ) = Sig` is given by `vec(Ξ) = (I ⊗ B + B ⊗ I)⁻¹ vec(Sig)`. -/
+theorem vec_eq_inv_mulVec_of_lyapunov {A : Matrix ι ι ℝ}
+    (h0 : ∀ Δ : Matrix ι ι ℝ, lyapunov A Δ = 0 → Δ = 0) :
+    IsUnit ((1 : Matrix ι ι ℝ) ⊗ₖ ((1 / 2 : ℝ) • 1 - A) + ((1 / 2 : ℝ) • 1 - A) ⊗ₖ 1) ∧
+      ∀ Ξ Sig : Matrix ι ι ℝ, lyapunov A Ξ = Sig → Ξ.vec =
+        ((1 : Matrix ι ι ℝ) ⊗ₖ ((1 / 2 : ℝ) • 1 - A) +
+          ((1 / 2 : ℝ) • 1 - A) ⊗ₖ 1)⁻¹.mulVec Sig.vec := by
+  have h1 : IsUnit ((1 : Matrix ι ι ℝ) ⊗ₖ ((1 / 2 : ℝ) • 1 - A) +
+      ((1 / 2 : ℝ) • 1 - A) ⊗ₖ 1) := by
+    refine Matrix.mulVec_injective_iff_isUnit.1 ((injective_iff_map_eq_zero
+      (Matrix.mulVecLin _)).2 fun w hw ↦ ?_)
+    obtain ⟨Δ, rfl⟩ := Matrix.vec_bijective.2 w
+    rw [Matrix.mulVecLin_apply, ← vec_lyapunov, Matrix.vec_eq_zero_iff] at hw
+    rw [h0 Δ hw, Matrix.vec_zero]
+  refine ⟨h1, fun Ξ Sig h ↦ ?_⟩
+  rw [← h, vec_lyapunov, Matrix.mulVec_mulVec,
+    Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).1 h1), Matrix.one_mulVec]
 
 end RWSD

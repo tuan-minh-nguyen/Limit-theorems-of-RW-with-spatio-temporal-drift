@@ -264,20 +264,11 @@ end NonConvergence
 
 /-! ### The theorem -/
 
-open NonConvergence in
-/-- **Non-convergence to an unstable equilibrium.** Let `G_{n+1} - G_n = υ_{n+1} F_n +
-c_{n+1} (ε_{n+1} + r_{n+1})` for `n ≥ 1`, where all processes are adapted, `(υ_n)` and `(c_n)` are
-deterministic and nonnegative, `0 < ∑_{k > n} c_k² < ∞` for `n ≥ 1`, and
-`sup_{k > n} k c_k² = O(∑_{n < k ≤ 2n} c_k²)`. Suppose that `𝔼[ε_{n+1} | ℱ_n] = 0` for `n ≥ 1` and
-`sup_n 𝔼[‖ε_n‖^p] < ∞` for some `p > 2`. Let `Γ` be an event of the limiting `σ`-algebra such that
-almost surely on `Γ` we have `∑_k ‖r_k‖² < ∞` and, for all large `n`,
+namespace NonConvergence
 
-* `⟪G_n, F_n⟫ ≥ 0` if `‖G_n‖ < 2 ρ`, and `υ_{n+1} ‖F_n‖ < ρ`;
-* `C₁ ≤ 𝔼[‖ε_{n+1}‖² | ℱ_n] ≤ C₂`.
-
-Then `μ(Γ ∩ {G_n → 0}) = 0`. -/
-theorem measure_inter_tendsto_zero_eq_zero {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {ℱ : Filtration ℕ m0} {G F ε r : ℕ → Ω → Vec d} {υ c : ℕ → ℝ}
+/-- The theorem below for processes that satisfy the recursion for every `ω`. -/
+theorem measure_inter_tendsto_zero_eq_zero_of_forall {Ω : Type*} {m0 : MeasurableSpace Ω}
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℕ m0} {G F ε r : ℕ → Ω → Vec d} {υ c : ℕ → ℝ}
     (hG : Adapted ℱ G) (hF : Adapted ℱ F) (hε : Adapted ℱ ε) (hr : Adapted ℱ r)
     (hυ : ∀ n, 0 ≤ υ n) (hc : ∀ n, 0 ≤ c n)
     (hrec : ∀ n ≥ 1, ∀ ω, G (n + 1) ω - G n ω =
@@ -323,5 +314,79 @@ theorem measure_inter_tendsto_zero_eq_zero {Ω : Type*} {m0 : MeasurableSpace Ω
     ((h2 hωΓ).mono fun n hn ↦ hn.1) (h3 hωΓ) h5 h6 ?_ ?_
   · filter_upwards [eventually_ge_atTop 1] with k hk using (h4 k hk).1
   · filter_upwards [eventually_ge_atTop 1, h7] with k hk hk' using (h4 k hk).2 hk'
+
+end NonConvergence
+
+open NonConvergence in
+/-- **Non-convergence to an unstable equilibrium.** Let `G_{n+1} - G_n = υ_{n+1} F_n +
+c_{n+1} (ε_{n+1} + r_{n+1})` almost surely for `n ≥ 1`, where all processes are adapted, `(υ_n)` and `(c_n)` are
+deterministic and nonnegative, `0 < ∑_{k > n} c_k² < ∞` for `n ≥ 1`, and
+`sup_{k > n} k c_k² = O(∑_{n < k ≤ 2n} c_k²)`. Suppose that `𝔼[ε_{n+1} | ℱ_n] = 0` for `n ≥ 1` and
+`sup_n 𝔼[‖ε_n‖^p] < ∞` for some `p > 2`. Let `Γ` be an event of the limiting `σ`-algebra such that
+almost surely on `Γ` we have `∑_k ‖r_k‖² < ∞` and, for all large `n`,
+
+* `⟪G_n, F_n⟫ ≥ 0` if `‖G_n‖ < 2 ρ`, and `υ_{n+1} ‖F_n‖ < ρ`;
+* `C₁ ≤ 𝔼[‖ε_{n+1}‖² | ℱ_n] ≤ C₂`.
+
+Then `μ(Γ ∩ {G_n → 0}) = 0`. -/
+theorem measure_inter_tendsto_zero_eq_zero {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {ℱ : Filtration ℕ m0} {G F ε r : ℕ → Ω → Vec d} {υ c : ℕ → ℝ}
+    (hG : Adapted ℱ G) (hF : Adapted ℱ F) (hε : Adapted ℱ ε) (hr : Adapted ℱ r)
+    (hυ : ∀ n, 0 ≤ υ n) (hc : ∀ n, 0 ≤ c n)
+    (hrec : ∀ n ≥ 1, ∀ᵐ ω ∂μ, G (n + 1) ω - G n ω =
+      υ (n + 1) • F n ω + c (n + 1) • (ε (n + 1) ω + r (n + 1) ω))
+    (hsum : Summable fun k ↦ c k ^ 2) (hpos : ∀ n ≥ 1, 0 < ∑' k, c (n + 1 + k) ^ 2)
+    (hsup : ∃ C : ℝ, ∀ᶠ n : ℕ in atTop, ∀ k ≥ n + 1,
+      (k : ℝ) * c k ^ 2 ≤ C * ∑ j ∈ Finset.Icc (n + 1) (2 * n), c j ^ 2)
+    (hcond : ∀ n ≥ 1, μ[ε (n + 1) | ℱ n] =ᵐ[μ] 0)
+    (hmom : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ‖ε n ω‖ₑ ^ p ∂μ) < ∞)
+    {Γ : Set Ω} (hΓ : MeasurableSet[⨆ n, ℱ n] Γ) {ρ C₁ C₂ : ℝ} (hρ : 0 < ρ) (hC₁ : 0 < C₁)
+    (hΓr : ∀ᵐ ω ∂μ, ω ∈ Γ → Summable fun k ↦ ‖r k ω‖ ^ 2)
+    (hΓF : ∀ᵐ ω ∂μ, ω ∈ Γ → ∀ᶠ n in atTop,
+      (‖G n ω‖ < 2 * ρ → 0 ≤ ⟪G n ω, F n ω⟫) ∧ υ (n + 1) * ‖F n ω‖ < ρ)
+    (hΓε : ∀ᵐ ω ∂μ, ω ∈ Γ → ∀ᶠ n in atTop,
+      C₁ ≤ (μ[fun ω ↦ ‖ε (n + 1) ω‖ ^ 2 | ℱ n]) ω ∧ (μ[fun ω ↦ ‖ε (n + 1) ω‖ ^ 2 | ℱ n]) ω ≤ C₂) :
+    μ (Γ ∩ {ω | Tendsto (fun n ↦ G n ω) atTop (𝓝 0)}) = 0 := by
+  -- we replace `G` by a process that satisfies the recursion for every `ω`
+  set G' : ℕ → Ω → Vec d := fun n ω ↦ if n = 0 then G 0 ω else
+    G 1 ω + ∑ k ∈ Finset.Ico 1 n, (υ (k + 1) • F k ω + c (k + 1) • (ε (k + 1) ω + r (k + 1) ω))
+    with hG'
+  have h1 : ∀ n ≥ 1, ∀ ω, G' n ω = G 1 ω +
+      ∑ k ∈ Finset.Ico 1 n, (υ (k + 1) • F k ω + c (k + 1) • (ε (k + 1) ω + r (k + 1) ω)) :=
+    fun n hn ω ↦ if_neg (Nat.one_le_iff_ne_zero.1 hn)
+  have h2 : Adapted ℱ G' := fun n ↦ by
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · simpa only [hG', if_true] using hG 0
+    · rw [show G' n = _ from funext (h1 n hn)]
+      refine ((hG 1).mono (ℱ.mono hn) le_rfl).add (Finset.measurable_fun_sum _ fun k hk ↦ ?_)
+      have hk' : k + 1 ≤ n := (Finset.mem_Ico.1 hk).2
+      have h2 : Measurable[ℱ n] (F k) := (hF k).mono (ℱ.mono (by omega)) le_rfl
+      have h3 : Measurable[ℱ n] (ε (k + 1)) := (hε (k + 1)).mono (ℱ.mono hk') le_rfl
+      have h4 : Measurable[ℱ n] (r (k + 1)) := (hr (k + 1)).mono (ℱ.mono hk') le_rfl
+      exact (h2.const_smul (υ (k + 1))).add ((h3.add h4).const_smul (c (k + 1)))
+  have h3 : ∀ᵐ ω ∂μ, ∀ n, G' n ω = G n ω := by
+    have h4 : ∀ᵐ ω ∂μ, ∀ n ≥ 1, G (n + 1) ω - G n ω =
+        υ (n + 1) • F n ω + c (n + 1) • (ε (n + 1) ω + r (n + 1) ω) :=
+      ae_all_iff.2 fun n ↦ by
+        by_cases hn : 1 ≤ n
+        · filter_upwards [hrec n hn] with ω hω _ using hω
+        · exact Eventually.of_forall fun ω hn' ↦ absurd hn' hn
+    filter_upwards [h4] with ω hω n
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · simp only [hG', if_true]
+    · induction n, hn using Nat.le_induction with
+      | base => rw [h1 1 le_rfl, Finset.Ico_self, Finset.sum_empty, add_zero]
+      | succ n hn ih =>
+        rw [h1 (n + 1) (by omega), Finset.sum_Ico_succ_top hn, ← add_assoc, ← h1 n hn, ih,
+          ← hω n hn, add_sub_cancel]
+  have h4 := measure_inter_tendsto_zero_eq_zero_of_forall (G := G') h2 hF hε hr hυ hc
+    (fun n hn ω ↦ by
+      rw [h1 (n + 1) (by omega), Finset.sum_Ico_succ_top hn, ← add_assoc, ← h1 n hn,
+        add_sub_cancel_left]) hsum hpos hsup hcond hmom hΓ hρ hC₁ hΓr
+    (by filter_upwards [h3, hΓF] with ω hω h5 using by simpa only [hω] using h5) hΓε
+  rw [← h4]
+  refine measure_congr ?_
+  filter_upwards [h3] with ω hω
+  exact propext (and_congr_right fun _ ↦ (tendsto_congr hω).symm)
 
 end RWSD
