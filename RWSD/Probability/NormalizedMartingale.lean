@@ -8,10 +8,11 @@ public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpo
 
 /-! # A martingale normalised by its covariance matrix
 
-Let `U_1, U_2, …` be martingale differences in `ℝ^d` whose conditional covariance matrices converge
-to a positive definite matrix `Sig`, let `M_n = U_1 + ⋯ + U_n`, and let `Λ_n = 𝔼[M_n M_nᵀ]`. We
-prove that `M_n / √n` converges in distribution to `N(0, Sig)`. These are the last steps in the
-proof of Theorem 1.1(a) of the manuscript:
+Let `U_1, U_2, …` be martingale differences in `ℝ^d` with
+`∑_{k ≤ n} 𝔼[U_k U_kᵀ | ℱ_{k-1}] = n Sig + o(n)` for a positive definite matrix `Sig`, let
+`M_n = U_1 + ⋯ + U_n`, and let `Λ_n = 𝔼[M_n M_nᵀ]`. We prove that `M_n / √n` converges in
+distribution to `N(0, Sig)`. These are the last steps in the proof of Theorem 1.1(a) of the
+manuscript:
 
 * `Λ_n = n Sig + o(n)`, equation (9);
 * `Λ_n^(-1/2) M_n` converges in distribution to `N(0, I)` by Corollary B.2;
@@ -211,10 +212,10 @@ theorem eventually_inv_sqrtMatrix_covMatrix (h : IsNoise μ ℱ U Sig) (hSig : S
   rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_inv_cancel₀ hs.ne', one_smul,
     Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).1 hn)]
 
-/-- `Λ_n^(-1/2) M_n` converges in distribution to `N(0, I)`, by Corollary B.2 of the manuscript. The
-conditional covariance matrices of the differences converge to `Sig` in `L¹` and almost surely. -/
+/-- `Λ_n^(-1/2) M_n` converges in distribution to `N(0, I)`, by Corollary B.2 of the manuscript. We
+assume that `∑_{k ≤ n} 𝔼[U_k U_kᵀ | ℱ_{k-1}] = n Sig + o(n)` almost surely. -/
 theorem tendstoInDistribution_inv_sqrtMatrix_mulVec (h : IsNoise μ ℱ U Sig) (hSig : Sig.PosDef)
-    (hcov : ∀ i j, ∀ᵐ ω ∂μ, Tendsto (fun k ↦
+    (hcov : ∀ i j, ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹ * ∑ k ∈ Finset.range n,
       (μ[fun ω ↦ U (k + 1) ω i * U (k + 1) ω j | ℱ k]) ω) atTop (𝓝 (Sig i j))) :
     TendstoInDistribution (fun n ω ↦ mulVec (sqrtMatrix (covMatrix μ U n))⁻¹
       (∑ k ∈ Finset.Icc 1 n, U k ω)) atTop id (fun _ ↦ μ) (multivariateGaussian 0 1) := by
@@ -255,7 +256,7 @@ theorem tendstoInDistribution_inv_sqrtMatrix_mulVec (h : IsNoise μ ℱ U Sig) (
     rw [Finset.sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul]
     exact hC n
   · -- the conditional covariance matrices
-    have h1 : ∀ᵐ ω ∂μ, ∀ i j, Tendsto (fun k ↦
+    have h1 : ∀ᵐ ω ∂μ, ∀ i j, Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹ * ∑ k ∈ Finset.range n,
         (μ[fun ω ↦ U (k + 1) ω i * U (k + 1) ω j | ℱ k]) ω) atTop (𝓝 (Sig i j)) :=
       ae_all_iff.2 fun i ↦ ae_all_iff.2 fun j ↦ hcov i j
     refine tendstoInMeasure_of_tendsto_ae (fun n ↦ ?_) ?_
@@ -266,7 +267,7 @@ theorem tendstoInDistribution_inv_sqrtMatrix_mulVec (h : IsNoise μ ℱ U Sig) (
     · filter_upwards [h1] with ω hω
       have h3 : Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹ • Matrix.of fun i j ↦ ∑ k ∈ Finset.range n,
           (μ[fun ω ↦ U (k + 1) ω i * U (k + 1) ω j | ℱ k]) ω) atTop (𝓝 Sig) :=
-        tendsto_pi_nhds.2 fun i ↦ tendsto_pi_nhds.2 fun j ↦ (hω i j).cesaro
+        tendsto_pi_nhds.2 fun i ↦ tendsto_pi_nhds.2 fun j ↦ hω i j
       have hFt : Tendsto (fun n ↦ (G n).transpose) atTop (𝓝 (sqrtMatrix Sig)⁻¹.transpose) :=
         (continuous_id.matrix_transpose.tendsto (sqrtMatrix Sig)⁻¹).comp hFinv
       have h4 := (hFinv.mul h3).mul hFt
@@ -287,7 +288,7 @@ theorem tendstoInDistribution_inv_sqrtMatrix_mulVec (h : IsNoise μ ℱ U Sig) (
 1.1(a) of the manuscript. It follows from the convergence of `Λ_n^(-1/2) M_n`, because
 `n^(-1/2) Λ_n^(1/2) → Sig^(1/2)`. -/
 theorem tendstoInDistribution_inv_sqrt_smul_sum (h : IsNoise μ ℱ U Sig) (hSig : Sig.PosDef)
-    (hcov : ∀ i j, ∀ᵐ ω ∂μ, Tendsto (fun k ↦
+    (hcov : ∀ i j, ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹ * ∑ k ∈ Finset.range n,
       (μ[fun ω ↦ U (k + 1) ω i * U (k + 1) ω j | ℱ k]) ω) atTop (𝓝 (Sig i j))) :
     TendstoInDistribution (fun (n : ℕ) ω ↦ (√n)⁻¹ • ∑ k ∈ Finset.Icc 1 n, U k ω) atTop id
       (fun _ ↦ μ) (multivariateGaussian 0 Sig) := by

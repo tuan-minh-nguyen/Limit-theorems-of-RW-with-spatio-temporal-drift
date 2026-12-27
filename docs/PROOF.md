@@ -51,12 +51,12 @@ The Lean proofs of Theorems 1.1, 1.2 and 1.3 follow the arguments of [paper/main
 | Manuscript | Lean |
 | --- | --- |
 | Doob decomposition | [`walk_eq_sum_noise_add`](../RWSD/Nonlinear/AboveCritical.lean) |
-| (7) | [`NonlinearAssumption.ae_tendsto_sqrt_mul_norm_drift`](../RWSD/Nonlinear/AboveCritical.lean) |
+| (7) | [`NonlinearAssumption.ae_norm_drift_le`](../RWSD/Nonlinear/AboveCritical.lean) |
 | (8), the sum of the drift terms is $o(\sqrt n)$ | [`tendsto_sum_drift_div_sqrt`](../RWSD/Nonlinear/AboveCritical.lean) |
 | $\mathbb E[U_{k+1}U_{k+1}^\top\mid\mathcal F_k]=\Sigma+\delta_k$ | [`NonlinearAssumption.condExp_noise_mul`](../RWSD/Nonlinear/Basic.lean) |
 | (10) and $\mathbb E\lVert\delta_k\rVert\le Ck^{2\alpha-2\beta}$ | [`MomentAssumption.exists_eLpNorm_walk_le`](../RWSD/Nonlinear/AboveCritical.lean), [`MomentAssumption.exists_integral_nonlinearDrift_sq_le`](../RWSD/Nonlinear/AboveCritical.lean) |
 | (9), $\Lambda_n=n\Sigma+o(n)$ | [`IsNoise.tendsto_covMatrix`](../RWSD/Probability/NormalizedMartingale.lean) |
-| $\delta_k\to0$ almost surely, by Lemma 2.1 | [`NonlinearAssumption.ae_tendsto_condExp_noise_mul`](../RWSD/Nonlinear/AboveCritical.lean) |
+| $\sum_k\lVert\delta_k\rVert\lt\infty$ by Lemma 2.1, and the sum of the conditional covariance matrices is $n\Sigma+o(n)$ | [`NonlinearAssumption.ae_tendsto_sum_condExp_noise_mul`](../RWSD/Nonlinear/AboveCritical.lean) |
 | The conditional Lindeberg condition | [`IsNoise.tendstoInMeasure_lindeberg`](../RWSD/Probability/WeightedArray.lean) |
 | $\Lambda_n^{-1/2}M_n\to\mathcal N(0,I_d)$, by Corollary B.2 | [`IsNoise.tendstoInDistribution_inv_sqrtMatrix_mulVec`](../RWSD/Probability/NormalizedMartingale.lean) |
 | $n^{-1/2}\Lambda_n^{1/2}\to\Sigma^{1/2}$ and $n^{-1/2}M_n\to\mathcal N(0,\Sigma)$ | [`IsNoise.tendsto_sqrtMatrix_covMatrix`](../RWSD/Probability/NormalizedMartingale.lean), [`IsNoise.tendstoInDistribution_inv_sqrt_smul_sum`](../RWSD/Probability/NormalizedMartingale.lean) |
@@ -144,7 +144,8 @@ The estimates of Lemmas 2.4–2.7 are proved for a class of recursions [`Diffusi
 | (24) and (25), Taylor's formula | [`IsTestFunction.exists_norm_taylor_sub_le`](../RWSD/Nonlinear/Critical/TestFunctions.lean) |
 | (26) and (27) | [`DiffusionScheme.exists_integral_driftStep_sq_le`](../RWSD/Nonlinear/Critical/Moments.lean), [`DiffusionScheme.exists_integral_increment_sq_le`](../RWSD/Nonlinear/Critical/Moments.lean) |
 | (28), truncated second moments | [`DiffusionScheme.exists_integral_indicator_increment_le`](../RWSD/Nonlinear/Critical/Moments.lean) |
-| The conditional expectation of one increment, (29)–(33) | [`DiffusionScheme.condExp_fderiv_noiseStep`](../RWSD/Nonlinear/Critical/OneStep.lean), [`DiffusionScheme.exists_norm_condExp_fderiv_fderiv_noiseStep_le`](../RWSD/Nonlinear/Critical/OneStep.lean), [`DiffusionScheme.exists_integral_norm_condExp_sub_generator_le`](../RWSD/Nonlinear/Critical/OneStep.lean) |
+| The terms with $\mathbb E[b_j\mid\mathcal F_j]=0$ | [`DiffusionScheme.condExp_fderiv_noiseStep`](../RWSD/Nonlinear/Critical/OneStep.lean), [`DiffusionScheme.condExp_fderiv_fderiv_driftStep_noiseStep`](../RWSD/Nonlinear/Critical/OneStep.lean) |
+| $\mathbb E[b_jb_j^\top\mid\mathcal F_j]$, and the conditional expectation of one increment, (29)–(33) | [`DiffusionScheme.exists_norm_condExp_fderiv_fderiv_noiseStep_le`](../RWSD/Nonlinear/Critical/OneStep.lean), [`DiffusionScheme.exists_integral_norm_condExp_sub_generator_le`](../RWSD/Nonlinear/Critical/OneStep.lean) |
 | (34), comparison of the sum with the integral | [`norm_integral_sub_sum_lastIndex_le`](../RWSD/Nonlinear/Critical/Generator.lean), [`DiffusionScheme.exists_generator_error_le`](../RWSD/Nonlinear/Critical/Generator.lean) |
 | **Lemma 2.6** | [`DiffusionScheme.tendsto_generator`](../RWSD/Nonlinear/Critical/Generator.lean) |
 
@@ -355,5 +356,4 @@ Mathlib does not contain the Skorokhod space $D([0,T],\mathbb R^d)$. We define i
 * **The estimate $\lVert t^A\rVert\le Ct^a$** in Lemma 3.1 is proved with the generalised eigenspaces of the multiplication by $A$ in the algebra of complex matrices, and not with the Jordan form (55), whose existence is not available in Mathlib. On these spaces the exponential series is finite, as in (55). For the critical part, where the Jordan form is given, (55) is used as in the manuscript.
 * **The Lyapunov equations.** The derivative of $t\cdot t^{-A}\Sigma t^{-A^\top}$ is integrated over $(0,1]$ for (70) and over $(1,\infty)$ in part (b), and the uniqueness in part (b) follows from the function in (71) for $u\to-\infty$. The manuscript substitutes $t=e^{-u}$ and $t=e^u$, and replaces $A$ by $I_d-A$ in part (b). The integrals in (85) are also computed in the variable $t$.
 * **The arrays in (79)** are formed in the coordinates of $E_s$ and $E_u$, with the products $\Phi$ for the matrices $A_s$ and $A_u$. They are those of the manuscript, because $P_s$ and $P_u$ commute with $A$.
-* **Theorem 1.1(a).** The conditional covariance matrices converge almost surely to $\Sigma$, and the averages by Cesàro's lemma. The manuscript uses that $\sum_k\lVert\delta_k\rVert\lt\infty$. The estimate (8) is also obtained from (7) with a lemma on weighted averages, and the Lindeberg condition is proved with the moment of order $p$.
-* **Lemma 2.6.** The products of $a_j$ and $b_j$ in the term of the second order are estimated by Young's inequality. In the manuscript their conditional expectation is zero.
+* **The Lindeberg condition in Theorem 1.1(a)** is proved with the estimate (64) of Lemma 3.2, which uses the moment of order $p\gt2$ of $U_k$. The manuscript deduces from this moment that the random variables $\lVert U_k\rVert^2$ are uniformly integrable.

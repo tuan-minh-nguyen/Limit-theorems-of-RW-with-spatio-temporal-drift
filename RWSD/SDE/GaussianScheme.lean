@@ -343,6 +343,7 @@ theorem exists_diffusionScheme_gaussian {α : ℝ} (hα : 0 < α) (hα1 : α < 1
   · refine
       { measurable := fun n j _ ↦ measurable_process_filtration α n j
         measurable_noise := fun n j _ ↦ measurable_coord le_rfl
+        measurable_drift := fun n _ j hj ↦ ?_
         recursion := ⟨0, le_rfl, fun n _ j hj ω ↦ ?_⟩
         condExp_noise := fun n _ j _ ↦ ?_
         condExp_noise_mul := ⟨0, le_rfl, fun n _ j _ a b ↦ ?_⟩
@@ -350,6 +351,15 @@ theorem exists_diffusionScheme_gaussian {α : ℝ} (hα : 0 < α) (hα1 : α < 1
           ∫ w : Vec d, ‖w‖ ^ (4 : ℝ) ∂(multivariateGaussian 0 Sig),
           integral_nonneg fun w ↦ by positivity, fun n _ j _ ↦ ⟨?_, ?_⟩⟩
         moment := ?_ }
+    · have h1 : (fun ω : ℕ → Vec d ↦ process α n (j + 1) ω - process α n j ω -
+          (√((j : ℝ) + 1))⁻¹ • ω (j + 1)) =
+            fun ω ↦ ((j : ℝ) + 1)⁻¹ • limitDrift α (process α n j ω) := by
+        funext ω
+        rw [process_succ α hj ω]
+        abel
+      rw [h1]
+      exact Measurable.const_smul (M := ℝ) ((measurable_limitDrift α).comp
+        (measurable_process_filtration α n j)) _
     · rw [process_succ α hj ω, zero_div, zero_mul]
       refine (norm_eq_zero.2 ?_).le
       abel

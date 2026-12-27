@@ -263,6 +263,19 @@ theorem NonlinearAssumption.diffusionScheme {β : ℝ} (hα : 0 < α) (hα1 : α
       fun _ j ↦ noise X (nonlinearDrift α β X) j where
   measurable _ j _ := measurable_rescaled_history hX _ j
   measurable_noise _ j _ := (h.isDrift hm).measurable_noise (j + 1)
+  measurable_drift _ hn j hj := by
+    have h1 : (√((j : ℝ) + 1))⁻¹ = ((j : ℝ) + 1) ^ (-(1 / 2 : ℝ)) := by
+      rw [Real.sqrt_eq_rpow, Real.rpow_neg (by positivity)]
+    have h2 : (fun ω ↦ rescaled (1 / 2) X (j + 1) ω - rescaled (1 / 2) X j ω -
+        (√((j : ℝ) + 1))⁻¹ • noise X (nonlinearDrift α β X) (j + 1) ω) = fun ω ↦
+          ((j : ℝ) + 1)⁻¹ • (rescaledField α (1 / 2) (rescaled (1 / 2) X j ω) +
+            remainder α (1 / 2) j (rescaled (1 / 2) X j ω)) := by
+      funext ω
+      rw [rescaled_succ (β := β) (by rw [hβ]; ring) (hn.trans hj) ω, h1]
+      abel
+    rw [h2]
+    exact Measurable.const_smul (M := ℝ) (((measurable_rescaledField α (1 / 2)).add
+      (measurable_remainder α (1 / 2) j)).comp (measurable_rescaled_history hX _ j)) _
   recursion := ⟨2, zero_le_two, fun _ hn _ hj ω ↦
     norm_rescaled_succ_sub_le hα hα1 hβ (hn.trans hj) ω⟩
   condExp_noise _ _ j _ := (h.isDrift hm).condExp_noise hm j

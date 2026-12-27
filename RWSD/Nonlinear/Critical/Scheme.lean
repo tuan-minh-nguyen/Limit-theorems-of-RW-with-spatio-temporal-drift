@@ -33,6 +33,9 @@ structure DiffusionScheme (P : Measure Ω) (𝓕 : ℕ → Filtration ℕ m0) (�
     (Sig : Matrix (Fin d) (Fin d) ℝ) (G U : ℕ → ℕ → Ω → Vec d) : Prop where
   measurable : ∀ n j, n ≤ j → Measurable[𝓕 n j] (G n j)
   measurable_noise : ∀ n j, n ≤ j → Measurable[𝓕 n (j + 1)] (U n (j + 1))
+  /-- The drift part `(F(G_j) + R_j) / (j+1)` of the increment is `ℱ_j`-measurable. -/
+  measurable_drift : ∀ n ≥ 1, ∀ j ≥ n, Measurable[𝓕 n j] fun ω ↦
+    G n (j + 1) ω - G n j ω - (Real.sqrt ((j : ℝ) + 1))⁻¹ • U n (j + 1) ω
   /-- The recursion, where the remainder `R_j / (j+1)` is at most `C (1 + ‖G_j‖) / (j (j+1))`. -/
   recursion : ∃ C : ℝ, 0 ≤ C ∧ ∀ n ≥ 1, ∀ j ≥ n, ∀ ω,
     ‖G n (j + 1) ω - G n j ω - ((j : ℝ) + 1)⁻¹ • limitDrift α (G n j ω)

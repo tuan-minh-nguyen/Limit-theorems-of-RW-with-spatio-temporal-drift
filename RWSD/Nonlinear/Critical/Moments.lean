@@ -73,9 +73,10 @@ theorem measurable_noiseStep' (h : DiffusionScheme P 𝓕 α Sig G U) {n j : ℕ
     Measurable (noiseStep U n j) :=
   (h.measurable_noiseStep hj).mono ((𝓕 n).le (j + 1)) le_rfl
 
-theorem measurable_driftStep (h : DiffusionScheme P 𝓕 α Sig G U) {n j : ℕ} (hj : n ≤ j) :
-    Measurable (driftStep G U n j) :=
-  ((h.measurable' (hj.trans j.le_succ)).sub (h.measurable' hj)).sub (h.measurable_noiseStep' hj)
+/-- The drift part `a_j` of the increment is `ℱ_j`-measurable. -/
+theorem measurable_driftStep (h : DiffusionScheme P 𝓕 α Sig G U) {n j : ℕ} (hn : 1 ≤ n)
+    (hj : n ≤ j) : Measurable[𝓕 n j] (driftStep G U n j) :=
+  h.measurable_drift n hn j hj
 
 theorem memLp_two (h : DiffusionScheme P 𝓕 α Sig G U) {n j : ℕ} (hn : 1 ≤ n) (hj : n ≤ j) :
     MemLp (G n j) 2 P := by
