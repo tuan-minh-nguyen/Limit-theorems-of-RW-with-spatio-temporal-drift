@@ -13,7 +13,7 @@ echo "== build the library, with warnings as errors =="
 lake build --wfail RWSD StatementCheck
 
 echo
-echo "== the sources contain no placeholders, changed limits or new syntax =="
+echo "== search for placeholders, changed limits and new syntax =="
 python3 -I scripts/check_sources.py
 
 echo

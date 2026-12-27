@@ -1,15 +1,21 @@
 #!/usr/bin/env python3
 """Check that the statements that were compared have not changed.
 
-`docs/statements.json` contains, for every assumption, definition, lemma and
-theorem of the paper that was compared with Lean, its LaTeX text in
-`paper/main.tex` with the line numbers, and the text of the Lean restatements in
-`StatementCheck/`, together with the imports and the opened namespaces on which
-the notation of these restatements depends.  This script fails if one of these
-texts is different now, because the comparison recorded in `docs/STATEMENT.md`
-then no longer applies.
-It also checks that the Lean code quoted in `docs/STATEMENT.md` is that of the
-library.  It does not compare the mathematics.
+`docs/statements.json` is a record of the texts to which the comparison in
+`docs/STATEMENT.md` applies.  It contains
+
+* for every assumption, definition, lemma and theorem of the paper that was
+  compared with Lean, its LaTeX text in `paper/main.tex` and the line numbers;
+* the text of the Lean restatements in `StatementCheck/`, and the imports, the
+  opened namespaces and the variables of these files;
+* for every restatement the SHA-256 digest of the statement after elaboration,
+  that is, of the expression that Lean computes from the text (printed by
+  `scripts/print_statements.lean`), and the versions of Lean and Mathlib.
+
+The script fails if one of these is different now, because the comparison then
+no longer applies.  It also checks that the Lean code quoted in
+`docs/STATEMENT.md` consists of complete statements and definitions of the
+library.  It does not compare the mathematics.  Build `StatementCheck` first.
 
     python3 scripts/check_statements.py             # compare with the current files
     python3 scripts/check_statements.py --record    # after a new comparison
@@ -17,9 +23,11 @@ library.  It does not compare the mathematics.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import pathlib
 import re
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -33,6 +41,8 @@ LEMMAS = "StatementCheck/Lemmas.lean"
 PASSAGES: dict[str, tuple[str, str]] = {
     "The walk, its conditional drift and its conditional covariance matrix":
         (r"^Let \$\(X_n\)_\{n\\ge1\}\$ be a sequence of random variables", r"\\to 0\.|\]= 0\.\$$"),
+    "The numbers $\\lambda_{\\max}(A)$ and $\\lambda_{\\min}(A)$":
+        (r"^We next consider the linear case", r"largest and smallest real parts"),
     "The matrices $n^B$ and $Q^*$": (r"^ For \$n>0\$, we define \$n\^\{B\}", r"complex conjugate"),
     "The formula for the solution of the Lyapunov equation":
         (r"^In parts~\(a\) and~\(b\), the solution", r"stacking the columns"),
@@ -102,7 +112,7 @@ def extract_passage(lines: list[str], first: str, last: str, name: str) -> dict:
     if len(starts) != 1:
         raise SystemExit(f"statement-check: {name}: {len(starts)} places in paper/main.tex "
                          "look like this passage, expected exactly one")
-    end = next((i for i in range(starts[0] + 1, len(lines)) if re.search(last, lines[i])), None)
+    end = next((i for i in range(starts[0], len(lines)) if re.search(last, lines[i])), None)
     if end is None:
         raise SystemExit(f"statement-check: {name}: the end of the passage was not found")
     return passage(lines, starts[0], end)
@@ -119,28 +129,72 @@ def extract_result(lines: list[str], label: str, name: str) -> dict:
     return passage(lines, start, end)
 
 
+def without_comments(text: str) -> str:
+    """Replace the comments by spaces. Block comments can be nested."""
+    out: list[str] = []
+    depth = 0
+    for match in re.finditer(r"/-|-/|--[^\n]*|\n|.", text):
+        token = match.group(0)
+        if token == "/-":
+            depth += 1
+        elif token == "-/" and depth:
+            depth -= 1
+        elif not depth and not token.startswith("--"):
+            out.append(token)
+            continue
+        out.append("\n" if token == "\n" else " " * len(token))
+    return "".join(out)
+
+
 def extract_lean(path: str, theorem: str) -> dict:
     """The statement of a theorem: from the keyword to the `:=` before its proof."""
-    lines = (ROOT / path).read_text(encoding="utf-8").split("\n")
-    starts = [i for i, line in enumerate(lines) if re.match(rf"theorem {theorem}(\s|$)", line)]
-    if len(starts) != 1:
-        raise SystemExit(f"statement-check: {path}: {len(starts)} theorems named {theorem}")
-    end = next(i for i in range(starts[0], len(lines)) if lines[i].endswith(":= by"))
+    text = (ROOT / path).read_text(encoding="utf-8")
+    lines, code = text.split("\n"), without_comments(text).split("\n")
+    starts = [i for i, line in enumerate(code)
+              if re.search(rf"\b(?:theorem|lemma|def|abbrev|instance)\s+(?:\S+\.)?{theorem}(?!\S)",
+                           line)]
+    if len(starts) != 1 or not code[starts[0]].startswith(f"theorem {theorem}"):
+        raise SystemExit(f"statement-check: {path}: there is not exactly one line "
+                         f"`theorem {theorem}`")
+    end = next(i for i in range(starts[0], len(lines)) if code[i].endswith(":= by"))
     return {"file": path, "theorem": theorem, "text": "\n".join(lines[starts[0]:end + 1])}
 
 
 def context(path: str) -> str:
     """The commands of a file that determine the meaning of the names and of the notation."""
-    lines = (ROOT / path).read_text(encoding="utf-8").split("\n")
-    command = re.compile(r"(public |meta |all )*"
-                         r"(import|open|variable|universe|namespace|set_option)\b")
+    lines = without_comments((ROOT / path).read_text(encoding="utf-8")).split("\n")
+    command = re.compile(r"(?:public |meta |all )*(?:import|open|variable|universe|namespace|"
+                         r"section|end|include|omit|set_option|local|scoped)\b")
     out = []
     for i, line in enumerate(lines):
         if command.match(line):
             end = next((j for j in range(i + 1, len(lines)) if not lines[j].startswith(" ")),
                        len(lines))
-            out += lines[i:end]
+            out += [part.rstrip() for part in lines[i:end] if part.strip()]
     return "\n".join(out)
+
+
+def versions() -> dict[str, str]:
+    """The versions of Lean and of the libraries."""
+    manifest = json.loads((ROOT / "lake-manifest.json").read_text(encoding="utf-8"))
+    return {"lean": (ROOT / "lean-toolchain").read_text(encoding="utf-8").strip(),
+            **{package["name"]: package["rev"] for package in manifest["packages"]}}
+
+
+def elaborated_statements() -> dict[str, str]:
+    """The digests of the statements after elaboration by Lean."""
+    run = subprocess.run(["lake", "env", "lean", "scripts/print_statements.lean"], cwd=ROOT,
+                         capture_output=True, text=True, encoding="utf-8", check=False)
+    if run.returncode != 0:
+        raise SystemExit("statement-check: scripts/print_statements.lean failed:\n"
+                         + run.stdout[-2000:] + run.stderr[-2000:])
+    digests = {}
+    for line in run.stdout.splitlines():
+        if line.startswith("statement StatementCheck."):
+            _, name, code = line.split(" ", 2)
+            digests[name.removeprefix("StatementCheck.")] = \
+                hashlib.sha256(code.encode("utf-8")).hexdigest()
+    return digests
 
 
 def current() -> list[dict]:
@@ -151,22 +205,26 @@ def current() -> list[dict]:
     items += [{"name": name, "paper": extract_result(lines, label, name),
                "lean": [extract_lean(*lean) for lean in restatements]}
               for name, label, restatements in RESULTS]
+    digests = elaborated_statements()
+    for item in items:
+        for lean in item["lean"]:
+            if lean["theorem"] not in digests:
+                raise SystemExit(f"statement-check: Lean does not know {lean['theorem']}")
+            lean["elaborated"] = digests[lean["theorem"]]
     return sorted(items, key=lambda item: item["paper"]["first_line"])
-
-
-def normalise(text: str) -> str:
-    return " ".join(text.split())
 
 
 def quoted_declarations() -> tuple[int, list[str]]:
     """Compare the Lean code in the document with the sources of the library."""
-    library = normalise("\n".join(path.read_text(encoding="utf-8") for path in
-                                  sorted((ROOT / "RWSD").rglob("*.lean"))))
+    library = "\n\n".join(path.read_text(encoding="utf-8") for path in
+                          sorted((ROOT / "RWSD").rglob("*.lean")))
+    library = re.sub(r"^(?:@\[[^\]]*\]\s*)+", "", library, flags=re.M)
     blocks = re.findall(r"^```lean\n(.*?)^```", DOCUMENT.read_text(encoding="utf-8"), re.S | re.M)
     quoted = [code for block in blocks for code in block.strip().split("\n\n")]
-    changed = [code.split("\n")[0] for code in quoted if normalise(code) not in library]
-    return len(quoted), [f"docs/STATEMENT.md quotes Lean code that is not in the library: {line}"
-                         for line in changed]
+    changed = [code.split("\n")[0] for code in quoted
+               if not any("\n" + code + end in library for end in (" := by\n", " :=\n", "\n\n"))]
+    return len(quoted), [f"docs/STATEMENT.md quotes Lean code that is not a complete statement or "
+                         f"definition of the library: {line}" for line in changed]
 
 
 def main() -> int:
@@ -178,26 +236,28 @@ def main() -> int:
     items = current()
     contexts = {path: context(path) for path in (THEOREMS, LEMMAS)}
     if args.record:
-        RECORD.write_text(json.dumps({"context": contexts, "statements": items}, indent=2,
-                                     ensure_ascii=False) + "\n", encoding="utf-8")
+        RECORD.write_text(json.dumps({"versions": versions(), "context": contexts,
+                                      "statements": items}, indent=2, ensure_ascii=False) + "\n",
+                          encoding="utf-8")
         print(f"recorded {len(items)} passages in {RECORD.relative_to(ROOT)}")
         return 0
 
     record = json.loads(RECORD.read_text(encoding="utf-8"))
     recorded = record["statements"]
     failures = []
+    if record["versions"] != versions():
+        failures.append("the version of Lean or of a library has changed since the comparison")
     for path, text in contexts.items():
-        if normalise(record["context"].get(path, "")) != normalise(text):
-            failures.append(f"{path}: the imports or the opened namespaces have changed since the "
-                            "comparison")
+        if record["context"].get(path) != text:
+            failures.append(f"{path}: the imports, the opened namespaces or the variables have "
+                            "changed since the comparison")
     if [item["name"] for item in recorded] != [item["name"] for item in items]:
         failures.append("the list of statements is different from the recorded one")
     for old, new in zip(recorded, items):
         name = new["name"]
-        if normalise(old["paper"]["text"]) != normalise(new["paper"]["text"]):
+        if old["paper"]["text"] != new["paper"]["text"]:
             failures.append(f"{name}: the text in paper/main.tex has changed since the comparison")
-        elif (old["paper"]["first_line"], old["paper"]["last_line"]) != (
-                new["paper"]["first_line"], new["paper"]["last_line"]):
+        elif old["paper"] != new["paper"]:
             failures.append(f"{name}: the text is unchanged but has moved to lines "
                             f"{new['paper']['first_line']}-{new['paper']['last_line']}; update the "
                             "links and run this script with --record")
@@ -205,9 +265,12 @@ def main() -> int:
             failures.append(f"{name}: a Lean restatement was added or removed")
             continue
         for old_lean, new_lean in zip(old["lean"], new["lean"]):
-            if normalise(old_lean["text"]) != normalise(new_lean["text"]):
-                failures.append(f"{name}: the Lean restatement {new_lean['theorem']} has changed "
-                                "since the comparison")
+            if old_lean["elaborated"] != new_lean["elaborated"]:
+                failures.append(f"{name}: the meaning of the Lean restatement "
+                                f"{new_lean['theorem']} has changed since the comparison")
+            elif old_lean["text"] != new_lean["text"]:
+                failures.append(f"{name}: the text of the Lean restatement {new_lean['theorem']} "
+                                "has changed since the comparison")
     quoted, changed = quoted_declarations()
     failures += changed
     if quoted == 0:

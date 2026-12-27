@@ -14,11 +14,12 @@ open Lean Elab Command
 run_cmd do
   let env ← getEnv
   let standard := [``propext, ``Classical.choice, ``Quot.sound]
+  let moduleNames := env.header.moduleNames
   let mut todo : Array Name := #[]
   let mut theorems := 0
   for (c, info) in env.constants.map₁.toList do
     let some i := env.getModuleIdxFor? c | continue
-    let root := (env.header.moduleNames[i.toNat]!).getRoot
+    let root := moduleNames[i.toNat]!.getRoot
     unless root == `RWSD || root == `StatementCheck do continue
     todo := todo.push c
     if info matches .thmInfo _ then theorems := theorems + 1

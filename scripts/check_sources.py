@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
-"""Check that the Lean sources contain only ordinary declarations.
+"""Search the Lean sources for constructions that this repository does not use.
 
 The script searches the code, without the comments, for
 
 * placeholders and unchecked declarations: `sorry`, `admit`, `axiom`,
   `native_decide`, `unsafe`, `implemented_by`, `debug.skipKernelTC`, ...;
 * changed resource limits: `maxHeartbeats`, `maxRecDepth`;
-* new notation, macros and commands that run code, which could change the
-  meaning of the text of a statement;
-* options other than those of the linters.
+* new notation, macros, coercions and commands that run code, which could change
+  the meaning of the text of a statement;
+* attributes other than `expose`, `ext`, `fun_prop` and `simp`, options other
+  than those of the linters, and string literals.
+
+This is a search for words, which helps against accidents.  What the theorems say
+and that they are proved is checked with Lean: see `scripts/axioms.lean`,
+`scripts/check_all.sh` (second pass of the kernel) and
+`scripts/check_statements.py` (the statements after elaboration).
 
     python3 scripts/check_sources.py
 """
@@ -20,21 +26,29 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LIBRARIES = ["RWSD", "StatementCheck"]
+ATTRIBUTES = {"expose", "ext", "fun_prop", "simp"}
 
-ANYWHERE = {
+
+def word(*names: str) -> str:
+    """The names as separate words, also inside of a line."""
+    return r"(?<![\w.'«])(?:" + "|".join(names) + r")(?![\w'»])"
+
+
+FORBIDDEN = {
     "a placeholder or an unchecked declaration":
-        r"\b(sorry|admit|sorryAx|native_decide|unsafe|implemented_by|extern|csimp|opaque|"
-        r"ofReduceBool|trustCompiler|skipKernelTC)\b",
-    "a changed resource limit": r"\b(maxHeartbeats|maxRecDepth|maxSize)\b",
-    "an option that is not a linter option": r"\bset_option\s+(?!linter\.)",
-}
-MODIFIERS = r"^\s*(?:@\[[^\]]*\]\s*)*(?:(?:local|scoped|private|public|protected|meta)\s+)*"
-COMMANDS = {
-    "an axiom": r"axiom\b",
+        word("sorry", "admit", "sorryAx", "axiom", "native_decide", "unsafe", "implemented_by",
+             "extern", "csimp", "opaque", "ofReduceBool", "ofReduceNat", "trustCompiler")
+        + r"|skipKernelTC",
+    "a changed resource limit": r"\b(?:maxHeartbeats|maxRecDepth|maxSize)\b",
+    "an option that is not a linter option": r"\bset_option\b(?!\s+linter\.)",
     "new syntax or a command that runs code":
-        r"(?:notation3?|infix[lr]?|prefix|postfix|macro|macro_rules|syntax|elab|elab_rules|"
-        r"declare_syntax_cat|unif_hint|initialize|builtin_initialize|run_cmd|run_elab|run_meta|"
-        r"attribute|#\w+)(?=[\s(:\"]|$)",
+        word("notation3?", "infix[lr]?", "prefix", "postfix", "macro", "macro_rules", "syntax",
+             "elab", "elab_rules", "term_elab", "command_elab", "declare_syntax_cat",
+             "binder_predicate", "unif_hint", "simproc", "initialize", "builtin_initialize",
+             "run_cmd", "run_elab", "run_meta", "run_tac", "by_elab", "export", "attribute")
+        + r"|\bscoped\s*\[|(?<![\w'.])#[a-z]\w*",
+    "a coercion": r"\bCoe(?:Fun|Sort|T|TC|Out|Head|Tail|HTCT|HTC|OTC|Dep)?\b",
+    "a string literal": r'"',
 }
 
 
@@ -66,19 +80,28 @@ def without_comments(text: str) -> str:
     return "".join(out)
 
 
+def problems_in(code: str) -> list[tuple[int, str]]:
+    """The forbidden constructions with their line numbers."""
+    lines = code.split("\n")
+    problems = []
+    for number, line in enumerate(lines, 1):
+        for what, pattern in FORBIDDEN.items():
+            if re.search(pattern, line):
+                problems.append((number, f"{what}: {line.strip()}"))
+    for match in re.finditer(r"@\[([^\]]*)\]", code):
+        for attribute in match.group(1).split(","):
+            if attribute.strip() not in ATTRIBUTES:
+                number = code.count("\n", 0, match.start()) + 1
+                problems.append((number, f"the attribute {attribute.strip()}"))
+    return sorted(problems)
+
+
 def main() -> int:
     files = sorted(path for name in LIBRARIES
                    for path in [ROOT / f"{name}.lean", *(ROOT / name).rglob("*.lean")])
-    problems = []
-    for path in files:
-        for number, line in enumerate(
-                without_comments(path.read_text(encoding="utf-8")).split("\n"), 1):
-            for what, pattern in ANYWHERE.items():
-                if re.search(pattern, line):
-                    problems.append(f"{path.relative_to(ROOT)}:{number}: {what}: {line.strip()}")
-            for what, pattern in COMMANDS.items():
-                if re.search(MODIFIERS + pattern, line):
-                    problems.append(f"{path.relative_to(ROOT)}:{number}: {what}: {line.strip()}")
+    problems = [f"{path.relative_to(ROOT)}:{number}: {problem}" for path in files
+                for number, problem in
+                problems_in(without_comments(path.read_text(encoding="utf-8")))]
     if problems:
         print("SOURCE GUARD FAILED", file=sys.stderr)
         for problem in problems:

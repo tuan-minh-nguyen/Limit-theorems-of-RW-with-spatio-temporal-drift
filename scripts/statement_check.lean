@@ -8,8 +8,8 @@ For each restatement of a theorem, lemma or proposition of the paper:
 
 * every constant that occurs in the statement is declared in Mathlib or in the core library of Lean;
   in particular no definition of this repository occurs in it;
-* its proof uses the corresponding theorem of the library, directly or through an auxiliary lemma of
-  `StatementCheck/`;
+* the corresponding theorem of the library occurs in its proof, or in the proof of an auxiliary lemma
+  of `StatementCheck/` that is used in it;
 * the only axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
 That the statement says the same as the paper is not checked here, see `docs/STATEMENT.md`. The
