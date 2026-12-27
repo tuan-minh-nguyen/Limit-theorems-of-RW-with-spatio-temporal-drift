@@ -1,0 +1,552 @@
+{
+  "context": {
+    "StatementCheck/Theorems.lean": "public import StatementCheck.Definitions\nopen Filter Matrix MeasureTheory ProbabilityTheory RWSD\nopen scoped ComplexConjugate ENNReal Kronecker NNReal Nat Topology RealInnerProductSpace\nopen scoped Matrix.Norms.L2Operator\nnamespace StatementCheck\nvariable {Ω : Type*} {𝒜 : MeasurableSpace Ω} {P : Measure Ω} {d : ℕ} {X : ℕ → Ω → Vec d}",
+    "StatementCheck/Lemmas.lean": "public import RWSD.Nonlinear.StepPath\npublic import StatementCheck.Theorems\nset_option linter.unusedVariables false\nopen Filter Matrix MeasureTheory ProbabilityTheory RWSD\nopen scoped ComplexConjugate ENNReal NNReal Topology RealInnerProductSpace\nopen scoped Matrix.Norms.L2Operator\nnamespace StatementCheck"
+  },
+  "statements": [
+    {
+      "name": "The walk, its conditional drift and its conditional covariance matrix",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 164,
+        "last_line": 169,
+        "text": "Let $(X_n)_{n\\ge1}$ be a sequence of random variables in $\\R^d$ (not necessarily independent or identically distributed). Let $(S_n)_{n\\ge 0}$ be the random walk with increments $(X_n)_{n\\ge 1}$, i.e.\n$$S_0=0\\quad\\text{and} \\quad S_n:=\\sum_{k=1}^n X_k \\text{ for $n\\ge 1$}.$$\nSet $\\mathcal{F}_0=\\{\\varnothing,\\Omega\\}$ and $\\mathcal{F}_n=\\sigma(X_1,\\ldots,X_n)$ for $n\\ge1$.\nLet $\\Z_+$ be the set of non-negative integers and $\\N=\\mathbb{Z}_+\\setminus\\{0\\}$ be the set of natural numbers. Let $\\|\\cdot\\|$ and $\\langle\\cdot,\\cdot\\rangle$ denote the Euclidean norm and scalar product; for matrices we use the induced operator norm. Assume that there exist a Borel measurable function $\\mu: \\R^d\\times \\Z_+\\to \\R^d$ and a $d\\times d$ positive definite matrix $\\Sigma$ such that for each $n\\ge 0$,\n$$\\E[X_{n+1}|\\mathcal{F}_n]=\\mu(S_n,n)\\quad \\text{and} \\quad \\E[X_{n+1} X_{n+1}^\\top|\\mathcal{F}_n]=\\Sigma+\\mathcal{E}_n,$$\nwhere $\\mathcal{E}_n$ is a random $d\\times d$ matrix such that it is $\\mathcal{F}_n$-measurable and $\\lim_{n\\to\\infty}\\E[\\|\\mathcal{E}_n\\|]= 0.$"
+      },
+      "lean": []
+    },
+    {
+      "name": "Assumption 1",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 191,
+        "last_line": 196,
+        "text": "\\begin{assumption}\\label{assump}\nAssume that $\\E[X_1]=0$ and\n\\begin{align*} \n\\sup_{n\\ge 1} \\E[\\|X_n\\|^{p}]< \\infty\\quad \\text{for some $p>2$.}\n\\end{align*} \n\\end{assumption}"
+      },
+      "lean": []
+    },
+    {
+      "name": "Assumption 2",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 201,
+        "last_line": 204,
+        "text": "\\begin{assumption}\\label{assump.nonlinear} Fix $0<\\alpha\\le \\beta \\le 1$ and consider the drift field \n$$H(s):=\\frac{1}{\\alpha+1}\\nabla\\|s\\|^{\\alpha+1}=\\|s\\|^{\\alpha-1}s\\quad\\text{for }s\\neq 0,\\quad H(0):=0.$$\nLet $\\Sigma$ be a deterministic $d\\times d$ positive definite matrix. Assume that for each $n\\ge 1$,  $$\\E\\big[X_{n+1}\\mid \\mathcal{F}_n\\big]=\\mu(S_n,n):=\\frac{H(S_n)}{n^{\\beta}}\\quad \\text{and}\\quad \\E\\big[X_{n+1} X_{n+1}^\\top\\mid \\mathcal{F}_n\\big]= \\Sigma.$$\n\\end{assumption}"
+      },
+      "lean": []
+    },
+    {
+      "name": "Theorem 1.1",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 206,
+        "last_line": 224,
+        "text": "\\begin{theorem}\\label{thm.nonlinear} Suppose that Assumption \\ref{assump} and Assumption \\ref{assump.nonlinear} hold.\n\\begin{itemize}\n    \\item[a.] \\textbf{Above the critical line}: Assume that $\\alpha < 2\\beta-1$ and $0<\\alpha\\le 1$. \nThen $S_n/\\sqrt{n}$ converges in distribution to $\\mathcal{N}(0, \\Sigma)$.\n   \\item[b.] \\textbf{On the critical line}: Assume that $\\beta=\\frac{\\alpha+1}{2}$, $0<\\alpha<1$. Then ${S_n}/{\\sqrt{n}}$ converges in distribution to the unique stationary distribution of the following SDE \\begin{align}\\label{eq:sde_critical}\n    {\\rm d}X_t = \\left(-\\frac{1}{2}X_t + H(X_t)\\right){\\rm d} t +\\Sigma^{1/2} {\\rm d} B_t.\n\\end{align}\nIn the one-dimensional case $d=1$, the stationary density is given explicitly by\n$$\np(x) = C \\exp\\Bigl( -\\Sigma^{-1}\\Bigl( \\frac{x^2}{2} - \\frac{2}{\\alpha+1}|x|^{\\alpha+1} \\Bigr) \\Bigr) \\quad \\text{for } x\\in\\mathbb{R},\n$$\nwhere $C$ is a normalizing constant.\n   \\item[c.] \\textbf{Under the critical line}: Assume that $0<\\alpha\\le \\beta<1$ and $2\\beta-1<\\alpha$. \nLet $\\gamma:=\\frac{1-\\beta}{1-\\alpha}$ and \n$r:=\\gamma^{-1/(1-\\alpha)}$.\nThen $n^{-\\gamma}\\|S_n\\|\\to r$ as $n\\to\\infty$ almost surely. In other words, $n^{-\\gamma} S_n$ eventually localizes on \nthe hypersphere $\\mathcal C_r:=\\{x\\in\\mathbb R^d:\\|x\\|=r\\}$. \n\\end{itemize}\n\\end{theorem}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Theorems.lean",
+          "theorem": "theorem_1_1_a",
+          "text": "theorem theorem_1_1_a\n    -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}\n    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (X_measurable : ∀ n, Measurable (X n))\n    (S : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (S_def : ∀ n ω, S n ω = ∑ k ∈ Finset.Icc 1 n, X k ω)\n    (ℱ : ℕ → MeasurableSpace Ω)\n    (ℱ_def : ∀ n, ℱ n = ⨆ k ∈ Finset.Icc 1 n, MeasurableSpace.comap (X k) inferInstance)\n    -- Assumption 1\n    (mean : ∫ ω, X 1 ω ∂P = 0)\n    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖X n ω‖ ^ p) ∂P) < ∞)\n    -- Assumption 2\n    (α β : ℝ) (hα : 0 < α) (hαβ : α ≤ β) (hβ : β ≤ 1)\n    (H : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))\n    (H_def : ∀ s, s ≠ 0 → H s = ‖s‖ ^ (α - 1) • s) (H_zero : H 0 = 0)\n    (Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef)\n    (drift : ∀ n ≥ 1, P[X (n + 1) | ℱ n] =ᵐ[P] fun ω ↦ ((n : ℝ) ^ β)⁻¹ • H (S n ω))\n    (covariance : ∀ n ≥ 1, ∀ i j,\n      P[fun ω ↦ X (n + 1) ω i * X (n + 1) ω j | ℱ n] =ᵐ[P] fun _ ↦ Sig i j)\n    -- above the critical line\n    (above : α < 2 * β - 1) :\n    -- `S_n / √n` converges in distribution to `N(0, Sig)`\n    TendstoInDistribution (fun (n : ℕ) ω ↦ (√n)⁻¹ • S n ω) atTop id (fun _ ↦ P)\n      (multivariateGaussian 0 Sig) := by"
+        },
+        {
+          "file": "StatementCheck/Theorems.lean",
+          "theorem": "theorem_1_1_b",
+          "text": "theorem theorem_1_1_b\n    -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}\n    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (X_measurable : ∀ n, Measurable (X n))\n    (S : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (S_def : ∀ n ω, S n ω = ∑ k ∈ Finset.Icc 1 n, X k ω)\n    (ℱ : ℕ → MeasurableSpace Ω)\n    (ℱ_def : ∀ n, ℱ n = ⨆ k ∈ Finset.Icc 1 n, MeasurableSpace.comap (X k) inferInstance)\n    -- Assumption 1\n    (mean : ∫ ω, X 1 ω ∂P = 0)\n    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖X n ω‖ ^ p) ∂P) < ∞)\n    -- Assumption 2 with the parameters on the critical line\n    (α β : ℝ) (hα : 0 < α) (hα1 : α < 1) (hβ : β = (α + 1) / 2)\n    (H : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))\n    (H_def : ∀ s, s ≠ 0 → H s = ‖s‖ ^ (α - 1) • s) (H_zero : H 0 = 0)\n    (Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef)\n    (drift : ∀ n ≥ 1, P[X (n + 1) | ℱ n] =ᵐ[P] fun ω ↦ ((n : ℝ) ^ β)⁻¹ • H (S n ω))\n    (covariance : ∀ n ≥ 1, ∀ i j,\n      P[fun ω ↦ X (n + 1) ω i * X (n + 1) ω j | ℱ n] =ᵐ[P] fun _ ↦ Sig i j)\n    (d_pos : 1 ≤ d)\n    -- the matrix `Sig^(1/2)`, and the stationary distributions of the stochastic differential\n    -- equation `dY_t = (-Y_t/2 + H(Y_t)) dt + Sig^(1/2) dB_t`\n    (root : Matrix (Fin d) (Fin d) ℝ) (root_posSemidef : root.PosSemidef)\n    (root_sq : root * root = Sig) (Stationary : Measure (EuclideanSpace ℝ (Fin d)) → Prop)\n    (Stationary_def : ∀ π, Stationary π ↔\n      ∃ (Ω' : Type) (𝒜' : MeasurableSpace Ω') (P' : Measure Ω') (𝒢 : Filtration ℝ≥0 𝒜')\n        (Y B : ℝ≥0 → Ω' → EuclideanSpace ℝ (Fin d)), IsProbabilityMeasure P' ∧\n        -- `B` is a standard Brownian motion with respect to the filtration `𝒢`\n        (∀ t, Measurable[𝒢 t] (B t)) ∧ (∀ᵐ ω ∂P', Continuous fun t ↦ B t ω) ∧\n        (∀ᵐ ω ∂P', B 0 ω = 0) ∧\n        (∀ s t, s ≤ t → P'.map (fun ω ↦ B t ω - B s ω) =\n          multivariateGaussian 0 (((t : ℝ) - s) • (1 : Matrix (Fin d) (Fin d) ℝ))) ∧\n        (∀ s t, s ≤ t →\n          Indep (MeasurableSpace.comap (fun ω ↦ B t ω - B s ω) inferInstance) (𝒢 s) P') ∧\n        -- `Y` is adapted and continuous, and it solves the equation\n        (∀ t, Measurable[𝒢 t] (Y t)) ∧ (∀ᵐ ω ∂P', Continuous fun t ↦ Y t ω) ∧\n        (∀ᵐ ω ∂P', ∀ t : ℝ≥0, Y t ω = Y 0 ω +\n          (∫ s in (0 : ℝ)..t, (-(1 / 2 : ℝ) • Y s.toNNReal ω + H (Y s.toNNReal ω))) +\n            toEuclideanLin root (B t ω)) ∧\n        -- `Y_t` has the law `π` for every `t ≥ 0`\n        ∀ t, P'.map (Y t) = π) :\n    -- there is exactly one stationary distribution, and `S_n / √n` converges to it in distribution\n    ∃ (π : Measure (EuclideanSpace ℝ (Fin d))) (_ : IsProbabilityMeasure π), Stationary π ∧\n      (∀ π', Stationary π' → π' = π) ∧\n      TendstoInDistribution (fun (n : ℕ) ω ↦ (√n)⁻¹ • S n ω) atTop id (fun _ ↦ P) π := by"
+        },
+        {
+          "file": "StatementCheck/Theorems.lean",
+          "theorem": "theorem_1_1_b_density",
+          "text": "theorem theorem_1_1_b_density (α : ℝ) (hα : 0 < α) (hα1 : α < 1)\n    (H : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1))\n    (H_def : ∀ s, s ≠ 0 → H s = ‖s‖ ^ (α - 1) • s) (H_zero : H 0 = 0)\n    (Sig : Matrix (Fin 1) (Fin 1) ℝ) (posDef : Sig.PosDef)\n    -- the stationary distributions as in `theorem_1_1_b`\n    (root : Matrix (Fin 1) (Fin 1) ℝ) (root_posSemidef : root.PosSemidef)\n    (root_sq : root * root = Sig) (Stationary : Measure (EuclideanSpace ℝ (Fin 1)) → Prop)\n    (Stationary_def : ∀ π, Stationary π ↔\n      ∃ (Ω' : Type) (𝒜' : MeasurableSpace Ω') (P' : Measure Ω') (𝒢 : Filtration ℝ≥0 𝒜')\n        (Y B : ℝ≥0 → Ω' → EuclideanSpace ℝ (Fin 1)), IsProbabilityMeasure P' ∧\n        -- `B` is a standard Brownian motion with respect to the filtration `𝒢`\n        (∀ t, Measurable[𝒢 t] (B t)) ∧ (∀ᵐ ω ∂P', Continuous fun t ↦ B t ω) ∧\n        (∀ᵐ ω ∂P', B 0 ω = 0) ∧\n        (∀ s t, s ≤ t → P'.map (fun ω ↦ B t ω - B s ω) =\n          multivariateGaussian 0 (((t : ℝ) - s) • (1 : Matrix (Fin 1) (Fin 1) ℝ))) ∧\n        (∀ s t, s ≤ t →\n          Indep (MeasurableSpace.comap (fun ω ↦ B t ω - B s ω) inferInstance) (𝒢 s) P') ∧\n        -- `Y` is adapted and continuous, and it solves the equation\n        (∀ t, Measurable[𝒢 t] (Y t)) ∧ (∀ᵐ ω ∂P', Continuous fun t ↦ Y t ω) ∧\n        (∀ᵐ ω ∂P', ∀ t : ℝ≥0, Y t ω = Y 0 ω +\n          (∫ s in (0 : ℝ)..t, (-(1 / 2 : ℝ) • Y s.toNNReal ω + H (Y s.toNNReal ω))) +\n            toEuclideanLin root (B t ω)) ∧\n        -- `Y_t` has the law `π` for every `t ≥ 0`\n        ∀ t, P'.map (Y t) = π)\n    (π : Measure (EuclideanSpace ℝ (Fin 1))) (hπ : Stationary π) :\n    -- `π` has the density `p(x) = C exp(-Sig⁻¹ (x²/2 - 2/(α+1) |x|^(α+1)))`\n    ∃ C : ℝ, 0 < C ∧ π.map (fun x ↦ x 0) = volume.withDensity fun x : ℝ ↦ ENNReal.ofReal\n      (C * Real.exp (-(Sig 0 0)⁻¹ * (x ^ 2 / 2 - 2 / (α + 1) * |x| ^ (α + 1)))) := by"
+        },
+        {
+          "file": "StatementCheck/Theorems.lean",
+          "theorem": "theorem_1_1_c",
+          "text": "theorem theorem_1_1_c\n    -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}\n    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (X_measurable : ∀ n, Measurable (X n))\n    (S : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (S_def : ∀ n ω, S n ω = ∑ k ∈ Finset.Icc 1 n, X k ω)\n    (ℱ : ℕ → MeasurableSpace Ω)\n    (ℱ_def : ∀ n, ℱ n = ⨆ k ∈ Finset.Icc 1 n, MeasurableSpace.comap (X k) inferInstance)\n    -- Assumption 1\n    (mean : ∫ ω, X 1 ω ∂P = 0)\n    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖X n ω‖ ^ p) ∂P) < ∞)\n    -- Assumption 2 with the parameters below the critical line\n    (α β : ℝ) (hα : 0 < α) (hαβ : α ≤ β) (hβ : β < 1) (below : 2 * β - 1 < α)\n    (H : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))\n    (H_def : ∀ s, s ≠ 0 → H s = ‖s‖ ^ (α - 1) • s) (H_zero : H 0 = 0)\n    (Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef)\n    (drift : ∀ n ≥ 1, P[X (n + 1) | ℱ n] =ᵐ[P] fun ω ↦ ((n : ℝ) ^ β)⁻¹ • H (S n ω))\n    (covariance : ∀ n ≥ 1, ∀ i j,\n      P[fun ω ↦ X (n + 1) ω i * X (n + 1) ω j | ℱ n] =ᵐ[P] fun _ ↦ Sig i j)\n    (d_pos : 1 ≤ d)\n    -- the numbers `γ` and `r`\n    (γ r : ℝ) (γ_def : γ = (1 - β) / (1 - α)) (r_def : r = γ ^ (-1 / (1 - α))) :\n    -- `n^(-γ) ‖S_n‖ → r` almost surely, and the distance of `n^(-γ) S_n` to the sphere of radius\n    -- `r` tends to zero\n    (∀ᵐ ω ∂P, Tendsto (fun n : ℕ ↦ (n : ℝ) ^ (-γ) * ‖S n ω‖) atTop (𝓝 r)) ∧\n      ∀ᵐ ω ∂P, Tendsto (fun n : ℕ ↦ Metric.infDist ((n : ℝ) ^ (-γ) • S n ω)\n        {x : EuclideanSpace ℝ (Fin d) | ‖x‖ = r}) atTop (𝓝 0) := by"
+        }
+      ]
+    },
+    {
+      "name": "Assumption 3",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 233,
+        "last_line": 236,
+        "text": "\\begin{assumption}\\label{assump2} Assume that for each $n\\ge 1$,\n    $$\\E\\big[X_{n+1}\\mid \\mathcal{F}_n\\big]=\\mu(S_n,n):=\\frac{1}{n} A S_n\\quad\\text{and}\\quad\\E\\big[X_{n+1} X_{n+1}^\\top\\mid \\mathcal{F}_n\\big]= \\Sigma + \\mathcal{E}_n,$$ \nwhere $A\\in  \\R^{d\\times d}$ is a matrix such that $\\lambda_{\\min}(A)>0$ and $\\lambda_{\\max}(A)<1$, $\\Sigma$ is a deterministic $d\\times d$ positive definite matrix, and $\\mathcal{E}_n$ is a $\\mathcal{F}_n$-measurable random matrix such that $\\lim_{n\\to\\infty}\\E[\\|\\mathcal{E}_n\\|]=0$.  \n \\end{assumption}"
+      },
+      "lean": []
+    },
+    {
+      "name": "The matrices $n^B$ and $Q^*$",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 238,
+        "last_line": 239,
+        "text": " For $n>0$, we define $n^{B}:=\\exp(\\log(n)B)$. \nLet $I_d$ denote the $d$-dimensional identity matrix. For a complex matrix $Q$, let $Q^*$ denote the complex conjugate of $Q$."
+      },
+      "lean": []
+    },
+    {
+      "name": "Theorem 1.2",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 242,
+        "last_line": 260,
+        "text": "\\begin{theorem}\\label{thm.1} Suppose that Assumption \\ref{assump} and Assumption \\ref{assump2} are fulfilled. \n\\begin{itemize}\n\\item[a.] \\textbf{Subcritical case:} Assume that $\\lambda_{\\max}(A)<1/2$. Then $S_n/\\sqrt{n}$ converges in distribution to \n$\\mathcal{N}(0,\\Xi)$ where $\\Xi$ is the unique solution to the Lyapunov matrix equation \\begin{align}\\label{eq.Lypunov}\n    \\left( \\frac{1}{2}I_d-A\\right) \\Xi + \\Xi \\left( \\frac{1}{2}I_d-A^\\top\\right) = \\Sigma.\n\\end{align}\n\\item[b.] \\textbf{Super-critical case:} Assume that $\\lambda_{\\min}(A)>\\dfrac{1}{2}$. Then there exists a non-degenerate random vector $W\\in\\mathbb R^d$ such that\n\t$n^{-A} S_n$ converges a.s. and in $L^2$ to $W$.\n\tFurthermore,\n     $\\big(S_n-n^{A}W\\big)/{\\sqrt{n}}$ converges in distribution to $\\mathcal{N}(0,-\\Xi)$, where $\\Xi$ solves~\\eqref{eq.Lypunov}.\n\\item[c.] \\textbf{Critical case:} Assume that $A$ has the Jordan form $A=Q(\\lambda I_d + N)Q^{-1}$ where ${\\rm Re}(\\lambda)=1/2$ and $N$ is the nilpotent matrix with ones on the superdiagonal and  zeros elsewhere. Let \\begin{align*}\n    D_n & = Q\\operatorname{diag}\\big((\\log n)^{d-\\frac{1}{2}},\\cdots, (\\log n)^{\\frac{3}{2}}, (\\log n)^{\\frac{1}{2}}\\big)Q^{-1}.\n\\end{align*} Then \n$D^{-1}_n n^{-A}S_n$ converges in distribution to $\\mathcal{N}(0,Q\\mathcal{V}Q^*),$\nwhere\n$$\\mathcal{V}_{i,j}  = \\frac{(-1)^{i+j}}{(d-i)!(d-j)!(2d-i-j+1)} (Q^{-1}\\Sigma (Q^{-1})^*)_{d,d}.\n$$\n     \\end{itemize}\n\\end{theorem}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Theorems.lean",
+          "theorem": "theorem_1_2_a",
+          "text": "theorem theorem_1_2_a\n    -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}\n    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (X_measurable : ∀ n, Measurable (X n))\n    (S : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (S_def : ∀ n ω, S n ω = ∑ k ∈ Finset.Icc 1 n, X k ω)\n    (ℱ : ℕ → MeasurableSpace Ω)\n    (ℱ_def : ∀ n, ℱ n = ⨆ k ∈ Finset.Icc 1 n, MeasurableSpace.comap (X k) inferInstance)\n    -- Assumption 1\n    (mean : ∫ ω, X 1 ω ∂P = 0)\n    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖X n ω‖ ^ p) ∂P) < ∞)\n    -- Assumption 3, where `lmin` and `lmax` are the numbers `λ_min(A)` and `λ_max(A)`\n    (A Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef) (lmin lmax : ℝ)\n    (lmin_def : IsLeast (Complex.re '' spectrum ℂ (A.map (algebraMap ℝ ℂ))) lmin)\n    (lmax_def : IsGreatest (Complex.re '' spectrum ℂ (A.map (algebraMap ℝ ℂ))) lmax)\n    (lmin_pos : 0 < lmin) (lmax_lt : lmax < 1)\n    (drift : ∀ n ≥ 1, P[X (n + 1) | ℱ n] =ᵐ[P] fun ω ↦ (n : ℝ)⁻¹ • toEuclideanLin A (S n ω))\n    (ℰ : ℕ → Ω → Matrix (Fin d) (Fin d) ℝ)\n    (ℰ_measurable : ∀ n ≥ 1, ∀ i j, Measurable[ℱ n] fun ω ↦ ℰ n ω i j)\n    (covariance : ∀ n ≥ 1, ∀ i j,\n      P[fun ω ↦ X (n + 1) ω i * X (n + 1) ω j | ℱ n] =ᵐ[P] fun ω ↦ Sig i j + ℰ n ω i j)\n    (ℰ_tendsto : Tendsto (fun n ↦ ∫⁻ ω, ‖ℰ n ω‖ₑ ∂P) atTop (𝓝 0))\n    -- the subcritical case\n    (subcritical : lmax < 1 / 2) :\n    -- the Lyapunov equation has exactly one solution `Ξ`, and `S_n / √n → N(0, Ξ)` in distribution\n    ∃ Ξ : Matrix (Fin d) (Fin d) ℝ,\n      (∀ Ξ', ((1 / 2 : ℝ) • 1 - A) * Ξ' + Ξ' * ((1 / 2 : ℝ) • 1 - Aᵀ) = Sig ↔ Ξ' = Ξ) ∧\n      Ξ.PosDef ∧\n      TendstoInDistribution (fun (n : ℕ) ω ↦ (√n)⁻¹ • S n ω) atTop id (fun _ ↦ P)\n        (multivariateGaussian 0 Ξ) := by"
+        },
+        {
+          "file": "StatementCheck/Theorems.lean",
+          "theorem": "theorem_1_2_b",
+          "text": "theorem theorem_1_2_b\n    -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}\n    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (X_measurable : ∀ n, Measurable (X n))\n    (S : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (S_def : ∀ n ω, S n ω = ∑ k ∈ Finset.Icc 1 n, X k ω)\n    (ℱ : ℕ → MeasurableSpace Ω)\n    (ℱ_def : ∀ n, ℱ n = ⨆ k ∈ Finset.Icc 1 n, MeasurableSpace.comap (X k) inferInstance)\n    -- Assumption 1\n    (mean : ∫ ω, X 1 ω ∂P = 0)\n    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖X n ω‖ ^ p) ∂P) < ∞)\n    -- Assumption 3, where `lmin` and `lmax` are the numbers `λ_min(A)` and `λ_max(A)`\n    (A Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef) (lmin lmax : ℝ)\n    (lmin_def : IsLeast (Complex.re '' spectrum ℂ (A.map (algebraMap ℝ ℂ))) lmin)\n    (lmax_def : IsGreatest (Complex.re '' spectrum ℂ (A.map (algebraMap ℝ ℂ))) lmax)\n    (lmin_pos : 0 < lmin) (lmax_lt : lmax < 1)\n    (drift : ∀ n ≥ 1, P[X (n + 1) | ℱ n] =ᵐ[P] fun ω ↦ (n : ℝ)⁻¹ • toEuclideanLin A (S n ω))\n    (ℰ : ℕ → Ω → Matrix (Fin d) (Fin d) ℝ)\n    (ℰ_measurable : ∀ n ≥ 1, ∀ i j, Measurable[ℱ n] fun ω ↦ ℰ n ω i j)\n    (covariance : ∀ n ≥ 1, ∀ i j,\n      P[fun ω ↦ X (n + 1) ω i * X (n + 1) ω j | ℱ n] =ᵐ[P] fun ω ↦ Sig i j + ℰ n ω i j)\n    (ℰ_tendsto : Tendsto (fun n ↦ ∫⁻ ω, ‖ℰ n ω‖ₑ ∂P) atTop (𝓝 0))\n    -- the supercritical case\n    (supercritical : 1 / 2 < lmin) :\n    ∃ W : Ω → EuclideanSpace ℝ (Fin d), Measurable W ∧ MemLp W 2 P ∧\n      -- `W` is not degenerate\n      (∀ v : EuclideanSpace ℝ (Fin d), v ≠ 0 → 0 < Var[fun ω ↦ ⟪v, W ω⟫; P]) ∧\n      -- `n^(-A) S_n → W` almost surely and in `L²`\n      (∀ᵐ ω ∂P, Tendsto (fun n : ℕ ↦\n        toEuclideanLin (NormedSpace.exp (Real.log n • (-A))) (S n ω)) atTop (𝓝 (W ω))) ∧\n      Tendsto (fun n : ℕ ↦ eLpNorm (fun ω ↦\n        toEuclideanLin (NormedSpace.exp (Real.log n • (-A))) (S n ω) - W ω) 2 P) atTop (𝓝 0) ∧\n      -- `(S_n - n^A W) / √n → N(0, -Ξ)` in distribution, where `Ξ` solves the Lyapunov equation\n      ∃ Ξ : Matrix (Fin d) (Fin d) ℝ,\n        (∀ Ξ', ((1 / 2 : ℝ) • 1 - A) * Ξ' + Ξ' * ((1 / 2 : ℝ) • 1 - Aᵀ) = Sig ↔ Ξ' = Ξ) ∧\n        (-Ξ).PosDef ∧\n        TendstoInDistribution (fun (n : ℕ) ω ↦ (√n)⁻¹ •\n          (S n ω - toEuclideanLin (NormedSpace.exp (Real.log n • A)) (W ω))) atTop id (fun _ ↦ P)\n          (multivariateGaussian 0 (-Ξ)) := by"
+        },
+        {
+          "file": "StatementCheck/Theorems.lean",
+          "theorem": "theorem_1_2_c",
+          "text": "theorem theorem_1_2_c\n    -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}\n    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (X_measurable : ∀ n, Measurable (X n))\n    (S : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (S_def : ∀ n ω, S n ω = ∑ k ∈ Finset.Icc 1 n, X k ω)\n    (ℱ : ℕ → MeasurableSpace Ω)\n    (ℱ_def : ∀ n, ℱ n = ⨆ k ∈ Finset.Icc 1 n, MeasurableSpace.comap (X k) inferInstance)\n    -- Assumption 1\n    (mean : ∫ ω, X 1 ω ∂P = 0)\n    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖X n ω‖ ^ p) ∂P) < ∞)\n    -- Assumption 3, where `lmin` and `lmax` are the numbers `λ_min(A)` and `λ_max(A)`\n    (A Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef) (lmin lmax : ℝ)\n    (lmin_def : IsLeast (Complex.re '' spectrum ℂ (A.map (algebraMap ℝ ℂ))) lmin)\n    (lmax_def : IsGreatest (Complex.re '' spectrum ℂ (A.map (algebraMap ℝ ℂ))) lmax)\n    (lmin_pos : 0 < lmin) (lmax_lt : lmax < 1)\n    (drift : ∀ n ≥ 1, P[X (n + 1) | ℱ n] =ᵐ[P] fun ω ↦ (n : ℝ)⁻¹ • toEuclideanLin A (S n ω))\n    (ℰ : ℕ → Ω → Matrix (Fin d) (Fin d) ℝ)\n    (ℰ_measurable : ∀ n ≥ 1, ∀ i j, Measurable[ℱ n] fun ω ↦ ℰ n ω i j)\n    (covariance : ∀ n ≥ 1, ∀ i j,\n      P[fun ω ↦ X (n + 1) ω i * X (n + 1) ω j | ℱ n] =ᵐ[P] fun ω ↦ Sig i j + ℰ n ω i j)\n    (ℰ_tendsto : Tendsto (fun n ↦ ∫⁻ ω, ‖ℰ n ω‖ₑ ∂P) atTop (𝓝 0))\n    -- the Jordan form `A = Q (lam I + N) Q⁻¹` with `Re lam = 1/2`\n    (lam : ℂ) (lam_re : lam.re = 1 / 2) (Q : Matrix (Fin d) (Fin d) ℂ) (Q_isUnit : IsUnit Q)\n    (N : Matrix (Fin d) (Fin d) ℂ) (N_def : ∀ i j, N i j = if (i : ℕ) + 1 = j then 1 else 0)\n    (jordan : A.map (algebraMap ℝ ℂ) = Q * (lam • 1 + N) * Q⁻¹)\n    -- the matrices `D_n = Q diag((log n)^(d - 1/2), …, (log n)^(1/2)) Q⁻¹`\n    (D : ℕ → Matrix (Fin d) (Fin d) ℂ) (D_def : ∀ n : ℕ, D n =\n      Q * diagonal (fun i : Fin d ↦ ((Real.log n ^ ((d : ℝ) - (i + 1) + 1 / 2) : ℝ) : ℂ)) * Q⁻¹)\n    -- the matrix `𝒱`; the last index is `last`\n    (last : Fin d) (last_def : (last : ℕ) + 1 = d) (V : Matrix (Fin d) (Fin d) ℂ)\n    (V_def : ∀ i j : Fin d, V i j = (-1) ^ ((i + 1 : ℕ) + (j + 1)) /\n      ((d - (i + 1))! * (d - (j + 1))! * (2 * d - ((i : ℕ) + 1) - ((j : ℕ) + 1) + 1)) *\n        (Q⁻¹ * Sig.map (algebraMap ℝ ℂ) * Q⁻¹ᴴ) last last)\n    -- the matrix `𝒱'`, which is defined like `𝒱` with `(Q⁻¹)ᵀ` instead of `(Q⁻¹)*`\n    (V' : Matrix (Fin d) (Fin d) ℂ)\n    (V'_def : ∀ i j : Fin d, V' i j = (-1) ^ ((i + 1 : ℕ) + (j + 1)) /\n      ((d - (i + 1))! * (d - (j + 1))! * (2 * d - ((i : ℕ) + 1) - ((j : ℕ) + 1) + 1)) *\n        (Q⁻¹ * Sig.map (algebraMap ℝ ℂ) * Q⁻¹ᵀ) last last) :\n    -- `D_n⁻¹ n^(-A) S_n` converges in distribution to `γ = N(0, Q V Q*)`\n    ∃ (γ : Measure (EuclideanSpace ℂ (Fin d))) (_ : IsProbabilityMeasure γ),\n      IsGaussian γ ∧ ∫ z, z ∂γ = 0 ∧ (∀ i j, ∫ z, z i * conj (z j) ∂γ = (Q * V * Qᴴ) i j) ∧\n      (∀ i j, ∫ z, z i * z j ∂γ = (Q * V' * Qᵀ) i j) ∧\n      TendstoInDistribution (fun (n : ℕ) ω ↦ WithLp.toLp 2 (((D n)⁻¹ *\n        (NormedSpace.exp (Real.log n • (-A))).map (algebraMap ℝ ℂ)) *ᵥ fun j ↦ (S n ω j : ℂ)))\n        atTop id (fun _ ↦ P) γ := by"
+        },
+        {
+          "file": "StatementCheck/Theorems.lean",
+          "theorem": "theorem_1_2_c_real",
+          "text": "theorem theorem_1_2_c_real\n    -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}\n    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (X_measurable : ∀ n, Measurable (X n))\n    (S : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (S_def : ∀ n ω, S n ω = ∑ k ∈ Finset.Icc 1 n, X k ω)\n    (ℱ : ℕ → MeasurableSpace Ω)\n    (ℱ_def : ∀ n, ℱ n = ⨆ k ∈ Finset.Icc 1 n, MeasurableSpace.comap (X k) inferInstance)\n    -- Assumption 1\n    (mean : ∫ ω, X 1 ω ∂P = 0)\n    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖X n ω‖ ^ p) ∂P) < ∞)\n    -- Assumption 3, where `lmin` and `lmax` are the numbers `λ_min(A)` and `λ_max(A)`\n    (A Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef) (lmin lmax : ℝ)\n    (lmin_def : IsLeast (Complex.re '' spectrum ℂ (A.map (algebraMap ℝ ℂ))) lmin)\n    (lmax_def : IsGreatest (Complex.re '' spectrum ℂ (A.map (algebraMap ℝ ℂ))) lmax)\n    (lmin_pos : 0 < lmin) (lmax_lt : lmax < 1)\n    (drift : ∀ n ≥ 1, P[X (n + 1) | ℱ n] =ᵐ[P] fun ω ↦ (n : ℝ)⁻¹ • toEuclideanLin A (S n ω))\n    (ℰ : ℕ → Ω → Matrix (Fin d) (Fin d) ℝ)\n    (ℰ_measurable : ∀ n ≥ 1, ∀ i j, Measurable[ℱ n] fun ω ↦ ℰ n ω i j)\n    (covariance : ∀ n ≥ 1, ∀ i j,\n      P[fun ω ↦ X (n + 1) ω i * X (n + 1) ω j | ℱ n] =ᵐ[P] fun ω ↦ Sig i j + ℰ n ω i j)\n    (ℰ_tendsto : Tendsto (fun n ↦ ∫⁻ ω, ‖ℰ n ω‖ₑ ∂P) atTop (𝓝 0))\n    -- the Jordan form `A = Q (lam I + N) Q⁻¹` with `Re lam = 1/2`\n    (lam : ℂ) (lam_re : lam.re = 1 / 2) (Q : Matrix (Fin d) (Fin d) ℂ) (Q_isUnit : IsUnit Q)\n    (N : Matrix (Fin d) (Fin d) ℂ) (N_def : ∀ i j, N i j = if (i : ℕ) + 1 = j then 1 else 0)\n    (jordan : A.map (algebraMap ℝ ℂ) = Q * (lam • 1 + N) * Q⁻¹)\n    -- the matrices `D_n = Q diag((log n)^(d - 1/2), …, (log n)^(1/2)) Q⁻¹` are real\n    (D : ℕ → Matrix (Fin d) (Fin d) ℝ) (D_def : ∀ n : ℕ, (D n).map (algebraMap ℝ ℂ) =\n      Q * diagonal (fun i : Fin d ↦ ((Real.log n ^ ((d : ℝ) - (i + 1) + 1 / 2) : ℝ) : ℂ)) * Q⁻¹)\n    -- the matrix `𝒱`; the last index is `last`\n    (last : Fin d) (last_def : (last : ℕ) + 1 = d) (V : Matrix (Fin d) (Fin d) ℂ)\n    (V_def : ∀ i j : Fin d, V i j = (-1) ^ ((i + 1 : ℕ) + (j + 1)) /\n      ((d - (i + 1))! * (d - (j + 1))! * (2 * d - ((i : ℕ) + 1) - ((j : ℕ) + 1) + 1)) *\n        (Q⁻¹ * Sig.map (algebraMap ℝ ℂ) * Q⁻¹ᴴ) last last) :\n    -- `Ξ = Q V Q*` is a real matrix, and `D_n⁻¹ n^(-A) S_n → N(0, Ξ)` in distribution\n    ∃ Ξ : Matrix (Fin d) (Fin d) ℝ, Ξ.map (algebraMap ℝ ℂ) = Q * V * Qᴴ ∧ Ξ.PosSemidef ∧\n      TendstoInDistribution (fun (n : ℕ) ω ↦\n        toEuclideanLin ((D n)⁻¹ * NormedSpace.exp (Real.log n • (-A))) (S n ω)) atTop id (fun _ ↦ P)\n        (multivariateGaussian 0 Ξ) := by"
+        }
+      ]
+    },
+    {
+      "name": "The formula for the solution of the Lyapunov equation",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 263,
+        "last_line": 266,
+        "text": "In parts~(a) and~(b), the solution $\\Xi$ to the Lyapunov equation \\eqref{eq.Lypunov} is uniquely  defined by $$\\operatorname{vec}(\\Xi)\n=\n(I_d\\otimes B+B\\otimes I_d)^{-1}\\operatorname{vec}(\\Sigma)\\quad\\text{with}\\quad B:=\\frac{1}{2}I_d-A,$$ \nwhere $\\otimes$ is the Kronecker product and $\\operatorname{vec}(A)$ denotes the vector obtained by stacking the columns of $A$. We present the proof of Theorem \\ref{thm.1} in Section \\ref{sec:thm1}."
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Theorems.lean",
+          "theorem": "vec_lyapunov_solution",
+          "text": "theorem vec_lyapunov_solution {d : ℕ} (A Sig : Matrix (Fin d) (Fin d) ℝ) (lmin lmax : ℝ)\n    (lmin_def : IsLeast (Complex.re '' spectrum ℂ (A.map (algebraMap ℝ ℂ))) lmin)\n    (lmax_def : IsGreatest (Complex.re '' spectrum ℂ (A.map (algebraMap ℝ ℂ))) lmax)\n    (sub_or_super : lmax < 1 / 2 ∨ 1 / 2 < lmin)\n    (B : Matrix (Fin d) (Fin d) ℝ) (B_def : B = (1 / 2 : ℝ) • 1 - A) :\n    IsUnit (1 ⊗ₖ B + B ⊗ₖ 1) ∧ ∀ Ξ : Matrix (Fin d) (Fin d) ℝ,\n      ((1 / 2 : ℝ) • 1 - A) * Ξ + Ξ * ((1 / 2 : ℝ) • 1 - Aᵀ) = Sig →\n        vec Ξ = (1 ⊗ₖ B + B ⊗ₖ 1)⁻¹ *ᵥ vec Sig := by"
+        }
+      ]
+    },
+    {
+      "name": "The subspaces $E_s$, $E_c$, $E_u$, the projections and the matrices $D_n$",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 268,
+        "last_line": 289,
+        "text": "When $A$ is any $d\\times d$ matrix such that $0<\\lambda_{\\min}(A)\\le \\lambda_{\\max}(A)<1$, we obtain the following general result.  We define\n\\begin{align*}\nE_s := \\bigoplus_{\\Re(\\lambda)<\\frac12} E(\\lambda),\\quad\nE_c := \\bigoplus_{\\Re(\\lambda)=\\frac12} E(\\lambda),\\quad\nE_u := \\bigoplus_{\\Re(\\lambda)>\\frac12} E(\\lambda),\\quad\n\\end{align*}\nwhere $E(\\lambda)$ denotes the (real) generalized eigenspace of $A$ corresponding to $\\lambda$ (with each complex conjugate pair grouped together and counted once). Then\n\\begin{equation}\\label{eq:linear-spectral-decomposition}\n\\R^d=E_s\\oplus E_c\\oplus E_u.\n\\end{equation}\nand each of these subspaces is invariant under $A$.\nLet $P_s,P_c,P_u$ denote the corresponding projections. These projections need not be orthogonal. We represent restrictions in fixed orthonormal bases of the invariant subspaces, and interpret each projected covariance in the corresponding coordinates. The projections commute with $A$, and we write $A_s$, $A_c$, and $A_u$ for the restrictions of $A$ to $E_s$, $E_c$, and $E_u$, respectively.\nAssume that the restriction $A_c$ of $A$ to the subspace $E_c$ has the Jordan decomposition\n$$\nA_c=QJ_cQ^{-1} \\quad\\text{with}\\quad\nJ_c=\\bigoplus_{r=1}^{R}(\\lambda_r I_{m_r}+N_{m_r}),\n\\quad \\operatorname{Re}(\\lambda_r)=\\frac12,\n$$\nwhere $N_{m_r}$ is the nilpotent matrix with ones on the superdiagonal and zeros elsewhere.\nDefine\n$$\nD_n = Q\\bigoplus_{r=1}^{R} \\operatorname{diag}\\bigl( (\\log n)^{m_r-\\frac12},\\ldots,(\\log n)^{\\frac32},(\\log n)^{\\frac12} \\bigr)Q^{-1}."
+      },
+      "lean": []
+    },
+    {
+      "name": "Theorem 1.3",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 291,
+        "last_line": 346,
+        "text": "\\begin{theorem}\\label{thm.2} Suppose that Assumption \\ref{assump} and Assumption \\ref{assump2} are fulfilled. \nThen $n^{-A} P_u S_n$ converges to an almost‑sure limit ${W}_u$.  Furthermore, we have\n$$\n\\begin{pmatrix}\n\\displaystyle \\frac{P_sS_n}{\\sqrt n} \\\\[2mm]\n\\displaystyle D_n^{-1}n^{-A_c}P_cS_n \\\\[2mm]\n\\displaystyle \\frac{P_uS_n-n^{A_u}W_u}{\\sqrt n}\n\\end{pmatrix}\n\\xrightarrow[n\\to\\infty]{d}\n\\mathcal N\\left(\n0,\n\\begin{pmatrix}\n\\Xi_s & 0 & 0 \\\\\n0 & \\Xi_c & 0 \\\\\n0 & 0 & \\Xi_u\n\\end{pmatrix}\n\\right),\n$$\nwhere the block‑diagonal covariance matrices are determined as follows.\n\n\\begin{itemize}\n    \\item $\\Xi_s$ is the unique solution to the Lyapunov equation\n    $$\n    \\bigl(\\tfrac{1}{2}I - A_s\\bigr) \\Xi_s + \\Xi_s \\bigl(\\tfrac{1}{2}I - A_s\\bigr)^\\top = P_s \\Sigma P_s^\\top,\n    $$\n    where $A_s$ is the restriction of $A$ to $E_s$.\n\n    \\item  $\\Xi_c$ is given by\n    $$\n    \\Xi_c = Q \\,\\mathcal{V}\\, Q^*,\n    $$\nwhere $\\mathcal{V}$ is the block matrix  \n$\\mathcal{V}=(\\mathcal{V}(r,s))_{1\\le r,s\\le R}$, such that its $(r,s)$ block is given by\n\\begin{align*}\n    \\mathcal{V}(r,s)&=(\\mathcal{V}_{i,j}(r,s))_{1\\le i\\le m_r, 1\\le j\\le m_s},\\\\\n    \\mathcal V_{i,j}(r,s)\n&=\n\\begin{cases}\n\\displaystyle\n\\frac{(-1)^{m_r+m_s-i-j}}\n{(m_r-i)!\\,(m_s-j)!\\,(m_r+m_s-i-j+1)}\n\\widetilde{\\Sigma}_{m_r,m_s}(r,s),\n& \\lambda_r=\\lambda_s,\\\\[3mm]\n0,\n& \\lambda_r\\ne\\lambda_s.\n\\end{cases}\n\\end{align*}\nwith $\\widetilde{\\Sigma}(r,s)$ being the $(r,s)$ block of size $m_r \\times m_s$ of  $\\widetilde{\\Sigma}=Q^{-1} P_c \\Sigma P_c^\\top  (Q^{-1})^*$.\n\n    \\item $\\Xi_u$ is the unique solution to the Lyapunov equation\n    $$\n    \\bigl(A_u - \\tfrac{1}{2}I\\bigr) \\Xi_u + \\Xi_u \\bigl(A_u - \\tfrac{1}{2}I\\bigr)^\\top = P_u \\Sigma P_u^\\top,\n    $$\n    where $A_u$ is the restriction of $A$ to $E_u$.\n\\end{itemize}\n\\end{theorem}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Theorems.lean",
+          "theorem": "theorem_1_3",
+          "text": "theorem theorem_1_3\n    -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}\n    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (X_measurable : ∀ n, Measurable (X n))\n    (S : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (S_def : ∀ n ω, S n ω = ∑ k ∈ Finset.Icc 1 n, X k ω)\n    (ℱ : ℕ → MeasurableSpace Ω)\n    (ℱ_def : ∀ n, ℱ n = ⨆ k ∈ Finset.Icc 1 n, MeasurableSpace.comap (X k) inferInstance)\n    -- Assumption 1\n    (mean : ∫ ω, X 1 ω ∂P = 0)\n    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖X n ω‖ ^ p) ∂P) < ∞)\n    -- Assumption 3, where `lmin` and `lmax` are the numbers `λ_min(A)` and `λ_max(A)`\n    (A Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef) (lmin lmax : ℝ)\n    (lmin_def : IsLeast (Complex.re '' spectrum ℂ (A.map (algebraMap ℝ ℂ))) lmin)\n    (lmax_def : IsGreatest (Complex.re '' spectrum ℂ (A.map (algebraMap ℝ ℂ))) lmax)\n    (lmin_pos : 0 < lmin) (lmax_lt : lmax < 1)\n    (drift : ∀ n ≥ 1, P[X (n + 1) | ℱ n] =ᵐ[P] fun ω ↦ (n : ℝ)⁻¹ • toEuclideanLin A (S n ω))\n    (ℰ : ℕ → Ω → Matrix (Fin d) (Fin d) ℝ)\n    (ℰ_measurable : ∀ n ≥ 1, ∀ i j, Measurable[ℱ n] fun ω ↦ ℰ n ω i j)\n    (covariance : ∀ n ≥ 1, ∀ i j,\n      P[fun ω ↦ X (n + 1) ω i * X (n + 1) ω j | ℱ n] =ᵐ[P] fun ω ↦ Sig i j + ℰ n ω i j)\n    (ℰ_tendsto : Tendsto (fun n ↦ ∫⁻ ω, ‖ℰ n ω‖ₑ ∂P) atTop (𝓝 0))\n    -- the subspaces `E_s`, `E_c` and `E_u` are the sums of the real generalised eigenspaces `E(z)`\n    -- for the eigenvalues `z` of `A` with `Re z < 1/2`, `Re z = 1/2` and `Re z > 1/2`, where `E(z)`\n    -- consists of the vectors `x ∈ ℝ^d` with `((A - z) (A - z̄))^d x = 0`\n    (E : Set ℝ → Submodule ℝ (EuclideanSpace ℝ (Fin d)))\n    (E_def : ∀ s, E s = ⨆ (z ∈ spectrum ℂ (A.map (algebraMap ℝ ℂ))) (_ : z.re ∈ s),\n      LinearMap.ker (toEuclideanLin (((A - z.re • (1 : Matrix (Fin d) (Fin d) ℝ)) ^ 2 +\n        z.im ^ 2 • (1 : Matrix (Fin d) (Fin d) ℝ)) ^ d)))\n    -- the projections for the decomposition `ℝ^d = E_s ⊕ E_c ⊕ E_u`\n    (Ps Pc Pu : Matrix (Fin d) (Fin d) ℝ) (P_add : Ps + Pc + Pu = 1)\n    (Ps_mem : ∀ x, toEuclideanLin Ps x ∈ E (Set.Iio (1 / 2)))\n    (Pc_mem : ∀ x, toEuclideanLin Pc x ∈ E {1 / 2})\n    (Pu_mem : ∀ x, toEuclideanLin Pu x ∈ E (Set.Ioi (1 / 2)))\n    -- orthonormal bases of the subspaces, as the rows of the matrices `Bs`, `Bc` and `Bu`; the\n    -- basis of `E_c` is indexed by the pairs `(r, i)` with `1 ≤ r ≤ R` and `1 ≤ i ≤ m_r`\n    {ιs ιu : Type*} [Fintype ιs] [DecidableEq ιs] [Fintype ιu] [DecidableEq ιu]\n    {R : ℕ} (m : Fin R → ℕ) (bs : OrthonormalBasis ιs ℝ (E (Set.Iio (1 / 2))))\n    (bc : OrthonormalBasis (Σ r, Fin (m r)) ℝ (E {1 / 2}))\n    (bu : OrthonormalBasis ιu ℝ (E (Set.Ioi (1 / 2))))\n    (Bs : Matrix ιs (Fin d) ℝ) (Bs_def : ∀ i j, Bs i j = (bs i : EuclideanSpace ℝ (Fin d)) j)\n    (Bc : Matrix (Σ r, Fin (m r)) (Fin d) ℝ)\n    (Bc_def : ∀ i j, Bc i j = (bc i : EuclideanSpace ℝ (Fin d)) j)\n    (Bu : Matrix ιu (Fin d) ℝ) (Bu_def : ∀ i j, Bu i j = (bu i : EuclideanSpace ℝ (Fin d)) j)\n    -- the restrictions of `A` in these bases, and the Jordan form `A_c = Q J_c Q⁻¹`\n    (As : Matrix ιs ιs ℝ) (As_def : As = Bs * A * Bsᵀ)\n    (Ac : Matrix (Σ r, Fin (m r)) (Σ r, Fin (m r)) ℝ) (Ac_def : Ac = Bc * A * Bcᵀ)\n    (Au : Matrix ιu ιu ℝ) (Au_def : Au = Bu * A * Buᵀ)\n    (lam : Fin R → ℂ) (lam_re : ∀ r, (lam r).re = 1 / 2)\n    (N : ∀ r, Matrix (Fin (m r)) (Fin (m r)) ℂ)\n    (N_def : ∀ r i j, N r i j = if (i : ℕ) + 1 = j then 1 else 0)\n    (Q : Matrix (Σ r, Fin (m r)) (Σ r, Fin (m r)) ℂ) (Q_isUnit : IsUnit Q)\n    (jordan : Ac.map (algebraMap ℝ ℂ) = Q * blockDiagonal' (fun r ↦ lam r • 1 + N r) * Q⁻¹)\n    -- the matrices `D_n = Q ⊕_r diag((log n)^(m_r - 1/2), …, (log n)^(1/2)) Q⁻¹`\n    (D : ℕ → Matrix (Σ r, Fin (m r)) (Σ r, Fin (m r)) ℂ) (D_def : ∀ n : ℕ, D n =\n      Q * diagonal (fun q ↦ ((Real.log n ^ ((m q.1 : ℝ) - (q.2 + 1) + 1 / 2) : ℝ) : ℂ)) * Q⁻¹)\n    -- the matrices `Σ̃` and `𝒱`; the last index of the block `r` is `last r`\n    (T : Matrix (Σ r, Fin (m r)) (Σ r, Fin (m r)) ℂ)\n    (T_def : T = Q⁻¹ * (Bc * Pc * Sig * Pcᵀ * Bcᵀ).map (algebraMap ℝ ℂ) * Q⁻¹ᴴ)\n    (V : Matrix (Σ r, Fin (m r)) (Σ r, Fin (m r)) ℂ)\n    (V_def : ∀ r s (i last_r : Fin (m r)) (j last_s : Fin (m s)), (last_r : ℕ) + 1 = m r →\n      (last_s : ℕ) + 1 = m s → lam r = lam s →\n        V ⟨r, i⟩ ⟨s, j⟩ = (-1) ^ (m r + m s - (i + 1) - (j + 1)) /\n          ((m r - (i + 1))! * (m s - (j + 1))! *\n            (m r + m s - ((i : ℕ) + 1) - ((j : ℕ) + 1) + 1)) * T ⟨r, last_r⟩ ⟨s, last_s⟩)\n    (V_zero : ∀ r s (i : Fin (m r)) (j : Fin (m s)), lam r ≠ lam s → V ⟨r, i⟩ ⟨s, j⟩ = 0)\n    -- the matrices `Σ̃'` and `𝒱'`, which are defined like `Σ̃` and `𝒱` with `(Q⁻¹)ᵀ` instead of\n    -- `(Q⁻¹)*` and with the conjugate of `lam s` instead of `lam s`\n    (T' : Matrix (Σ r, Fin (m r)) (Σ r, Fin (m r)) ℂ)\n    (T'_def : T' = Q⁻¹ * (Bc * Pc * Sig * Pcᵀ * Bcᵀ).map (algebraMap ℝ ℂ) * Q⁻¹ᵀ)\n    (V' : Matrix (Σ r, Fin (m r)) (Σ r, Fin (m r)) ℂ)\n    (V'_def : ∀ r s (i last_r : Fin (m r)) (j last_s : Fin (m s)), (last_r : ℕ) + 1 = m r →\n      (last_s : ℕ) + 1 = m s → lam r = conj (lam s) →\n        V' ⟨r, i⟩ ⟨s, j⟩ = (-1) ^ (m r + m s - (i + 1) - (j + 1)) /\n          ((m r - (i + 1))! * (m s - (j + 1))! *\n            (m r + m s - ((i : ℕ) + 1) - ((j : ℕ) + 1) + 1)) * T' ⟨r, last_r⟩ ⟨s, last_s⟩)\n    (V'_zero : ∀ r s (i : Fin (m r)) (j : Fin (m s)), lam r ≠ conj (lam s) →\n      V' ⟨r, i⟩ ⟨s, j⟩ = 0) :\n    ∃ (Wu : Ω → EuclideanSpace ℝ (Fin d)) (Ξs : Matrix ιs ιs ℝ) (Ξu : Matrix ιu ιu ℝ)\n      (γ : Measure (EuclideanSpace ℝ ιs × EuclideanSpace ℂ (Σ r, Fin (m r)) × EuclideanSpace ℝ ιu))\n      (_ : IsProbabilityMeasure γ),\n      -- `n^(-A) Pu S_n → Wu` almost surely\n      Measurable Wu ∧ (∀ᵐ ω ∂P, Tendsto (fun n : ℕ ↦\n        toEuclideanLin (NormedSpace.exp (Real.log n • (-A))) (toEuclideanLin Pu (S n ω))) atTop\n          (𝓝 (Wu ω))) ∧\n      -- `Ξs` and `Ξu` are the unique solutions of the Lyapunov equations\n      (∀ Ξ, ((1 / 2 : ℝ) • 1 - As) * Ξ + Ξ * ((1 / 2 : ℝ) • 1 - As)ᵀ =\n        Bs * Ps * Sig * Psᵀ * Bsᵀ ↔ Ξ = Ξs) ∧\n      (∀ Ξ, (Au - (1 / 2 : ℝ) • 1) * Ξ + Ξ * (Au - (1 / 2 : ℝ) • 1)ᵀ =\n        Bu * Pu * Sig * Puᵀ * Buᵀ ↔ Ξ = Ξu) ∧\n      -- `γ` is the centred Gaussian law with the covariance matrix `diag(Ξs, Q V Q*, Ξu)`\n      IsGaussian γ ∧ ∫ z, z ∂γ = 0 ∧\n      (∀ i j, ∫ z, z.1 i * z.1 j ∂γ = Ξs i j) ∧\n      (∀ i j, ∫ z, z.2.1 i * conj (z.2.1 j) ∂γ = (Q * V * Qᴴ) i j) ∧\n      (∀ i j, ∫ z, z.2.1 i * z.2.1 j ∂γ = (Q * V' * Qᵀ) i j) ∧\n      (∀ i j, ∫ z, z.2.2 i * z.2.2 j ∂γ = Ξu i j) ∧\n      (∀ i j, ∫ z, (z.1 i : ℂ) * z.2.1 j ∂γ = 0) ∧ (∀ i j, ∫ z, z.1 i * z.2.2 j ∂γ = 0) ∧\n      (∀ i j, ∫ z, z.2.1 i * (z.2.2 j : ℂ) ∂γ = 0) ∧\n      -- the joint convergence in distribution\n      TendstoInDistribution (fun (n : ℕ) ω ↦\n        ((√n)⁻¹ • toEuclideanLin (Bs * Ps) (S n ω),\n          WithLp.toLp 2 (((D n)⁻¹ *\n            (NormedSpace.exp (Real.log n • (-Ac))).map (algebraMap ℝ ℂ)) *ᵥ\n              fun j ↦ (toEuclideanLin (Bc * Pc) (S n ω) j : ℂ)),\n          (√n)⁻¹ • (toEuclideanLin (Bu * Pu) (S n ω) -\n            toEuclideanLin (NormedSpace.exp (Real.log n • Au)) (toEuclideanLin Bu (Wu ω)))))\n        atTop id (fun _ ↦ P) γ := by"
+        },
+        {
+          "file": "StatementCheck/Theorems.lean",
+          "theorem": "theorem_1_3_real",
+          "text": "theorem theorem_1_3_real\n    -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}\n    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (X_measurable : ∀ n, Measurable (X n))\n    (S : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (S_def : ∀ n ω, S n ω = ∑ k ∈ Finset.Icc 1 n, X k ω)\n    (ℱ : ℕ → MeasurableSpace Ω)\n    (ℱ_def : ∀ n, ℱ n = ⨆ k ∈ Finset.Icc 1 n, MeasurableSpace.comap (X k) inferInstance)\n    -- Assumption 1\n    (mean : ∫ ω, X 1 ω ∂P = 0)\n    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖X n ω‖ ^ p) ∂P) < ∞)\n    -- Assumption 3, where `lmin` and `lmax` are the numbers `λ_min(A)` and `λ_max(A)`\n    (A Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef) (lmin lmax : ℝ)\n    (lmin_def : IsLeast (Complex.re '' spectrum ℂ (A.map (algebraMap ℝ ℂ))) lmin)\n    (lmax_def : IsGreatest (Complex.re '' spectrum ℂ (A.map (algebraMap ℝ ℂ))) lmax)\n    (lmin_pos : 0 < lmin) (lmax_lt : lmax < 1)\n    (drift : ∀ n ≥ 1, P[X (n + 1) | ℱ n] =ᵐ[P] fun ω ↦ (n : ℝ)⁻¹ • toEuclideanLin A (S n ω))\n    (ℰ : ℕ → Ω → Matrix (Fin d) (Fin d) ℝ)\n    (ℰ_measurable : ∀ n ≥ 1, ∀ i j, Measurable[ℱ n] fun ω ↦ ℰ n ω i j)\n    (covariance : ∀ n ≥ 1, ∀ i j,\n      P[fun ω ↦ X (n + 1) ω i * X (n + 1) ω j | ℱ n] =ᵐ[P] fun ω ↦ Sig i j + ℰ n ω i j)\n    (ℰ_tendsto : Tendsto (fun n ↦ ∫⁻ ω, ‖ℰ n ω‖ₑ ∂P) atTop (𝓝 0))\n    -- the subspaces `E_s`, `E_c` and `E_u` are the sums of the real generalised eigenspaces `E(z)`\n    -- for the eigenvalues `z` of `A` with `Re z < 1/2`, `Re z = 1/2` and `Re z > 1/2`, where `E(z)`\n    -- consists of the vectors `x ∈ ℝ^d` with `((A - z) (A - z̄))^d x = 0`\n    (E : Set ℝ → Submodule ℝ (EuclideanSpace ℝ (Fin d)))\n    (E_def : ∀ s, E s = ⨆ (z ∈ spectrum ℂ (A.map (algebraMap ℝ ℂ))) (_ : z.re ∈ s),\n      LinearMap.ker (toEuclideanLin (((A - z.re • (1 : Matrix (Fin d) (Fin d) ℝ)) ^ 2 +\n        z.im ^ 2 • (1 : Matrix (Fin d) (Fin d) ℝ)) ^ d)))\n    -- the projections for the decomposition `ℝ^d = E_s ⊕ E_c ⊕ E_u`\n    (Ps Pc Pu : Matrix (Fin d) (Fin d) ℝ) (P_add : Ps + Pc + Pu = 1)\n    (Ps_mem : ∀ x, toEuclideanLin Ps x ∈ E (Set.Iio (1 / 2)))\n    (Pc_mem : ∀ x, toEuclideanLin Pc x ∈ E {1 / 2})\n    (Pu_mem : ∀ x, toEuclideanLin Pu x ∈ E (Set.Ioi (1 / 2)))\n    -- orthonormal bases of the subspaces, as the rows of the matrices `Bs`, `Bc` and `Bu`; the\n    -- basis of `E_c` is indexed by the pairs `(r, i)` with `1 ≤ r ≤ R` and `1 ≤ i ≤ m_r`\n    {ιs ιu : Type*} [Fintype ιs] [DecidableEq ιs] [Fintype ιu] [DecidableEq ιu]\n    {R : ℕ} (m : Fin R → ℕ) (bs : OrthonormalBasis ιs ℝ (E (Set.Iio (1 / 2))))\n    (bc : OrthonormalBasis (Σ r, Fin (m r)) ℝ (E {1 / 2}))\n    (bu : OrthonormalBasis ιu ℝ (E (Set.Ioi (1 / 2))))\n    (Bs : Matrix ιs (Fin d) ℝ) (Bs_def : ∀ i j, Bs i j = (bs i : EuclideanSpace ℝ (Fin d)) j)\n    (Bc : Matrix (Σ r, Fin (m r)) (Fin d) ℝ)\n    (Bc_def : ∀ i j, Bc i j = (bc i : EuclideanSpace ℝ (Fin d)) j)\n    (Bu : Matrix ιu (Fin d) ℝ) (Bu_def : ∀ i j, Bu i j = (bu i : EuclideanSpace ℝ (Fin d)) j)\n    -- the restrictions of `A` in these bases, and the Jordan form `A_c = Q J_c Q⁻¹`\n    (As : Matrix ιs ιs ℝ) (As_def : As = Bs * A * Bsᵀ)\n    (Ac : Matrix (Σ r, Fin (m r)) (Σ r, Fin (m r)) ℝ) (Ac_def : Ac = Bc * A * Bcᵀ)\n    (Au : Matrix ιu ιu ℝ) (Au_def : Au = Bu * A * Buᵀ)\n    (lam : Fin R → ℂ) (lam_re : ∀ r, (lam r).re = 1 / 2)\n    (N : ∀ r, Matrix (Fin (m r)) (Fin (m r)) ℂ)\n    (N_def : ∀ r i j, N r i j = if (i : ℕ) + 1 = j then 1 else 0)\n    (Q : Matrix (Σ r, Fin (m r)) (Σ r, Fin (m r)) ℂ) (Q_isUnit : IsUnit Q)\n    (jordan : Ac.map (algebraMap ℝ ℂ) = Q * blockDiagonal' (fun r ↦ lam r • 1 + N r) * Q⁻¹)\n    -- the matrices `D_n = Q ⊕_r diag((log n)^(m_r - 1/2), …, (log n)^(1/2)) Q⁻¹` are real\n    (D : ℕ → Matrix (Σ r, Fin (m r)) (Σ r, Fin (m r)) ℝ)\n    (D_def : ∀ n : ℕ, (D n).map (algebraMap ℝ ℂ) =\n      Q * diagonal (fun q ↦ ((Real.log n ^ ((m q.1 : ℝ) - (q.2 + 1) + 1 / 2) : ℝ) : ℂ)) * Q⁻¹)\n    -- the matrices `Σ̃` and `𝒱`; the last index of the block `r` is `last r`\n    (T : Matrix (Σ r, Fin (m r)) (Σ r, Fin (m r)) ℂ)\n    (T_def : T = Q⁻¹ * (Bc * Pc * Sig * Pcᵀ * Bcᵀ).map (algebraMap ℝ ℂ) * Q⁻¹ᴴ)\n    (V : Matrix (Σ r, Fin (m r)) (Σ r, Fin (m r)) ℂ)\n    (V_def : ∀ r s (i last_r : Fin (m r)) (j last_s : Fin (m s)), (last_r : ℕ) + 1 = m r →\n      (last_s : ℕ) + 1 = m s → lam r = lam s →\n        V ⟨r, i⟩ ⟨s, j⟩ = (-1) ^ (m r + m s - (i + 1) - (j + 1)) /\n          ((m r - (i + 1))! * (m s - (j + 1))! *\n            (m r + m s - ((i : ℕ) + 1) - ((j : ℕ) + 1) + 1)) * T ⟨r, last_r⟩ ⟨s, last_s⟩)\n    (V_zero : ∀ r s (i : Fin (m r)) (j : Fin (m s)), lam r ≠ lam s → V ⟨r, i⟩ ⟨s, j⟩ = 0) :\n    ∃ (Wu : Ω → EuclideanSpace ℝ (Fin d)) (Ξs : Matrix ιs ιs ℝ)\n      (Ξc : Matrix (Σ r, Fin (m r)) (Σ r, Fin (m r)) ℝ) (Ξu : Matrix ιu ιu ℝ),\n      -- `n^(-A) Pu S_n → Wu` almost surely\n      Measurable Wu ∧ (∀ᵐ ω ∂P, Tendsto (fun n : ℕ ↦\n        toEuclideanLin (NormedSpace.exp (Real.log n • (-A))) (toEuclideanLin Pu (S n ω))) atTop\n          (𝓝 (Wu ω))) ∧\n      -- the matrices `Ξs`, `Ξc` and `Ξu`\n      (∀ Ξ, ((1 / 2 : ℝ) • 1 - As) * Ξ + Ξ * ((1 / 2 : ℝ) • 1 - As)ᵀ =\n        Bs * Ps * Sig * Psᵀ * Bsᵀ ↔ Ξ = Ξs) ∧\n      Ξc.map (algebraMap ℝ ℂ) = Q * V * Qᴴ ∧\n      (∀ Ξ, (Au - (1 / 2 : ℝ) • 1) * Ξ + Ξ * (Au - (1 / 2 : ℝ) • 1)ᵀ =\n        Bu * Pu * Sig * Puᵀ * Buᵀ ↔ Ξ = Ξu) ∧\n      (fromBlocks Ξs 0 0 (fromBlocks Ξc 0 0 Ξu)).PosSemidef ∧\n      -- the joint convergence in distribution\n      TendstoInDistribution (fun (n : ℕ) ω ↦ WithLp.toLp 2 (Sum.elim\n        ((√n)⁻¹ • toEuclideanLin (Bs * Ps) (S n ω)).ofLp (Sum.elim\n          (toEuclideanLin ((D n)⁻¹ * NormedSpace.exp (Real.log n • (-Ac)) * (Bc * Pc)) (S n ω)).ofLp\n          ((√n)⁻¹ • (toEuclideanLin (Bu * Pu) (S n ω) -\n            toEuclideanLin (NormedSpace.exp (Real.log n • Au))\n              (toEuclideanLin Bu (Wu ω)))).ofLp)))\n        atTop id (fun _ ↦ P)\n        (multivariateGaussian 0 (fromBlocks Ξs 0 0 (fromBlocks Ξc 0 0 Ξu))) := by"
+        }
+      ]
+    },
+    {
+      "name": "Lemma 2.1",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 382,
+        "last_line": 387,
+        "text": "\\begin{lemma}\\label{Sb.lem} \n\tAssume that $\\alpha < 2\\beta-1, 0<\\alpha\\le 1$. \n\tThen, for each $\\eps > 0$, \n\tthere exists a (random) positive constant $C$ such that a.s.\n\t$$\\|S_n\\| \\le C n^{\\frac{1}{2}+\\eps}.$$ \n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "theorem": "lemma_2_1",
+          "text": "theorem lemma_2_1\n    -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}\n    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (X_measurable : ∀ n, Measurable (X n))\n    (S : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (S_def : ∀ n ω, S n ω = ∑ k ∈ Finset.Icc 1 n, X k ω)\n    (ℱ : ℕ → MeasurableSpace Ω)\n    (ℱ_def : ∀ n, ℱ n = ⨆ k ∈ Finset.Icc 1 n, MeasurableSpace.comap (X k) inferInstance)\n    -- Assumption 1\n    (mean : ∫ ω, X 1 ω ∂P = 0)\n    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖X n ω‖ ^ p) ∂P) < ∞)\n    -- Assumption 2\n    (α β : ℝ) (hα : 0 < α) (hαβ : α ≤ β) (hβ : β ≤ 1)\n    (H : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))\n    (H_def : ∀ s, s ≠ 0 → H s = ‖s‖ ^ (α - 1) • s) (H_zero : H 0 = 0)\n    (Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef)\n    (drift : ∀ n ≥ 1, P[X (n + 1) | ℱ n] =ᵐ[P] fun ω ↦ ((n : ℝ) ^ β)⁻¹ • H (S n ω))\n    (covariance : ∀ n ≥ 1, ∀ i j,\n      P[fun ω ↦ X (n + 1) ω i * X (n + 1) ω j | ℱ n] =ᵐ[P] fun _ ↦ Sig i j)\n    -- above the critical line\n    (above : α < 2 * β - 1) (ε : ℝ) (hε : 0 < ε) :\n    ∀ᵐ ω ∂P, ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 1 ≤ n → ‖S n ω‖ ≤ C * (n : ℝ) ^ (1 / 2 + ε) := by"
+        }
+      ]
+    },
+    {
+      "name": "The rescaled walk on the critical line",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 627,
+        "last_line": 628,
+        "text": "Recall that $\\beta=(\\alpha+1)/2$. Define $G_n = S_n/\\sqrt{n}$. Let $U_1=X_1$ and for $n\\ge 1$ let $$U_{n+1}:=X_{n+1}-\\E[X_{n+1}\\mid\\mathcal{F}_n]=X_{n+1}-\\frac{ H(S_n)}{n^{(\\alpha+1)/2}}=X_{n+1}-\\frac{H(G_n)}{\\sqrt n}.$$ From the recursion $S_{n+1}=S_n+X_{n+1}$,\nwe obtain"
+      },
+      "lean": []
+    },
+    {
+      "name": "Lemma 2.2",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 649,
+        "last_line": 661,
+        "text": "\\begin{lemma}\\label{sde.unique_solution} For every initial law on $\\R^d$, the SDE \\eqref{eq:sde_critical} admits a\nnon-explosive global weak solution, and its law is unique. Let\n$(P_t)_{t\\ge0}$ denote the corresponding Markov semigroup. Then there exists\na unique stationary distribution $\\pi$ for this semigroup and there exist\nconstants $C,\\lambda>0$ such that\n\\begin{equation}\n\\label{eq.exp_ergo}\n|P_t f(x)-\\pi(f)|\n\\le\nC e^{-\\lambda t}(1+\\|x\\|^2)\\|f\\|_\\infty\n\\end{equation}\nfor every bounded measurable function $f$, every $x\\in\\R^d$ and every $t\\ge0$.\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "theorem": "lemma_2_2",
+          "text": "theorem lemma_2_2 {d : ℕ} (d_pos : 1 ≤ d) (α : ℝ) (hα : 0 < α) (hα1 : α < 1)\n    (H : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))\n    (H_def : ∀ s, s ≠ 0 → H s = ‖s‖ ^ (α - 1) • s) (H_zero : H 0 = 0)\n    (Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef)\n    (root : Matrix (Fin d) (Fin d) ℝ) (root_posSemidef : root.PosSemidef)\n    (root_sq : root * root = Sig)\n    (Solution : ∀ {Ω' : Type} {𝒜' : MeasurableSpace Ω'},\n      Measure Ω' → Filtration ℝ≥0 𝒜' → (ℝ≥0 → Ω' → EuclideanSpace ℝ (Fin d)) → Prop)\n    (Solution_def : ∀ {Ω' : Type} {𝒜' : MeasurableSpace Ω'} (P' : Measure Ω')\n      (𝒢 : Filtration ℝ≥0 𝒜') (Y : ℝ≥0 → Ω' → EuclideanSpace ℝ (Fin d)), Solution P' 𝒢 Y ↔\n      IsProbabilityMeasure P' ∧ ∃ B : ℝ≥0 → Ω' → EuclideanSpace ℝ (Fin d),\n        -- `B` is a standard Brownian motion with respect to the filtration `𝒢`\n        (∀ t, Measurable[𝒢 t] (B t)) ∧ (∀ᵐ ω ∂P', Continuous fun t ↦ B t ω) ∧\n        (∀ᵐ ω ∂P', B 0 ω = 0) ∧\n        (∀ s t, s ≤ t → P'.map (fun ω ↦ B t ω - B s ω) =\n          multivariateGaussian 0 (((t : ℝ) - s) • (1 : Matrix (Fin d) (Fin d) ℝ))) ∧\n        (∀ s t, s ≤ t →\n          Indep (MeasurableSpace.comap (fun ω ↦ B t ω - B s ω) inferInstance) (𝒢 s) P') ∧\n        -- `Y` is adapted and continuous, and it solves the equation\n        (∀ t, Measurable[𝒢 t] (Y t)) ∧ (∀ᵐ ω ∂P', Continuous fun t ↦ Y t ω) ∧\n        ∀ᵐ ω ∂P', ∀ t : ℝ≥0, Y t ω = Y 0 ω +\n          (∫ s in (0 : ℝ)..t, (-(1 / 2 : ℝ) • Y s.toNNReal ω + H (Y s.toNNReal ω))) +\n            toEuclideanLin root (B t ω)) :\n    -- for every initial law there is a global weak solution\n    (∀ ν : Measure (EuclideanSpace ℝ (Fin d)), IsProbabilityMeasure ν →\n      ∃ (Ω' : Type) (𝒜' : MeasurableSpace Ω') (P' : Measure Ω') (𝒢 : Filtration ℝ≥0 𝒜')\n        (Y : ℝ≥0 → Ω' → EuclideanSpace ℝ (Fin d)), Solution P' 𝒢 Y ∧ P'.map (Y 0) = ν) ∧\n    -- the law of the solution is determined by the initial law\n    (∀ (Ω₁ Ω₂ : Type) (𝒜₁ : MeasurableSpace Ω₁) (𝒜₂ : MeasurableSpace Ω₂) (P₁ : Measure Ω₁)\n      (P₂ : Measure Ω₂) (𝒢₁ : Filtration ℝ≥0 𝒜₁) (𝒢₂ : Filtration ℝ≥0 𝒜₂)\n      (Y₁ : ℝ≥0 → Ω₁ → EuclideanSpace ℝ (Fin d)) (Y₂ : ℝ≥0 → Ω₂ → EuclideanSpace ℝ (Fin d)),\n        Solution P₁ 𝒢₁ Y₁ → Solution P₂ 𝒢₂ Y₂ → P₁.map (Y₁ 0) = P₂.map (Y₂ 0) →\n          P₁.map (fun ω t ↦ Y₁ t ω) = P₂.map (fun ω t ↦ Y₂ t ω)) ∧\n    -- the Markov semigroup: `Q t x` is the law of `Y_t` for the solution with `Y_0 = x`\n    ∃ Q : ℝ≥0 → Kernel (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)),\n      (∀ t, IsMarkovKernel (Q t)) ∧ Q 0 = Kernel.id ∧ (∀ s t, Q (s + t) = Q t ∘ₖ Q s) ∧\n      (∀ (Ω' : Type) (𝒜' : MeasurableSpace Ω') (P' : Measure Ω') (𝒢 : Filtration ℝ≥0 𝒜')\n        (Y : ℝ≥0 → Ω' → EuclideanSpace ℝ (Fin d)), Solution P' 𝒢 Y →\n          (∀ x, P'.map (Y 0) = Measure.dirac x → ∀ t, P'.map (Y t) = Q t x) ∧\n          -- the Markov property\n          ∀ (f : EuclideanSpace ℝ (Fin d) → ℝ) (K : ℝ), Measurable f → (∀ y, |f y| ≤ K) → ∀ s t,\n            P'[fun ω ↦ f (Y (s + t) ω) | 𝒢 s] =ᵐ[P'] fun ω ↦ ∫ y, f y ∂(Q t (Y s ω))) ∧\n      -- the unique stationary distribution, and the exponential ergodicity\n      ∃ π : Measure (EuclideanSpace ℝ (Fin d)), IsProbabilityMeasure π ∧ (∀ t, Q t ∘ₘ π = π) ∧\n        (∀ π' : Measure (EuclideanSpace ℝ (Fin d)), IsProbabilityMeasure π' →\n          (∀ t, Q t ∘ₘ π' = π') → π' = π) ∧\n        ∃ C lam : ℝ, 0 < C ∧ 0 < lam ∧\n          ∀ (f : EuclideanSpace ℝ (Fin d) → ℝ) (K : ℝ), Measurable f → (∀ y, |f y| ≤ K) →\n            ∀ (x : EuclideanSpace ℝ (Fin d)) (t : ℝ≥0),\n              |∫ y, f y ∂(Q t x) - ∫ y, f y ∂π| ≤\n                C * Real.exp (-lam * t) * (1 + ‖x‖ ^ 2) * K := by"
+        }
+      ]
+    },
+    {
+      "name": "Lemma 2.3",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 702,
+        "last_line": 704,
+        "text": "\\begin{lemma}\\label{lem:tightness}\nWe have $\\sup_{n\\ge 1}\\E[\\|G_n\\|^2]<\\infty$.\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "theorem": "lemma_2_3",
+          "text": "theorem lemma_2_3\n    -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}\n    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (X_measurable : ∀ n, Measurable (X n))\n    (S : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (S_def : ∀ n ω, S n ω = ∑ k ∈ Finset.Icc 1 n, X k ω)\n    (ℱ : ℕ → MeasurableSpace Ω)\n    (ℱ_def : ∀ n, ℱ n = ⨆ k ∈ Finset.Icc 1 n, MeasurableSpace.comap (X k) inferInstance)\n    -- Assumption 1\n    (mean : ∫ ω, X 1 ω ∂P = 0)\n    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖X n ω‖ ^ p) ∂P) < ∞)\n    -- Assumption 2 with the parameters on the critical line\n    (α β : ℝ) (hα : 0 < α) (hα1 : α < 1) (hβ : β = (α + 1) / 2)\n    (H : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))\n    (H_def : ∀ s, s ≠ 0 → H s = ‖s‖ ^ (α - 1) • s) (H_zero : H 0 = 0)\n    (Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef)\n    (drift : ∀ n ≥ 1, P[X (n + 1) | ℱ n] =ᵐ[P] fun ω ↦ ((n : ℝ) ^ β)⁻¹ • H (S n ω))\n    (covariance : ∀ n ≥ 1, ∀ i j,\n      P[fun ω ↦ X (n + 1) ω i * X (n + 1) ω j | ℱ n] =ᵐ[P] fun _ ↦ Sig i j)\n    (G : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (G_def : ∀ n ω, G n ω = (√n)⁻¹ • S n ω) :\n    ⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖G n ω‖ ^ 2) ∂P < ∞ := by"
+        }
+      ]
+    },
+    {
+      "name": "Lemma 2.4",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 779,
+        "last_line": 783,
+        "text": "\\begin{lemma}\\label{Aldous.tightness}\n    Let $t_n:=\\sum_{k=1}^n \\frac1k$ and $m(n,T):=\\max\\{k\\ge n:\\ t_k-t_n\\le T\\}$. Fix $T>0$ and let\n$$\\bar G^{(n)}(t):=G_{m(n,t)}\\quad\\text{for }0\\le t\\le T.$$\nThen the family $(\\bar G^{(n)}(\\cdot))_{n\\ge1}$ is tight in $D([0,T],\\R^d)$.\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "theorem": "lemma_2_4",
+          "text": "theorem lemma_2_4\n    -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}\n    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (X_measurable : ∀ n, Measurable (X n))\n    (S : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (S_def : ∀ n ω, S n ω = ∑ k ∈ Finset.Icc 1 n, X k ω)\n    (ℱ : ℕ → MeasurableSpace Ω)\n    (ℱ_def : ∀ n, ℱ n = ⨆ k ∈ Finset.Icc 1 n, MeasurableSpace.comap (X k) inferInstance)\n    -- Assumption 1\n    (mean : ∫ ω, X 1 ω ∂P = 0)\n    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖X n ω‖ ^ p) ∂P) < ∞)\n    -- Assumption 2 with the parameters on the critical line\n    (α β : ℝ) (hα : 0 < α) (hα1 : α < 1) (hβ : β = (α + 1) / 2)\n    (H : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))\n    (H_def : ∀ s, s ≠ 0 → H s = ‖s‖ ^ (α - 1) • s) (H_zero : H 0 = 0)\n    (Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef)\n    (drift : ∀ n ≥ 1, P[X (n + 1) | ℱ n] =ᵐ[P] fun ω ↦ ((n : ℝ) ^ β)⁻¹ • H (S n ω))\n    (covariance : ∀ n ≥ 1, ∀ i j,\n      P[fun ω ↦ X (n + 1) ω i * X (n + 1) ω j | ℱ n] =ᵐ[P] fun _ ↦ Sig i j)\n    (G : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (G_def : ∀ n ω, G n ω = (√n)⁻¹ • S n ω)\n    -- `t_n = 1 + 1/2 + ⋯ + 1/n` and `m(n, s) = max {k ≥ n : t_k - t_n ≤ s}`\n    (t : ℕ → ℝ) (t_def : ∀ n, t n = ∑ k ∈ Finset.Icc 1 n, 1 / (k : ℝ))\n    (m : ℕ → ℝ → ℕ) (m_def : ∀ n s, 0 ≤ s → IsGreatest {k | n ≤ k ∧ t k - t n ≤ s} (m n s))\n    (T : ℝ) (hT : 0 < T)\n    -- the Skorokhod space `D = D([0, T], ℝ^d)`: its points are the functions on `[0, T]` that are\n    -- right-continuous and have left limits, and its topology is that of Skorokhod's distance\n    -- `inf_λ max (sup_t |λ(t) - t|, sup_t ‖x(λ(t)) - y(t)‖)`\n    {D : Type*} [TopologicalSpace D] [MeasurableSpace D] [BorelSpace D]\n    (eval : D → Set.Icc (0 : ℝ) T → EuclideanSpace ℝ (Fin d))\n    (eval_injective : Function.Injective eval)\n    (range_eval : Set.range eval = {x | ∀ t, ContinuousWithinAt x (Set.Ici t) t ∧\n      ∃ y, Tendsto x (𝓝[<] t) (𝓝 y)})\n    (isOpen_def : ∀ O : Set D, IsOpen O ↔ ∀ x ∈ O, ∃ ε : ℝ, 0 < ε ∧ ∀ y,\n      (∃ lam : Set.Icc (0 : ℝ) T ≃o Set.Icc (0 : ℝ) T, (∀ t, |(lam t : ℝ) - t| ≤ ε) ∧\n        ∀ t, dist (eval x (lam t)) (eval y t) ≤ ε) → y ∈ O)\n    -- the process `Ḡ^(n)(t) = G_(m(n,t))`, `0 ≤ t ≤ T`\n    (Gbar : ℕ → Ω → D) (Gbar_def : ∀ n ω t, eval (Gbar n ω) t = G (m n t) ω) :\n    (∀ n, Measurable (Gbar n)) ∧ IsTightMeasureSet {μ | ∃ n ≥ 1, μ = P.map (Gbar n)} := by"
+        },
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "theorem": "lemma_2_4_conditions",
+          "text": "theorem lemma_2_4_conditions\n    -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}\n    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (X_measurable : ∀ n, Measurable (X n))\n    (S : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (S_def : ∀ n ω, S n ω = ∑ k ∈ Finset.Icc 1 n, X k ω)\n    (ℱ : ℕ → MeasurableSpace Ω)\n    (ℱ_def : ∀ n, ℱ n = ⨆ k ∈ Finset.Icc 1 n, MeasurableSpace.comap (X k) inferInstance)\n    -- Assumption 1\n    (mean : ∫ ω, X 1 ω ∂P = 0)\n    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖X n ω‖ ^ p) ∂P) < ∞)\n    -- Assumption 2 with the parameters on the critical line\n    (α β : ℝ) (hα : 0 < α) (hα1 : α < 1) (hβ : β = (α + 1) / 2)\n    (H : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))\n    (H_def : ∀ s, s ≠ 0 → H s = ‖s‖ ^ (α - 1) • s) (H_zero : H 0 = 0)\n    (Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef)\n    (drift : ∀ n ≥ 1, P[X (n + 1) | ℱ n] =ᵐ[P] fun ω ↦ ((n : ℝ) ^ β)⁻¹ • H (S n ω))\n    (covariance : ∀ n ≥ 1, ∀ i j,\n      P[fun ω ↦ X (n + 1) ω i * X (n + 1) ω j | ℱ n] =ᵐ[P] fun _ ↦ Sig i j)\n    (G : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (G_def : ∀ n ω, G n ω = (√n)⁻¹ • S n ω)\n    -- `t_n = 1 + 1/2 + ⋯ + 1/n` and `m(n, s) = max {k ≥ n : t_k - t_n ≤ s}`\n    (t : ℕ → ℝ) (t_def : ∀ n, t n = ∑ k ∈ Finset.Icc 1 n, 1 / (k : ℝ))\n    (m : ℕ → ℝ → ℕ) (m_def : ∀ n s, 0 ≤ s → IsGreatest {k | n ≤ k ∧ t k - t n ≤ s} (m n s))\n    -- the process `s ↦ G_(m(n,s))`\n    (Gbar : ℕ → ℝ → Ω → EuclideanSpace ℝ (Fin d)) (Gbar_def : ∀ n s ω, Gbar n s ω = G (m n s) ω)\n    (T : ℝ) (hT : 0 < T) :\n    -- condition (i)\n    (∀ ε : ℝ, 0 < ε → ∃ R : ℝ, ⨆ n ≥ 1, P {ω | ∃ s ∈ Set.Icc 0 T, R < ‖Gbar n s ω‖} <\n      ENNReal.ofReal ε) ∧\n    -- condition (ii)\n    ∀ ε η : ℝ, 0 < ε → 0 < η → ∃ δ > 0, ∀ (τ : ℕ → Ω → ℝ) (θ : ℕ → ℝ),\n      (∀ n, ∀ s ∈ Set.Icc 0 T, MeasurableSet[⨆ u ∈ Set.Icc 0 s,\n        MeasurableSpace.comap (Gbar n u) inferInstance] {ω | τ n ω ≤ s}) →\n      (∀ n ω, 0 ≤ τ n ω) → (∀ n, 0 ≤ θ n) → (∀ n, θ n ≤ δ) → (∀ n ω, τ n ω + θ n ≤ T) →\n        limsup (fun n ↦ P {ω | ε < ‖Gbar n (τ n ω + θ n) ω - Gbar n (τ n ω) ω‖}) atTop ≤\n          ENNReal.ofReal η := by"
+        }
+      ]
+    },
+    {
+      "name": "Lemma 2.5",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1022,
+        "last_line": 1029,
+        "text": "\\begin{lemma}\\label{lem:critical_line_small_jumps}\nFor every $T>0$,\n$$\n\\sup_{0\\le t\\le T}\\|\\Delta \\bar G^{(n)}(t)\\|\n\\xrightarrow[n\\to\\infty]{\\P}0,\n$$\nwhere $\\Delta \\bar G^{(n)}(t):=\\bar G^{(n)}(t)-\\bar G^{(n)}(t-)$.\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "theorem": "lemma_2_5",
+          "text": "theorem lemma_2_5\n    -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}\n    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (X_measurable : ∀ n, Measurable (X n))\n    (S : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (S_def : ∀ n ω, S n ω = ∑ k ∈ Finset.Icc 1 n, X k ω)\n    (ℱ : ℕ → MeasurableSpace Ω)\n    (ℱ_def : ∀ n, ℱ n = ⨆ k ∈ Finset.Icc 1 n, MeasurableSpace.comap (X k) inferInstance)\n    -- Assumption 1\n    (mean : ∫ ω, X 1 ω ∂P = 0)\n    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖X n ω‖ ^ p) ∂P) < ∞)\n    -- Assumption 2 with the parameters on the critical line\n    (α β : ℝ) (hα : 0 < α) (hα1 : α < 1) (hβ : β = (α + 1) / 2)\n    (H : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))\n    (H_def : ∀ s, s ≠ 0 → H s = ‖s‖ ^ (α - 1) • s) (H_zero : H 0 = 0)\n    (Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef)\n    (drift : ∀ n ≥ 1, P[X (n + 1) | ℱ n] =ᵐ[P] fun ω ↦ ((n : ℝ) ^ β)⁻¹ • H (S n ω))\n    (covariance : ∀ n ≥ 1, ∀ i j,\n      P[fun ω ↦ X (n + 1) ω i * X (n + 1) ω j | ℱ n] =ᵐ[P] fun _ ↦ Sig i j)\n    (G : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (G_def : ∀ n ω, G n ω = (√n)⁻¹ • S n ω)\n    -- `t_n = 1 + 1/2 + ⋯ + 1/n` and `m(n, s) = max {k ≥ n : t_k - t_n ≤ s}`\n    (t : ℕ → ℝ) (t_def : ∀ n, t n = ∑ k ∈ Finset.Icc 1 n, 1 / (k : ℝ))\n    (m : ℕ → ℝ → ℕ) (m_def : ∀ n s, 0 ≤ s → IsGreatest {k | n ≤ k ∧ t k - t n ≤ s} (m n s))\n    -- the process `s ↦ G_(m(n,s))`\n    (Gbar : ℕ → ℝ → Ω → EuclideanSpace ℝ (Fin d)) (Gbar_def : ∀ n s ω, Gbar n s ω = G (m n s) ω)\n    (T : ℝ) (hT : 0 < T)\n    (ε : ℝ) (hε : 0 < ε) :\n    Tendsto (fun n ↦ P {ω | ∃ s ∈ Set.Ioc 0 T,\n      ε < ‖Gbar n s ω - Function.leftLim (fun u ↦ Gbar n u ω) s‖}) atTop (𝓝 0) := by"
+        }
+      ]
+    },
+    {
+      "name": "The generator (23)",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1125,
+        "last_line": 1132,
+        "text": "\\begin{align}\\label{L.df}\n    \\mathcal{L}\\varphi(x)\n:=\n\\nabla\\varphi(x)\\cdot\\Bigl(-\\frac12 x+H(x)\\Bigr)\n+\n\\frac12\\tr\\!\\bigl(\\Sigma \\nabla^2\\varphi(x)\\bigr)\n\\text{ for each }\n\\varphi\\in C_c^2(\\R^d)."
+      },
+      "lean": []
+    },
+    {
+      "name": "Lemma 2.6",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1135,
+        "last_line": 1147,
+        "text": "\\begin{lemma}\\label{lem:critical_line_generator}\nLet $\\varphi\\in C_c^2(\\R^d)$ and $T>0$. Then\n$$\n\\sup_{0\\le t\\le T}\n\\left|\n\\sum_{j=n}^{m(n,t)-1}\n\\E\\bigl[\\varphi(G_{j+1})-\\varphi(G_j)\\mid\\mathcal F_j\\bigr]\n-\n\\int_0^t \\mathcal{L}\\varphi(\\bar G^{(n)}(s))\\rmd s\n\\right|\n\\xrightarrow[n\\to\\infty]{L^1}0.\n$$\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "theorem": "lemma_2_6",
+          "text": "theorem lemma_2_6\n    -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}\n    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (X_measurable : ∀ n, Measurable (X n))\n    (S : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (S_def : ∀ n ω, S n ω = ∑ k ∈ Finset.Icc 1 n, X k ω)\n    (ℱ : ℕ → MeasurableSpace Ω)\n    (ℱ_def : ∀ n, ℱ n = ⨆ k ∈ Finset.Icc 1 n, MeasurableSpace.comap (X k) inferInstance)\n    -- Assumption 1\n    (mean : ∫ ω, X 1 ω ∂P = 0)\n    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖X n ω‖ ^ p) ∂P) < ∞)\n    -- Assumption 2 with the parameters on the critical line\n    (α β : ℝ) (hα : 0 < α) (hα1 : α < 1) (hβ : β = (α + 1) / 2)\n    (H : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))\n    (H_def : ∀ s, s ≠ 0 → H s = ‖s‖ ^ (α - 1) • s) (H_zero : H 0 = 0)\n    (Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef)\n    (drift : ∀ n ≥ 1, P[X (n + 1) | ℱ n] =ᵐ[P] fun ω ↦ ((n : ℝ) ^ β)⁻¹ • H (S n ω))\n    (covariance : ∀ n ≥ 1, ∀ i j,\n      P[fun ω ↦ X (n + 1) ω i * X (n + 1) ω j | ℱ n] =ᵐ[P] fun _ ↦ Sig i j)\n    (G : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (G_def : ∀ n ω, G n ω = (√n)⁻¹ • S n ω)\n    -- `t_n = 1 + 1/2 + ⋯ + 1/n` and `m(n, s) = max {k ≥ n : t_k - t_n ≤ s}`\n    (t : ℕ → ℝ) (t_def : ∀ n, t n = ∑ k ∈ Finset.Icc 1 n, 1 / (k : ℝ))\n    (m : ℕ → ℝ → ℕ) (m_def : ∀ n s, 0 ≤ s → IsGreatest {k | n ≤ k ∧ t k - t n ≤ s} (m n s))\n    -- the process `s ↦ G_(m(n,s))`\n    (Gbar : ℕ → ℝ → Ω → EuclideanSpace ℝ (Fin d)) (Gbar_def : ∀ n s ω, Gbar n s ω = G (m n s) ω)\n    (T : ℝ) (hT : 0 < T)\n    (φ : EuclideanSpace ℝ (Fin d) → ℝ) (hφ : ContDiff ℝ 2 φ) (hφc : HasCompactSupport φ)\n    (L : EuclideanSpace ℝ (Fin d) → ℝ)\n    (L_def : ∀ x, L x = fderiv ℝ φ x (-(1 / 2 : ℝ) • x + H x) + 1 / 2 * ∑ a, ∑ b, Sig a b *\n      fderiv ℝ (fderiv ℝ φ) x (EuclideanSpace.single a 1) (EuclideanSpace.single b 1)) :\n    Tendsto (fun n ↦ ∫⁻ ω, ⨆ s ∈ Set.Icc 0 T, ENNReal.ofReal\n      |∑ j ∈ Finset.Ico n (m n s), (P[fun ω ↦ φ (G (j + 1) ω) - φ (G j ω) | ℱ j]) ω -\n        ∫ u in (0 : ℝ)..s, L (Gbar n u ω)| ∂P) atTop (𝓝 0) := by"
+        }
+      ]
+    },
+    {
+      "name": "Lemma 2.7",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1420,
+        "last_line": 1432,
+        "text": "\\begin{lemma}\\label{lem:critical_line_finite_horizon}\nFix $T>0$. Let $(n_k)$ be a subsequence such that $G_{n_k}$ converges weakly to $\\nu$ for some probability measure $\\nu$ on $\\R^d$.\nThen\n$\\bar G^{(n_k)}$ converges weakly to\n$X^\\nu$ in  $D([0,T],\\R^d)$ as $k\\to\\infty$,\nwhere $(X_t^\\nu)_{0\\le t\\le T}$ is the unique weak solution of\n\\begin{equation}\\label{eq:critical_line_limit_SDE}\n\\rmd X_t\n=\n\\Bigl(-\\frac12X_t+H(X_t)\\Bigr)\\rmd t+\\Sigma^{1/2}\\rmd B_t,\n\\quad X_0\\sim \\nu.\n\\end{equation}\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "theorem": "lemma_2_7",
+          "text": "theorem lemma_2_7\n    -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}\n    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (X_measurable : ∀ n, Measurable (X n))\n    (S : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (S_def : ∀ n ω, S n ω = ∑ k ∈ Finset.Icc 1 n, X k ω)\n    (ℱ : ℕ → MeasurableSpace Ω)\n    (ℱ_def : ∀ n, ℱ n = ⨆ k ∈ Finset.Icc 1 n, MeasurableSpace.comap (X k) inferInstance)\n    -- Assumption 1\n    (mean : ∫ ω, X 1 ω ∂P = 0)\n    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖X n ω‖ ^ p) ∂P) < ∞)\n    -- Assumption 2 with the parameters on the critical line\n    (α β : ℝ) (hα : 0 < α) (hα1 : α < 1) (hβ : β = (α + 1) / 2)\n    (H : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))\n    (H_def : ∀ s, s ≠ 0 → H s = ‖s‖ ^ (α - 1) • s) (H_zero : H 0 = 0)\n    (Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef)\n    (drift : ∀ n ≥ 1, P[X (n + 1) | ℱ n] =ᵐ[P] fun ω ↦ ((n : ℝ) ^ β)⁻¹ • H (S n ω))\n    (covariance : ∀ n ≥ 1, ∀ i j,\n      P[fun ω ↦ X (n + 1) ω i * X (n + 1) ω j | ℱ n] =ᵐ[P] fun _ ↦ Sig i j)\n    (d_pos : 1 ≤ d)\n    (G : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (G_def : ∀ n ω, G n ω = (√n)⁻¹ • S n ω)\n    -- `t_n = 1 + 1/2 + ⋯ + 1/n` and `m(n, s) = max {k ≥ n : t_k - t_n ≤ s}`\n    (t : ℕ → ℝ) (t_def : ∀ n, t n = ∑ k ∈ Finset.Icc 1 n, 1 / (k : ℝ))\n    (m : ℕ → ℝ → ℕ) (m_def : ∀ n s, 0 ≤ s → IsGreatest {k | n ≤ k ∧ t k - t n ≤ s} (m n s))\n    (T : ℝ) (hT : 0 < T)\n    -- the Skorokhod space `D = D([0, T], ℝ^d)`: its points are the functions on `[0, T]` that are\n    -- right-continuous and have left limits, and its topology is that of Skorokhod's distance\n    -- `inf_λ max (sup_t |λ(t) - t|, sup_t ‖x(λ(t)) - y(t)‖)`\n    {D : Type*} [TopologicalSpace D] [MeasurableSpace D] [BorelSpace D]\n    (eval : D → Set.Icc (0 : ℝ) T → EuclideanSpace ℝ (Fin d))\n    (eval_injective : Function.Injective eval)\n    (range_eval : Set.range eval = {x | ∀ t, ContinuousWithinAt x (Set.Ici t) t ∧\n      ∃ y, Tendsto x (𝓝[<] t) (𝓝 y)})\n    (isOpen_def : ∀ O : Set D, IsOpen O ↔ ∀ x ∈ O, ∃ ε : ℝ, 0 < ε ∧ ∀ y,\n      (∃ lam : Set.Icc (0 : ℝ) T ≃o Set.Icc (0 : ℝ) T, (∀ t, |(lam t : ℝ) - t| ≤ ε) ∧\n        ∀ t, dist (eval x (lam t)) (eval y t) ≤ ε) → y ∈ O)\n    -- the process `Ḡ^(n)(t) = G_(m(n,t))`, `0 ≤ t ≤ T`\n    (Gbar : ℕ → Ω → D) (Gbar_def : ∀ n ω t, eval (Gbar n ω) t = G (m n t) ω)\n    -- the subsequence of `(G_n)` that converges weakly to `ν`\n    (θ : ℕ → ℕ) (hθ : StrictMono θ)\n    (ν : Measure (EuclideanSpace ℝ (Fin d))) (hν : IsProbabilityMeasure ν)\n    (weak : ∀ f : BoundedContinuousFunction (EuclideanSpace ℝ (Fin d)) ℝ,\n      Tendsto (fun k ↦ ∫ ω, f (G (θ k) ω) ∂P) atTop (𝓝 (∫ x, f x ∂ν)))\n    -- the solution of `dY_t = (-Y_t/2 + H(Y_t)) dt + Sig^(1/2) dB_t` with `Y_0 ∼ ν`, and its path\n    -- `(Y_t)`, `0 ≤ t ≤ T`, as a random element of `D`\n    (root : Matrix (Fin d) (Fin d) ℝ) (root_posSemidef : root.PosSemidef)\n    (root_sq : root * root = Sig)\n    {Ω' : Type*} {𝒜' : MeasurableSpace Ω'} (P' : Measure Ω') [IsProbabilityMeasure P']\n    (𝒢 : Filtration ℝ≥0 𝒜') (Y B : ℝ≥0 → Ω' → EuclideanSpace ℝ (Fin d))\n    (B_measurable : ∀ t, Measurable[𝒢 t] (B t)) (B_continuous : ∀ᵐ ω ∂P', Continuous fun t ↦ B t ω)\n    (B_zero : ∀ᵐ ω ∂P', B 0 ω = 0)\n    (B_law : ∀ s t, s ≤ t → P'.map (fun ω ↦ B t ω - B s ω) =\n      multivariateGaussian 0 (((t : ℝ) - s) • (1 : Matrix (Fin d) (Fin d) ℝ)))\n    (B_indep : ∀ s t, s ≤ t →\n      Indep (MeasurableSpace.comap (fun ω ↦ B t ω - B s ω) inferInstance) (𝒢 s) P')\n    (Y_measurable : ∀ t, Measurable[𝒢 t] (Y t)) (Y_continuous : ∀ᵐ ω ∂P', Continuous fun t ↦ Y t ω)\n    (Y_eq : ∀ᵐ ω ∂P', ∀ t : ℝ≥0, Y t ω = Y 0 ω +\n      (∫ s in (0 : ℝ)..t, (-(1 / 2 : ℝ) • Y s.toNNReal ω + H (Y s.toNNReal ω))) +\n        toEuclideanLin root (B t ω))\n    (Y_zero : P'.map (Y 0) = ν)\n    (Ybar : Ω' → D) (Ybar_def : ∀ᵐ ω ∂P', ∀ t, eval (Ybar ω) t = Y (t : ℝ).toNNReal ω) :\n    TendstoInDistribution (fun k ↦ Gbar (θ k)) atTop Ybar (fun _ ↦ P) P' := by"
+        }
+      ]
+    },
+    {
+      "name": "The rescaled walk under the critical line",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1639,
+        "last_line": 1640,
+        "text": "Let $\\gamma = (1-\\beta)/(1-\\alpha)$. As $2\\beta-1<\\alpha\\le \\beta$ and $0\\le \\beta<1$, we have $\\gamma\\in (1/2,1]$.\nSet $G_n=n^{-\\gamma} S_n$ and $F(x):=-\\gamma x+H(x)$. Let $U_1=X_1$ and for $n\\ge 1$, let $$U_{n+1}:=X_{n+1}-\\E[X_{n+1}\\mid\\mathcal F_n]=X_{n+1}-\\frac{\\|S_n\\|^{\\alpha-1}S_n}{n^{\\beta}}=X_{n+1}-\\frac{\\|G_n\\|^{\\alpha-1}G_n}{n^{1-\\gamma}}.$$"
+      },
+      "lean": []
+    },
+    {
+      "name": "Lemma 2.8",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1669,
+        "last_line": 1671,
+        "text": "\\begin{lemma}\\label{lem:S.bound}\n  For each $\\eps>0$, there exists a.s. a random positive constant $C_{\\eps}$ such that $$\\|G_n\\| \\le C_{\\eps} n^{\\eps}, \\quad  \\forall n\\ge 1.$$\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "theorem": "lemma_2_8",
+          "text": "theorem lemma_2_8\n    -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}\n    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (X_measurable : ∀ n, Measurable (X n))\n    (S : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (S_def : ∀ n ω, S n ω = ∑ k ∈ Finset.Icc 1 n, X k ω)\n    (ℱ : ℕ → MeasurableSpace Ω)\n    (ℱ_def : ∀ n, ℱ n = ⨆ k ∈ Finset.Icc 1 n, MeasurableSpace.comap (X k) inferInstance)\n    -- Assumption 1\n    (mean : ∫ ω, X 1 ω ∂P = 0)\n    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖X n ω‖ ^ p) ∂P) < ∞)\n    -- Assumption 2 with the parameters below the critical line\n    (α β : ℝ) (hα : 0 < α) (hαβ : α ≤ β) (hβ : β < 1) (below : 2 * β - 1 < α)\n    (H : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))\n    (H_def : ∀ s, s ≠ 0 → H s = ‖s‖ ^ (α - 1) • s) (H_zero : H 0 = 0)\n    (Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef)\n    (drift : ∀ n ≥ 1, P[X (n + 1) | ℱ n] =ᵐ[P] fun ω ↦ ((n : ℝ) ^ β)⁻¹ • H (S n ω))\n    (covariance : ∀ n ≥ 1, ∀ i j,\n      P[fun ω ↦ X (n + 1) ω i * X (n + 1) ω j | ℱ n] =ᵐ[P] fun _ ↦ Sig i j)\n    (γ : ℝ) (γ_def : γ = (1 - β) / (1 - α)) (ε : ℝ) (hε : 0 < ε) :\n    ∀ᵐ ω ∂P, ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 1 ≤ n → ‖(n : ℝ) ^ (-γ) • S n ω‖ ≤ C * (n : ℝ) ^ ε := by"
+        }
+      ]
+    },
+    {
+      "name": "The localisation, $V_n$ and $h$",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1715,
+        "last_line": 1719,
+        "text": "Fix a sufficiently small $\\eps\\in (0,1)$ and a positive integer $m$. Let\n$$\\sigma_{m,\\eps}:=\\inf\\{n\\ge 1:\\ \\|G_n\\|\\,n^{-\\eps}\\ge m\\}.$$\nBy Lemma \\ref{lem:S.bound}, we have\n$$\\P(\\bigcup_{m\\ge1} \\{\\sigma_{m,\\eps}=\\infty\\})=1.$$\nLet $$V_n:=\\|G_n\\|^2 \\text{ for }n\\ge 1 \\quad \\text{and}\\quad h(v):=2v^{(\\alpha+1)/2}-2\\gamma v \\text{ for }v\\ge0.$$"
+      },
+      "lean": []
+    },
+    {
+      "name": "Lemma 2.9",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1722,
+        "last_line": 1730,
+        "text": "\\begin{lemma}\\label{prop:pathwise_recursion}\nFix $m\\in \\N$ and $0<\\varepsilon<\\min\\{1/2,\\gamma-1/2\\}$. For each $n\\ge 1$, we have\n\\begin{equation}\\label{eq:pathwise_recursion_Omega}\nV_n\n=\nV_1+\\sum_{k=1}^{n-1}\\frac1{k+1} h(V_k)+Q_{n},\n\\end{equation}\nwhere $(Q_n)_{n\\ge 1}$ is a $\\mathcal{F}_n$-adapted process such that $Q_{n\\wedge \\sigma_{m,\\eps}}$ converges almost surely as $n\\to\\infty$.\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "theorem": "lemma_2_9",
+          "text": "theorem lemma_2_9\n    -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}\n    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (X_measurable : ∀ n, Measurable (X n))\n    (S : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (S_def : ∀ n ω, S n ω = ∑ k ∈ Finset.Icc 1 n, X k ω)\n    (ℱ : ℕ → MeasurableSpace Ω)\n    (ℱ_def : ∀ n, ℱ n = ⨆ k ∈ Finset.Icc 1 n, MeasurableSpace.comap (X k) inferInstance)\n    -- Assumption 1\n    (mean : ∫ ω, X 1 ω ∂P = 0)\n    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖X n ω‖ ^ p) ∂P) < ∞)\n    -- Assumption 2 with the parameters below the critical line\n    (α β : ℝ) (hα : 0 < α) (hαβ : α ≤ β) (hβ : β < 1) (below : 2 * β - 1 < α)\n    (H : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))\n    (H_def : ∀ s, s ≠ 0 → H s = ‖s‖ ^ (α - 1) • s) (H_zero : H 0 = 0)\n    (Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef)\n    (drift : ∀ n ≥ 1, P[X (n + 1) | ℱ n] =ᵐ[P] fun ω ↦ ((n : ℝ) ^ β)⁻¹ • H (S n ω))\n    (covariance : ∀ n ≥ 1, ∀ i j,\n      P[fun ω ↦ X (n + 1) ω i * X (n + 1) ω j | ℱ n] =ᵐ[P] fun _ ↦ Sig i j)\n    -- `γ`, `G_n = n^(-γ) S_n`, `V_n = ‖G_n‖²`, and `h(v) = 2 v^((α+1)/2) - 2 γ v`\n    (γ : ℝ) (γ_def : γ = (1 - β) / (1 - α)) (G : ℕ → Ω → EuclideanSpace ℝ (Fin d))\n    (G_def : ∀ n ω, G n ω = (n : ℝ) ^ (-γ) • S n ω) (V : ℕ → Ω → ℝ)\n    (V_def : ∀ n ω, V n ω = ‖G n ω‖ ^ 2) (h : ℝ → ℝ)\n    (h_def : ∀ v, h v = 2 * v ^ ((α + 1) / 2) - 2 * γ * v)\n    (m : ℕ) (ε : ℝ) (hε : 0 < ε) (hε' : ε < min (1 / 2) (γ - 1 / 2))\n    (σ : Ω → ℕ∞)\n    (σ_def : ∀ ω, σ ω = ⨅ (n : ℕ) (_ : 1 ≤ n ∧ (m : ℝ) ≤ ‖G n ω‖ * (n : ℝ) ^ (-ε)), (n : ℕ∞)) :\n    ∃ Q : ℕ → Ω → ℝ, (∀ n ≥ 1, Measurable[ℱ n] (Q n)) ∧\n      (∀ n ≥ 1, ∀ ω, V n ω = V 1 ω + ∑ k ∈ Finset.Ico 1 n, 1 / ((k : ℝ) + 1) * h (V k ω) + Q n ω) ∧\n      ∀ᵐ ω ∂P, ∃ q : ℝ, Tendsto (fun n : ℕ ↦ Q (min (n : ℕ∞) (σ ω)).toNat ω) atTop (𝓝 q) := by"
+        }
+      ]
+    },
+    {
+      "name": "Lemma 2.10",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1873,
+        "last_line": 1876,
+        "text": "\\begin{lemma}\\label{lem:small_jumps}\nFix $m\\in \\N$ and $0<\\varepsilon<\\min\\{1/2,\\gamma-1/2\\}$. On the event $\\{\\sigma_{m,\\eps}=\\infty\\}$, we have that a.s.,\n$V_{n+1}-V_n\\to 0$ as $n\\to\\infty$.\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "theorem": "lemma_2_10",
+          "text": "theorem lemma_2_10\n    -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}\n    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (X_measurable : ∀ n, Measurable (X n))\n    (S : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (S_def : ∀ n ω, S n ω = ∑ k ∈ Finset.Icc 1 n, X k ω)\n    (ℱ : ℕ → MeasurableSpace Ω)\n    (ℱ_def : ∀ n, ℱ n = ⨆ k ∈ Finset.Icc 1 n, MeasurableSpace.comap (X k) inferInstance)\n    -- Assumption 1\n    (mean : ∫ ω, X 1 ω ∂P = 0)\n    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖X n ω‖ ^ p) ∂P) < ∞)\n    -- Assumption 2 with the parameters below the critical line\n    (α β : ℝ) (hα : 0 < α) (hαβ : α ≤ β) (hβ : β < 1) (below : 2 * β - 1 < α)\n    (H : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))\n    (H_def : ∀ s, s ≠ 0 → H s = ‖s‖ ^ (α - 1) • s) (H_zero : H 0 = 0)\n    (Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef)\n    (drift : ∀ n ≥ 1, P[X (n + 1) | ℱ n] =ᵐ[P] fun ω ↦ ((n : ℝ) ^ β)⁻¹ • H (S n ω))\n    (covariance : ∀ n ≥ 1, ∀ i j,\n      P[fun ω ↦ X (n + 1) ω i * X (n + 1) ω j | ℱ n] =ᵐ[P] fun _ ↦ Sig i j)\n    -- `γ`, `G_n = n^(-γ) S_n`, `V_n = ‖G_n‖²`, and `h(v) = 2 v^((α+1)/2) - 2 γ v`\n    (γ : ℝ) (γ_def : γ = (1 - β) / (1 - α)) (G : ℕ → Ω → EuclideanSpace ℝ (Fin d))\n    (G_def : ∀ n ω, G n ω = (n : ℝ) ^ (-γ) • S n ω) (V : ℕ → Ω → ℝ)\n    (V_def : ∀ n ω, V n ω = ‖G n ω‖ ^ 2) (h : ℝ → ℝ)\n    (h_def : ∀ v, h v = 2 * v ^ ((α + 1) / 2) - 2 * γ * v)\n    (m : ℕ) (ε : ℝ) (hε : 0 < ε) (hε' : ε < min (1 / 2) (γ - 1 / 2)) :\n    ∀ᵐ ω ∂P, (∀ n : ℕ, 1 ≤ n → ‖G n ω‖ * (n : ℝ) ^ (-ε) < m) →\n      Tendsto (fun n ↦ V (n + 1) ω - V n ω) atTop (𝓝 0) := by"
+        }
+      ]
+    },
+    {
+      "name": "Lemma 2.11",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1918,
+        "last_line": 1922,
+        "text": "\\begin{lemma}\\label{lem:one_sided_exit}\nFix $m\\ge1$, $0<\\varepsilon<\\min\\{1/2,\\gamma-1/2\\}$, and let $I=[a,b]\\subset(0,\\infty)$. Assume that either $\\inf_{v\\in I}h(v)>0$ or $\\sup_{v\\in I}h(v)<0$.\nThen for every interval $I'=[a',b']$ such that\n$a<a'<b'<b$, the process $(V_n)_{n\\ge 1}$ a.s. visits $I'$ only  finitely many times on the event $\\{\\sigma_{m,\\eps}=\\infty\\}$.\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "theorem": "lemma_2_11",
+          "text": "theorem lemma_2_11\n    -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}\n    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (X_measurable : ∀ n, Measurable (X n))\n    (S : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (S_def : ∀ n ω, S n ω = ∑ k ∈ Finset.Icc 1 n, X k ω)\n    (ℱ : ℕ → MeasurableSpace Ω)\n    (ℱ_def : ∀ n, ℱ n = ⨆ k ∈ Finset.Icc 1 n, MeasurableSpace.comap (X k) inferInstance)\n    -- Assumption 1\n    (mean : ∫ ω, X 1 ω ∂P = 0)\n    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖X n ω‖ ^ p) ∂P) < ∞)\n    -- Assumption 2 with the parameters below the critical line\n    (α β : ℝ) (hα : 0 < α) (hαβ : α ≤ β) (hβ : β < 1) (below : 2 * β - 1 < α)\n    (H : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))\n    (H_def : ∀ s, s ≠ 0 → H s = ‖s‖ ^ (α - 1) • s) (H_zero : H 0 = 0)\n    (Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef)\n    (drift : ∀ n ≥ 1, P[X (n + 1) | ℱ n] =ᵐ[P] fun ω ↦ ((n : ℝ) ^ β)⁻¹ • H (S n ω))\n    (covariance : ∀ n ≥ 1, ∀ i j,\n      P[fun ω ↦ X (n + 1) ω i * X (n + 1) ω j | ℱ n] =ᵐ[P] fun _ ↦ Sig i j)\n    -- `γ`, `G_n = n^(-γ) S_n`, `V_n = ‖G_n‖²`, and `h(v) = 2 v^((α+1)/2) - 2 γ v`\n    (γ : ℝ) (γ_def : γ = (1 - β) / (1 - α)) (G : ℕ → Ω → EuclideanSpace ℝ (Fin d))\n    (G_def : ∀ n ω, G n ω = (n : ℝ) ^ (-γ) • S n ω) (V : ℕ → Ω → ℝ)\n    (V_def : ∀ n ω, V n ω = ‖G n ω‖ ^ 2) (h : ℝ → ℝ)\n    (h_def : ∀ v, h v = 2 * v ^ ((α + 1) / 2) - 2 * γ * v)\n    (m : ℕ) (ε : ℝ) (hε : 0 < ε) (hε' : ε < min (1 / 2) (γ - 1 / 2))\n    (a b a' b' : ℝ) (ha : 0 < a) (haa' : a < a') (hab' : a' < b') (hbb' : b' < b)\n    (sign : 0 < sInf (h '' Set.Icc a b) ∨ sSup (h '' Set.Icc a b) < 0) :\n    ∀ᵐ ω ∂P, (∀ n : ℕ, 1 ≤ n → ‖G n ω‖ * (n : ℝ) ^ (-ε) < m) →\n      {n : ℕ | V n ω ∈ Set.Icc a' b'}.Finite := by"
+        }
+      ]
+    },
+    {
+      "name": "Lemma 2.12",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 2059,
+        "last_line": 2062,
+        "text": "\\begin{lemma}\n\\label{prop:limit_points}\nFix $m\\ge1$ and $0<\\varepsilon<\\min\\{1/2,\\gamma-1/2\\}$. On the event $\\{\\sigma_{m,\\eps}=\\infty\\}$, the sequence $(V_n)_{n\\ge 1}$ is bounded and every subsequential limit of $(V_n)_{n\\ge 1}$ belongs to the set $\\{0,r^2\\}$.\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "theorem": "lemma_2_12",
+          "text": "theorem lemma_2_12\n    -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}\n    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (X_measurable : ∀ n, Measurable (X n))\n    (S : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (S_def : ∀ n ω, S n ω = ∑ k ∈ Finset.Icc 1 n, X k ω)\n    (ℱ : ℕ → MeasurableSpace Ω)\n    (ℱ_def : ∀ n, ℱ n = ⨆ k ∈ Finset.Icc 1 n, MeasurableSpace.comap (X k) inferInstance)\n    -- Assumption 1\n    (mean : ∫ ω, X 1 ω ∂P = 0)\n    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖X n ω‖ ^ p) ∂P) < ∞)\n    -- Assumption 2 with the parameters below the critical line\n    (α β : ℝ) (hα : 0 < α) (hαβ : α ≤ β) (hβ : β < 1) (below : 2 * β - 1 < α)\n    (H : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))\n    (H_def : ∀ s, s ≠ 0 → H s = ‖s‖ ^ (α - 1) • s) (H_zero : H 0 = 0)\n    (Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef)\n    (drift : ∀ n ≥ 1, P[X (n + 1) | ℱ n] =ᵐ[P] fun ω ↦ ((n : ℝ) ^ β)⁻¹ • H (S n ω))\n    (covariance : ∀ n ≥ 1, ∀ i j,\n      P[fun ω ↦ X (n + 1) ω i * X (n + 1) ω j | ℱ n] =ᵐ[P] fun _ ↦ Sig i j)\n    -- `γ`, `G_n = n^(-γ) S_n`, `V_n = ‖G_n‖²`, and `h(v) = 2 v^((α+1)/2) - 2 γ v`\n    (γ : ℝ) (γ_def : γ = (1 - β) / (1 - α)) (G : ℕ → Ω → EuclideanSpace ℝ (Fin d))\n    (G_def : ∀ n ω, G n ω = (n : ℝ) ^ (-γ) • S n ω) (V : ℕ → Ω → ℝ)\n    (V_def : ∀ n ω, V n ω = ‖G n ω‖ ^ 2) (h : ℝ → ℝ)\n    (h_def : ∀ v, h v = 2 * v ^ ((α + 1) / 2) - 2 * γ * v)\n    (m : ℕ) (ε : ℝ) (hε : 0 < ε) (hε' : ε < min (1 / 2) (γ - 1 / 2))\n    (r : ℝ) (r_def : r = γ ^ (-1 / (1 - α))) :\n    ∀ᵐ ω ∂P, (∀ n : ℕ, 1 ≤ n → ‖G n ω‖ * (n : ℝ) ^ (-ε) < m) →\n      BddAbove (Set.range fun n ↦ V n ω) ∧\n        ∀ (v : ℝ) (θ : ℕ → ℕ), StrictMono θ → Tendsto (fun k ↦ V (θ k) ω) atTop (𝓝 v) →\n          v = 0 ∨ v = r ^ 2 := by"
+        }
+      ]
+    },
+    {
+      "name": "Proposition 2.13",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 2159,
+        "last_line": 2165,
+        "text": "\\begin{proposition}\\label{lem:dist}\nWe have\n$$\n\\operatorname{dist}\\bigl(n^{-\\gamma}S_n,\\{0\\}\\cup \\mathcal C_r\\bigr)\\to0\n\\quad\\text{a.s.}\n$$\n\\end{proposition}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "theorem": "proposition_2_13",
+          "text": "theorem proposition_2_13\n    -- the increments `X_1, X_2, …`, the walk `S_n` and the `σ`-algebras `ℱ_n = σ(X_1, …, X_n)`\n    {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ}\n    (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (X_measurable : ∀ n, Measurable (X n))\n    (S : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (S_def : ∀ n ω, S n ω = ∑ k ∈ Finset.Icc 1 n, X k ω)\n    (ℱ : ℕ → MeasurableSpace Ω)\n    (ℱ_def : ∀ n, ℱ n = ⨆ k ∈ Finset.Icc 1 n, MeasurableSpace.comap (X k) inferInstance)\n    -- Assumption 1\n    (mean : ∫ ω, X 1 ω ∂P = 0)\n    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖X n ω‖ ^ p) ∂P) < ∞)\n    -- Assumption 2 with the parameters below the critical line\n    (α β : ℝ) (hα : 0 < α) (hαβ : α ≤ β) (hβ : β < 1) (below : 2 * β - 1 < α)\n    (H : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))\n    (H_def : ∀ s, s ≠ 0 → H s = ‖s‖ ^ (α - 1) • s) (H_zero : H 0 = 0)\n    (Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef)\n    (drift : ∀ n ≥ 1, P[X (n + 1) | ℱ n] =ᵐ[P] fun ω ↦ ((n : ℝ) ^ β)⁻¹ • H (S n ω))\n    (covariance : ∀ n ≥ 1, ∀ i j,\n      P[fun ω ↦ X (n + 1) ω i * X (n + 1) ω j | ℱ n] =ᵐ[P] fun _ ↦ Sig i j)\n    (d_pos : 1 ≤ d)\n    (γ r : ℝ) (γ_def : γ = (1 - β) / (1 - α)) (r_def : r = γ ^ (-1 / (1 - α))) :\n    ∀ᵐ ω ∂P, Tendsto (fun n : ℕ ↦ Metric.infDist ((n : ℝ) ^ (-γ) • S n ω)\n      ({0} ∪ {x : EuclideanSpace ℝ (Fin d) | ‖x‖ = r})) atTop (𝓝 0) := by"
+        }
+      ]
+    },
+    {
+      "name": "The products $\\Phi(n)$",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 2267,
+        "last_line": 2269,
+        "text": "Recall that $A$ is a $d\\times d$ matrix such that $0<\\lambda_{\\min}(A)\\le \\lambda_{\\max}(A)<1$. For $n\\ge1$, define the product of matrices\n$$\n\\Phi(n):=\\prod_{j=1}^{n-1}\\left(I_d+\\frac Aj\\right)."
+      },
+      "lean": []
+    },
+    {
+      "name": "Lemma 3.1",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 2272,
+        "last_line": 2291,
+        "text": "\\begin{lemma}\\label{lem:product}\nThere exists an invertible matrix $\\Phi_\\infty$, commuting with $A$, such that\n\\begin{align}\\label{eq:linear-product-rate}\nn^{-A}\\Phi(n)=\\Phi_\\infty+O(n^{-1}).\n\\end{align}\nFor $a>\\lambda_{\\max}(A)$ and $b<\\lambda_{\\min}(A)$, we have\n\\begin{align}\\label{Phi.inq}\n\\|\\Phi(n)\\Phi(k)^{-1}\\|\n\\le\n\\begin{cases}\nC(n/k)^a&\\text{for }1\\le k\\le n,\\\\\nC(k/n)^{-b}&\\text{for } k\\ge n\\ge1.\n\\end{cases}\n\\end{align}\nMoreover, for $n,k\\ge1$, we have\n\\begin{align}\\label{eq:linear-product-error}\n\\|k^An^{-A}\\Phi(n)\\Phi(k)^{-1}-I_d\\|\n\\le C(n^{-1}+k^{-1}).\n\\end{align}\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "theorem": "lemma_3_1",
+          "text": "theorem lemma_3_1 {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) (lmin lmax : ℝ)\n    (lmin_def : IsLeast (Complex.re '' spectrum ℂ (A.map (algebraMap ℝ ℂ))) lmin)\n    (lmax_def : IsGreatest (Complex.re '' spectrum ℂ (A.map (algebraMap ℝ ℂ))) lmax)\n    (lmin_pos : 0 < lmin) (lmax_lt : lmax < 1)\n    (Φ : ℕ → Matrix (Fin d) (Fin d) ℝ) (Φ_one : Φ 1 = 1)\n    (Φ_succ : ∀ n : ℕ, 1 ≤ n → Φ (n + 1) = (1 + (n : ℝ)⁻¹ • A) * Φ n) :\n    -- the matrices `Φ(n)` are invertible\n    (∀ n : ℕ, 1 ≤ n → IsUnit (Φ n)) ∧\n    -- (50)\n    (∃ Φ_inf : Matrix (Fin d) (Fin d) ℝ, IsUnit Φ_inf ∧ Commute A Φ_inf ∧ ∃ C : ℝ,\n      ∀ n : ℕ, 1 ≤ n → ‖NormedSpace.exp (Real.log n • (-A)) * Φ n - Φ_inf‖ ≤ C / n) ∧\n    -- (51)\n    (∀ a : ℝ, lmax < a → ∃ C : ℝ, ∀ k n : ℕ, 1 ≤ k → k ≤ n →\n      ‖Φ n * (Φ k)⁻¹‖ ≤ C * ((n : ℝ) / k) ^ a) ∧\n    (∀ b : ℝ, b < lmin → ∃ C : ℝ, ∀ n k : ℕ, 1 ≤ n → n ≤ k →\n      ‖Φ n * (Φ k)⁻¹‖ ≤ C * ((k : ℝ) / n) ^ (-b)) ∧\n    -- (52)\n    ∃ C : ℝ, ∀ n k : ℕ, 1 ≤ n → 1 ≤ k → ‖NormedSpace.exp (Real.log k • A) *\n      NormedSpace.exp (Real.log n • (-A)) * Φ n * (Φ k)⁻¹ - 1‖ ≤ C * (1 / n + 1 / k) := by"
+        }
+      ]
+    },
+    {
+      "name": "The martingale differences $(U_k)$ in Section 3",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 2332,
+        "last_line": 2357,
+        "text": "We define $U_1:=X_1$ and $U_{n+1}:=X_{n+1}-AS_n/n$ for $n\\ge1$. By Assumptions~\\ref{assump} and~\\ref{assump2}, we have $\\E[U_k\\mid\\mathcal F_{k-1}]=0$ for $k\\ge1$. Using conditional Jensen's inequality, we also have\n\\begin{align}\\label{U.inq}\n\\sup_{k\\ge1}\\E\\|U_k\\|^p\n\\le2^p\\sup_{k\\ge1}\\E\\|X_k\\|^p<\\infty.\n\\end{align}\nFrom the definition of $U_{n+1}$, we have\n\\begin{align}\\label{S.ind}\nS_{n+1}=(I_d+A/n)S_n+U_{n+1}\\quad\\text{for } n\\ge1.\n\\end{align}\nIterating~\\eqref{S.ind}, we obtain\n\\begin{align}\\label{M.ind}\nM_n:=\\Phi(n)^{-1}S_n\n=\\sum_{k=1}^n\\Phi(k)^{-1}U_k\\quad\\text{for } n\\ge1.\n\\end{align}\nSetting $M_0:=0$, we infer from~\\eqref{U.inq} and~\\eqref{M.ind} that $(M_n)_{n\\ge0}$ is a square-integrable martingale. We choose $a\\in(1/2,1)$ with $a>\\lambda_{\\max}(A)$. Using martingale orthogonality and~\\eqref{Phi.inq}, we have\n\\begin{align}\\label{S.lim}\n\\E\\|S_n\\|^2\n=\\sum_{k=1}^n\\E\\|\\Phi(n)\\Phi(k)^{-1}U_k\\|^2\n\\le Cn^{2a}\\sum_{k=1}^nk^{-2a}\\le C_1n^{2a}.\n\\end{align}\nSince\n$\\E[U_{n+1}U_{n+1}^\\top\\mid\\mathcal F_n]\n=\\Sigma+\\mathcal E_n-n^{-2}AS_nS_n^\\top A^\\top$ for each $n\\ge1$,  we conclude from~\\eqref{S.lim} and Assumption~\\ref{assump2} that\n\\begin{align}\\label{eq:linear-noise-covariance}\n\\E\\big[\\left\\|\\E[U_kU_k^\\top\\mid\\mathcal F_{k-1}]-\\Sigma\\right\\|\\big]\n\\rightarrow0\\quad\\text{as }k\\to\\infty."
+      },
+      "lean": []
+    },
+    {
+      "name": "Lemma 3.2",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 2360,
+        "last_line": 2372,
+        "text": "\\begin{lemma}\\label{lem:weighted-array}\nLet $(U_k)_{k\\ge1}$ be a martingale difference sequence with respect to $(\\F_k)_{k\\ge 1}$ satisfying~\\eqref{U.inq} and~\\eqref{eq:linear-noise-covariance}. Let $B_{n,k}\\in\\R^{d\\times d}$, $n\\ge3$, $k\\ge1$, be deterministic matrices such that $\\sum_{k=1}^\\infty\\|B_{n,k}\\|^2<\\infty$ for every $n\\ge3$. Suppose that\n\\begin{align}\\label{eq:linear-array-conditions}\n\\sup_{k\\ge1}\\|B_{n,k}\\|\\rightarrow0,\\quad\n\\sum_{k=1}^\\infty B_{n,k}\\Sigma B_{n,k}^\\top\\rightarrow\\Sigma_0.\n\\end{align}\nThen, for each fixed $n\\ge3$, the series\n$\\sum_{k=1}^{\\infty}B_{n,k}U_k$ converges in $L^2$, and, as $n\\to\\infty$,\n$$\n\\sum_{k=1}^{\\infty}B_{n,k}U_k\n\\convd\\mathcal N_d(0,\\Sigma_0).\n$$\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "theorem": "lemma_3_2",
+          "text": "theorem lemma_3_2 {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P]\n    {d : ℕ} (ℱ : Filtration ℕ 𝒜) (U : ℕ → Ω → EuclideanSpace ℝ (Fin d))\n    (U_measurable : ∀ k ≥ 1, Measurable[ℱ k] (U k)) (U_condExp : ∀ k, P[U (k + 1) | ℱ k] =ᵐ[P] 0)\n    -- (56)\n    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ k ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖U k ω‖ ^ p) ∂P) < ∞)\n    -- (60)\n    (Sig : Matrix (Fin d) (Fin d) ℝ) (posDef : Sig.PosDef)\n    (covariance : Tendsto (fun k ↦ ∫⁻ ω, ‖(of fun i j ↦\n      (P[fun ω ↦ U (k + 1) ω i * U (k + 1) ω j | ℱ k]) ω) - Sig‖ₑ ∂P) atTop (𝓝 0))\n    -- the weights\n    (B : ℕ → ℕ → Matrix (Fin d) (Fin d) ℝ)\n    (B_summable : ∀ n ≥ 3, Summable fun k ↦ ‖B n (k + 1)‖ ^ 2)\n    (B_sup : Tendsto (fun n ↦ ⨆ k, ‖B n (k + 1)‖) atTop (𝓝 0))\n    (Sig₀ : Matrix (Fin d) (Fin d) ℝ)\n    (B_covariance : Tendsto (fun n ↦ ∑' k, B n (k + 1) * Sig * (B n (k + 1))ᵀ) atTop (𝓝 Sig₀)) :\n    -- the series `T_n = ∑_{k ≥ 1} B_(n,k) U_k` converge in `L²`, and `T_n → N(0, Sig₀)`\n    ∃ T : ℕ → Ω → EuclideanSpace ℝ (Fin d),\n      (∀ n ≥ 3, MemLp (T n) 2 P ∧ Tendsto (fun K ↦ ∫ ω,\n        ‖∑ k ∈ Finset.Icc 1 K, toEuclideanLin (B n k) (U k ω) - T n ω‖ ^ 2 ∂P) atTop (𝓝 0)) ∧\n      TendstoInDistribution T atTop id (fun _ ↦ P) (multivariateGaussian 0 Sig₀) := by"
+        }
+      ]
+    },
+    {
+      "name": "Proposition A.2",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 2761,
+        "last_line": 2791,
+        "text": "\\begin{proposition}\\label{lem:discrete_antitrap_from_CT}\nLet $(\\mathcal F_n)_{n\\ge0}$ be a filtration and let $(G_n)_{n\\ge1}$ be an adapted $\\mathbb R^d$-valued process satisfying\n\\begin{equation}\\label{eq:antitrap_recursion}\nG_{n+1}-G_n\n=\\upsilon_{n+1}F_n+c_{n+1}(\\varepsilon_{n+1}+r_{n+1})\\quad\\text{for each }n\\ge1,\n\\end{equation}\nwhere $(\\upsilon_n)_{n\\ge1}$ and $(c_n)_{n\\ge1}$ are deterministic nonnegative sequences satisfying\n\\begin{equation}\\label{eq:antitrap_coefficients}\n\\begin{gathered}\n0<\\sum_{k=n+1}^{\\infty}c_k^2<\\infty\\quad\\text{for all }n\\ge1,\\quad\n\\sup_{k\\ge n+1}kc_k^2\n=O\\left(\\sum_{k=n+1}^{2n}c_k^2\\right)\n\\quad\\text{as }n\\to\\infty,\n\\end{gathered}\n\\end{equation}\nand $F_n,\\varepsilon_n,r_n$ are $\\mathcal F_n$-measurable $\\mathbb R^d$-valued random variables. Assume that\n\\begin{equation}\\label{eq:antitrap_noise}\n\\E[\\varepsilon_{n+1}\\mid\\mathcal F_n]=0\\quad\\text{for all }n\\ge1\n\\quad\\text{and}\\quad\\sup_{n\\ge1}\\E\\|\\varepsilon_n\\|^p<\\infty\n\\quad\\text{for some }p>2.\n\\end{equation}\nLet $\\Gamma\\in\\sigma(\\bigcup_{n\\ge0}\\mathcal F_n)$. Suppose that there exist deterministic constants $\\rho,C_1,C_2>0$ such that, almost surely on $\\Gamma$, we have $\\sum_{k=1}^{\\infty}\\|r_k\\|^2<\\infty$ and, for all sufficiently large $n$,\n\\begin{gather}\n\\langle G_n,F_n\\rangle\\ge0\\quad\\text{whenever }\\|G_n\\|<2\\rho,\n\\quad \\upsilon_{n+1}\\|F_n\\|<\\rho,\n\\label{eq:antitrap_drift}\\\\\nC_1\\le\\E[\\|\\varepsilon_{n+1}\\|^2\\mid\\mathcal F_n]\\le C_2.\n\\label{eq:antitrap_variance}\n\\end{gather}\nThen $\\P(\\Gamma\\cap\\{G_n\\to0\\})=0$.\n\\end{proposition}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "theorem": "proposition_A_2",
+          "text": "theorem proposition_A_2 {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω)\n    [IsProbabilityMeasure P] {d : ℕ} (ℱ : Filtration ℕ 𝒜)\n    (G F ε r : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (υ c : ℕ → ℝ)\n    (G_measurable : ∀ n ≥ 1, Measurable[ℱ n] (G n)) (F_measurable : ∀ n ≥ 1, Measurable[ℱ n] (F n))\n    (ε_measurable : ∀ n ≥ 1, Measurable[ℱ n] (ε n)) (r_measurable : ∀ n ≥ 1, Measurable[ℱ n] (r n))\n    (υ_nonneg : ∀ n, 0 ≤ υ n) (c_nonneg : ∀ n, 0 ≤ c n)\n    -- (94)\n    (recursion : ∀ n ≥ 1, ∀ᵐ ω ∂P, G (n + 1) ω - G n ω =\n      υ (n + 1) • F n ω + c (n + 1) • (ε (n + 1) ω + r (n + 1) ω))\n    -- (95)\n    (c_summable : Summable fun k ↦ c k ^ 2) (c_pos : ∀ n ≥ 1, 0 < ∑' k, c (n + 1 + k) ^ 2)\n    (c_sup : ∃ C : ℝ, ∀ᶠ n : ℕ in atTop, ∀ k ≥ n + 1,\n      (k : ℝ) * c k ^ 2 ≤ C * ∑ j ∈ Finset.Icc (n + 1) (2 * n), c j ^ 2)\n    -- (96)\n    (ε_condExp : ∀ n ≥ 1, P[ε (n + 1) | ℱ n] =ᵐ[P] 0)\n    (moment : ∃ p : ℝ, 2 < p ∧ (⨆ n ≥ 1, ∫⁻ ω, ENNReal.ofReal (‖ε n ω‖ ^ p) ∂P) < ∞)\n    -- the event `Γ`\n    (Γ : Set Ω) (hΓ : MeasurableSet[⨆ n, ℱ n] Γ) (ρ C₁ C₂ : ℝ) (hρ : 0 < ρ) (hC₁ : 0 < C₁)\n    (hC₂ : 0 < C₂)\n    (r_summable : ∀ᵐ ω ∂P, ω ∈ Γ → Summable fun k ↦ ‖r (k + 1) ω‖ ^ 2)\n    -- (97)\n    (drift : ∀ᵐ ω ∂P, ω ∈ Γ → ∀ᶠ n in atTop,\n      (‖G n ω‖ < 2 * ρ → 0 ≤ ⟪G n ω, F n ω⟫) ∧ υ (n + 1) * ‖F n ω‖ < ρ)\n    -- (98)\n    (variance : ∀ᵐ ω ∂P, ω ∈ Γ → ∀ᶠ n in atTop, C₁ ≤ (P[fun ω ↦ ‖ε (n + 1) ω‖ ^ 2 | ℱ n]) ω ∧\n      (P[fun ω ↦ ‖ε (n + 1) ω‖ ^ 2 | ℱ n]) ω ≤ C₂) :\n    P (Γ ∩ {ω | Tendsto (fun n ↦ G n ω) atTop (𝓝 0)}) = 0 := by"
+        }
+      ]
+    },
+    {
+      "name": "Proposition B.1",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 2937,
+        "last_line": 2950,
+        "text": " \\begin{proposition}\\label{thm.mtg}\n     Let $(X_{n,i}, \\mathcal{F}_{n,i})_{1\\le i\\le k_n, n\\ge 1}$ be a martingale difference array in $\\R^d$ satisfying the following condition:\n\\begin{itemize}\n    \\item For every $\\eps > 0$,\n$$\n\\sum_{i=1}^{k_n} \\E\\left[ X_{n,i} X_{n,i}^\\top \\mathbf{1}_{\\{\\norm{X_{n,i}} > \\eps\\}} \\mid \\mathcal{F}_{n,i-1} \\right] \\convp 0.\n$$\n\\item There exists a non-random positive semi-definite matrix $\\Sigma \\in \\R^{d \\times d}$ such that:\n$$\n\\sum_{i=1}^{k_n} \\E[X_{n,i}X_{n,i}^\\top \\mid \\mathcal{F}_{n,i-1}] \\convp \\Sigma.\n$$\n\\end{itemize} \nThen $$\\sum_{i=1}^{k_n} X_{n,i} \\convd \\mathcal{N}_d(0, \\Sigma).$$\n \\end{proposition}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "theorem": "proposition_B_1",
+          "text": "theorem proposition_B_1 {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω)\n    [IsProbabilityMeasure P] {d : ℕ} (k : ℕ → ℕ) (ℱ : ℕ → Filtration ℕ 𝒜)\n    (X : ℕ → ℕ → Ω → EuclideanSpace ℝ (Fin d))\n    (X_measurable : ∀ n, ∀ i ∈ Finset.Icc 1 (k n), Measurable[ℱ n i] (X n i))\n    (X_memLp : ∀ n, ∀ i ∈ Finset.Icc 1 (k n), MemLp (X n i) 2 P)\n    (X_condExp : ∀ n, ∀ i ∈ Finset.Icc 1 (k n), P[X n i | ℱ n (i - 1)] =ᵐ[P] 0)\n    (lindeberg : ∀ ε > 0, ∀ a b, TendstoInMeasure P (fun n ω ↦ ∑ i ∈ Finset.Icc 1 (k n),\n      (P[{ω | ε < ‖X n i ω‖}.indicator (fun ω ↦ X n i ω a * X n i ω b) | ℱ n (i - 1)]) ω)\n      atTop (fun _ ↦ 0))\n    (Sig : Matrix (Fin d) (Fin d) ℝ) (posSemidef : Sig.PosSemidef)\n    (covariance : ∀ a b, TendstoInMeasure P (fun n ω ↦ ∑ i ∈ Finset.Icc 1 (k n),\n      (P[fun ω ↦ X n i ω a * X n i ω b | ℱ n (i - 1)]) ω) atTop (fun _ ↦ Sig a b)) :\n    TendstoInDistribution (fun n ω ↦ ∑ i ∈ Finset.Icc 1 (k n), X n i ω) atTop id (fun _ ↦ P)\n      (multivariateGaussian 0 Sig) := by"
+        }
+      ]
+    },
+    {
+      "name": "Corollary B.2",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 2964,
+        "last_line": 2976,
+        "text": " \\begin{corollary} \\label{thm.mtg2} Let $(M_n)$ be a square-integrable $\\R^d$-valued martingale with $M_0=0$, and write $\\Delta_k:=M_k-M_{k-1}$. Suppose that\n        $$\\Lambda_n := \\sum_{k=1}^n \\E[\\Delta_k \\Delta_k^\\top] = \\E[M_n M_n^\\top],\\quad \\lambda_{\\min}(\\Lambda_n)\\to\\infty$$ and $\\Lambda_n$ is eventually positive definite.\nAssume that \nfor every $\\eps > 0$,\n\\begin{align}\n    &\\Lambda_n^{-1/2}\\sum_{k=1}^n \\E\\Big[ \\Delta_k \\Delta_k^\\top \\,\n        \\mathbf{1}_{\\Big\\{\\norm{\\Lambda_n^{-1/2}\\Delta_k} > \\eps\\Big\\}} \\,\\Big|\\, \\mathcal{F}_{k-1} \\Big]\\Lambda_n^{-1/2}\n        \\convp 0\\quad \\text{and}\\\\\n    & \\Lambda_n^{-1/2} \\sum_{k=1}^n \\E\\left[\\Delta_k \\Delta_k^\\top \\mid \\mathcal{F}_{k-1}\\right] \\Lambda_n^{-1/2} \\convp I_d.\n\\end{align}\nThen,\n$\\Lambda_n^{-1/2} M_n \\convd \\mathcal{N}_d(0, I_d)$.\n \\end{corollary}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "theorem": "corollary_B_2",
+          "text": "theorem corollary_B_2 {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P]\n    {d : ℕ} (ℱ : Filtration ℕ 𝒜)\n    -- the martingale `M_n` with `M_0 = 0` and its differences `Δ_k = M_k - M_(k-1)`\n    (M : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (M_measurable : ∀ n, Measurable[ℱ n] (M n))\n    (M_memLp : ∀ n, MemLp (M n) 2 P) (M_condExp : ∀ n, P[M (n + 1) | ℱ n] =ᵐ[P] M n)\n    (M_zero : ∀ ω, M 0 ω = 0)\n    (Δ : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (Δ_def : ∀ k ≥ 1, ∀ ω, Δ k ω = M k ω - M (k - 1) ω)\n    -- the covariance matrices, their smallest eigenvalues, and `root n = Λ_n^(-1/2)`\n    (Λ : ℕ → Matrix (Fin d) (Fin d) ℝ) (Λ_def : ∀ n i j, Λ n i j = ∫ ω, M n ω i * M n ω j ∂P)\n    (lmin : ℕ → ℝ) (lmin_def : ∀ n, IsLeast (spectrum ℝ (Λ n)) (lmin n))\n    (lmin_tendsto : Tendsto lmin atTop atTop) (posDef : ∀ᶠ n in atTop, (Λ n).PosDef)\n    (root : ℕ → Matrix (Fin d) (Fin d) ℝ) (root_posSemidef : ∀ᶠ n in atTop, (root n).PosSemidef)\n    (root_sq : ∀ᶠ n in atTop, root n * root n = (Λ n)⁻¹)\n    (lindeberg : ∀ ε > 0, ∀ a b, TendstoInMeasure P (fun n ω ↦ (root n *\n      (of fun i j ↦ ∑ k ∈ Finset.Icc 1 n, (P[{ω | ε < ‖toEuclideanLin (root n) (Δ k ω)‖}.indicator\n        (fun ω ↦ Δ k ω i * Δ k ω j) | ℱ (k - 1)]) ω) * root n) a b) atTop (fun _ ↦ 0))\n    (covariance : ∀ a b, TendstoInMeasure P (fun n ω ↦ (root n *\n      (of fun i j ↦ ∑ k ∈ Finset.Icc 1 n, (P[fun ω ↦ Δ k ω i * Δ k ω j | ℱ (k - 1)]) ω) *\n        root n) a b) atTop (fun _ ↦ (1 : Matrix (Fin d) (Fin d) ℝ) a b)) :\n    TendstoInDistribution (fun n ω ↦ toEuclideanLin (root n) (M n ω)) atTop id (fun _ ↦ P)\n      (multivariateGaussian 0 1) := by"
+        }
+      ]
+    },
+    {
+      "name": "Proposition C.1",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 2984,
+        "last_line": 2992,
+        "text": " \\begin{proposition}[Robbins-Siegmund 1971, \\cite{RS1971}]\\label{RS.thm}\n     Let $(X_n)_{n\\ge0}, (Y_n)_{n\\ge0},  (\\alpha_n)_{n\\ge0}, (\\beta_n)_{n\\ge0}$ be sequences of nonnegative random variables adapted to $(\\mathcal{F}_n)$ such that\n     $$\\mathbb{E}[X_{n+1} \\mid \\mathcal{F}_n] \\le (1 + \\alpha_n) X_n + \\beta_n - Y_n, \\quad \\text{a.s.}$$\nThen,  on the event $\\Big\\{\\sum_{n=0}^{\\infty} \\alpha_n < \\infty \\quad \\text{and} \\quad \\sum_{n=0}^{\\infty} \\beta_n < \\infty\\Big\\}$, we have:\n \\begin{itemize}\n     \\item  $X_{n}$ converges a.s. to a finite random variable $X_{\\infty}$;\n     \\item  $\\sum_{n=0}^{\\infty} Y_n < \\infty$ a.s.\n \\end{itemize}\n \\end{proposition}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "theorem": "proposition_C_1",
+          "text": "theorem proposition_C_1 {Ω : Type*} {𝒜 : MeasurableSpace Ω} (P : Measure Ω)\n    [IsProbabilityMeasure P] (ℱ : Filtration ℕ 𝒜) (X Y α β : ℕ → Ω → ℝ)\n    (X_measurable : ∀ n, Measurable[ℱ n] (X n)) (Y_measurable : ∀ n, Measurable[ℱ n] (Y n))\n    (α_measurable : ∀ n, Measurable[ℱ n] (α n)) (β_measurable : ∀ n, Measurable[ℱ n] (β n))\n    (X_nonneg : ∀ n ω, 0 ≤ X n ω) (Y_nonneg : ∀ n ω, 0 ≤ Y n ω) (α_nonneg : ∀ n ω, 0 ≤ α n ω)\n    (β_nonneg : ∀ n ω, 0 ≤ β n ω)\n    (recursion : ∀ n, ∀ᵐ ω ∂P,\n      (P⁻[fun ω ↦ ENNReal.ofReal (X (n + 1) ω) | ℱ n]) ω + ENNReal.ofReal (Y n ω) ≤\n        ENNReal.ofReal ((1 + α n ω) * X n ω + β n ω)) :\n    ∀ᵐ ω ∂P, Summable (fun n ↦ α n ω) ∧ Summable (fun n ↦ β n ω) →\n      (∃ x : ℝ, Tendsto (fun n ↦ X n ω) atTop (𝓝 x)) ∧ Summable fun n ↦ Y n ω := by"
+        }
+      ]
+    },
+    {
+      "name": "Theorem D.3",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 3149,
+        "last_line": 3180,
+        "text": "\\begin{theorem}[\\cite{MR2857021}, Theorem~1.2:\n\tExponential ergodicity in discrete time]\\label{thm:Ber2021}\n\tAssume that the following conditions hold:\n    \\begin{itemize}\n        \\item[a.] % \\label{assump:drift}\n        Geometric drift condition:     \n There exist a function $V:\\mathbb{R}^d\\to[0,\\infty)$ and\n\tconstants $d\\ge0$ and $\\gamma\\in(0,1)$ such that\n\t\\begin{equation}\\label{eq:FL_Ber}\n\t\t(\\mathscr{P}V)(x) \\le \\gamma V(x) + d\n\t\t\\quad\\text{for all }x\\in\\mathbb{R}^d.\n\t\\end{equation}\n    \\item[b.] %\\label{assump:minor} \n    Minorisation condition: Let $C=\\{x\\in\\mathbb{R}^d: V(x)\\le R\\}$ for some\n\t$R>2d(1-\\gamma)^{-1}$.\n\tThen there exist $\\alpha\\in(0,1)$ and a probability measure\n\t$\\nu$ such that\n\t\\begin{equation}\\label{eq:minor_Ber}\n\t\t\\inf_{x\\in C}\\mathscr{P}(x,A) \\ge \\alpha\\,\\nu(A)\n\t\\end{equation}\n\tholds for all Borel sets $A\\subset\\mathbb{R}^d$.\n    \\end{itemize}    \nThen $\\mathscr{P}$ admits a unique invariant probability measure\n\t$\\pi$. Furthermore, there exist constants $M>0$ and\n\t$\\gamma\\in(0,1)$ such that\n\t\\begin{equation}\\label{eq:exp_erg}\n\t\t\\|\\mathscr{P}^n f - \\pi(f)\\|_{1+V}\n\t\t\\le M\\gamma^n\\,\\|f-\\pi(f)\\|_{1+V}\n\t\\end{equation}\n\tholds for all measurable functions $f:\\mathbb{R}^d\\to\\mathbb{R}$\n\tsuch that $\\|f\\|_{1+V}<\\infty$.\n\\end{theorem}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "theorem": "theorem_D_3",
+          "text": "theorem theorem_D_3 {d : ℕ}\n    (Pr : Kernel (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d))) [IsMarkovKernel Pr]\n    -- the drift condition\n    (V : EuclideanSpace ℝ (Fin d) → ℝ) (V_measurable : Measurable V) (V_nonneg : ∀ x, 0 ≤ V x)\n    (K γ : ℝ) (hK : 0 ≤ K) (hγ : 0 < γ) (hγ1 : γ < 1)\n    (drift : ∀ x, ∫⁻ y, ENNReal.ofReal (V y) ∂(Pr x) ≤ ENNReal.ofReal (γ * V x + K))\n    -- the minorisation condition\n    (R : ℝ) (hR : 2 * K * (1 - γ)⁻¹ < R) (α : ℝ) (hα : 0 < α) (hα1 : α < 1)\n    (ν : Measure (EuclideanSpace ℝ (Fin d))) (hν : IsProbabilityMeasure ν)\n    (minorisation : ∀ x, V x ≤ R → ∀ A, MeasurableSet A → ENNReal.ofReal α * ν A ≤ Pr x A) :\n    ∃ π : Measure (EuclideanSpace ℝ (Fin d)), IsProbabilityMeasure π ∧ Pr ∘ₘ π = π ∧\n      (∀ π' : Measure (EuclideanSpace ℝ (Fin d)), IsProbabilityMeasure π' →\n        Pr ∘ₘ π' = π' → π' = π) ∧\n      -- the functions `f` below are integrable with respect to `π`\n      Integrable V π ∧\n      ∃ M q : ℝ, 0 < M ∧ 0 < q ∧ q < 1 ∧\n        ∀ f : EuclideanSpace ℝ (Fin d) → ℝ, Measurable f → (∃ C : ℝ, ∀ x, |f x| ≤ C * (1 + V x)) →\n          ∀ L : ℝ, (∀ x, |f x - ∫ y, f y ∂π| ≤ L * (1 + V x)) →\n            ∀ (n : ℕ) (x : EuclideanSpace ℝ (Fin d)),\n              |∫ y, f y ∂((Pr ^ n) x) - ∫ y, f y ∂π| ≤ M * q ^ n * L * (1 + V x) := by"
+        }
+      ]
+    }
+  ]
+}

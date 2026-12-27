@@ -1,0 +1,1879 @@
+{
+  "nodes": {
+    "assump": {
+      "kind": "assumption",
+      "name": "Assumption 1",
+      "section": "1",
+      "lines": [
+        191,
+        196
+      ]
+    },
+    "assump.nonlinear": {
+      "kind": "assumption",
+      "name": "Assumption 2",
+      "section": "1",
+      "lines": [
+        201,
+        204
+      ]
+    },
+    "assump2": {
+      "kind": "assumption",
+      "name": "Assumption 3",
+      "section": "1",
+      "lines": [
+        233,
+        236
+      ]
+    },
+    "thm.nonlinear": {
+      "kind": "theorem",
+      "section": "1",
+      "name": "Theorem 1.1",
+      "lines": [
+        206,
+        224
+      ],
+      "proofs": [
+        [
+          444,
+          623
+        ],
+        [
+          1534,
+          1630
+        ],
+        [
+          2224,
+          2260
+        ]
+      ],
+      "refs": [
+        "assump",
+        "eq:sde_critical",
+        "Sb.lem",
+        "S.eqn",
+        "eq.Lambda",
+        "sde.unique_solution",
+        "lem:tightness",
+        "lem:critical_line_finite_horizon",
+        "eq:nu_PT",
+        "G.SAeq",
+        "inq.Rn",
+        "lem:dist",
+        "lem:discrete_antitrap_from_CT",
+        "eq:antitrap_coefficients",
+        "thm.mtg2"
+      ]
+    },
+    "thm.1": {
+      "kind": "theorem",
+      "section": "1",
+      "name": "Theorem 1.2",
+      "lines": [
+        242,
+        260
+      ],
+      "proofs": [
+        [
+          2427,
+          2474
+        ],
+        [
+          2477,
+          2536
+        ],
+        [
+          2541,
+          2692
+        ]
+      ],
+      "refs": [
+        "eq.Lypunov",
+        "eq:linear-spectral-decomposition",
+        "thm.2",
+        "eq:linear-product-rate",
+        "Phi.inq",
+        "eq:linear-product-error",
+        "eq:linear-jordan-power",
+        "U.inq",
+        "M.ind",
+        "eq:linear-noise-covariance",
+        "lem:weighted-array",
+        "eq:linear-array-conditions",
+        "eq:linear-compact-covariance",
+        "eq:linear-subcritical-coefficients",
+        "eq:linear-subcritical-covariance",
+        "eq:linear-lyapunov-identity",
+        "eq:linear-lyapunov-uniqueness",
+        "M.bound",
+        "eq:linear-supercritical-limit",
+        "eq:linear-supercritical-coefficients",
+        "eq:linear-supercritical-covariance",
+        "eq:linear-unstable-projection-limit",
+        "eq:linear-joint-coefficients",
+        "eq:linear-projected-coefficients",
+        "eq:linear-critical-entry",
+        "eq:linear-critical-bound",
+        "eq:linear-critical-energy",
+        "eq:linear-log-sums",
+        "eq:linear-normalized-log-sums",
+        "eq:linear-critical-covariance-limit",
+        "eq:linear-joint-array-limit",
+        "eq:linear-critical-approximation",
+        "eq:linear-projected-centering"
+      ]
+    },
+    "thm.2": {
+      "kind": "theorem",
+      "section": "1",
+      "name": "Theorem 1.3",
+      "lines": [
+        291,
+        346
+      ],
+      "proofs": [
+        [
+          2541,
+          2692
+        ]
+      ],
+      "refs": [
+        "thm.1",
+        "eq:linear-spectral-decomposition",
+        "eq:linear-product-rate",
+        "Phi.inq",
+        "eq:linear-product-error",
+        "eq:linear-jordan-power",
+        "M.ind",
+        "lem:weighted-array",
+        "eq:linear-array-conditions",
+        "eq:linear-subcritical-coefficients",
+        "eq:linear-subcritical-covariance",
+        "eq:linear-lyapunov-identity",
+        "eq:linear-lyapunov-uniqueness",
+        "M.bound",
+        "eq:linear-supercritical-coefficients",
+        "eq:linear-supercritical-covariance",
+        "eq:linear-unstable-projection-limit",
+        "eq:linear-joint-coefficients",
+        "eq:linear-projected-coefficients",
+        "eq:linear-critical-entry",
+        "eq:linear-critical-bound",
+        "eq:linear-critical-energy",
+        "eq:linear-log-sums",
+        "eq:linear-normalized-log-sums",
+        "eq:linear-critical-covariance-limit",
+        "eq:linear-joint-array-limit",
+        "eq:linear-critical-approximation",
+        "eq:linear-projected-centering"
+      ]
+    },
+    "Sb.lem": {
+      "kind": "lemma",
+      "section": "2",
+      "name": "Lemma 2.1",
+      "lines": [
+        382,
+        387
+      ],
+      "proofs": [
+        [
+          389,
+          442
+        ]
+      ],
+      "refs": [
+        "eq:Zrec",
+        "eq:Young",
+        "eq.Taylor",
+        "RS.thm"
+      ]
+    },
+    "sde.unique_solution": {
+      "kind": "lemma",
+      "section": "2",
+      "name": "Lemma 2.2",
+      "lines": [
+        649,
+        661
+      ],
+      "proofs": [
+        [
+          663,
+          700
+        ]
+      ],
+      "refs": [
+        "eq:sde_critical",
+        "eq.exp_ergo",
+        "eq:Young_used",
+        "thm.Ber_nonexp",
+        "thm:MPZ",
+        "thm.ergodicity"
+      ]
+    },
+    "lem:tightness": {
+      "kind": "lemma",
+      "section": "2",
+      "name": "Lemma 2.3",
+      "lines": [
+        702,
+        704
+      ],
+      "proofs": [
+        [
+          705,
+          775
+        ]
+      ],
+      "refs": [
+        "eq:Gn_recursion"
+      ]
+    },
+    "Aldous.tightness": {
+      "kind": "lemma",
+      "section": "2",
+      "name": "Lemma 2.4",
+      "lines": [
+        779,
+        783
+      ],
+      "proofs": [
+        [
+          785,
+          1020
+        ]
+      ],
+      "refs": [
+        "eq:Gn_recursion",
+        "lem:tightness",
+        "eq.U.cond",
+        "eq:stopping_decomp",
+        "eq:harmonic_window",
+        "eq:drift_window_prob",
+        "eq:mart_window_prob"
+      ]
+    },
+    "lem:critical_line_small_jumps": {
+      "kind": "lemma",
+      "section": "2",
+      "name": "Lemma 2.5",
+      "lines": [
+        1022,
+        1029
+      ],
+      "proofs": [
+        [
+          1031,
+          1121
+        ]
+      ],
+      "refs": [
+        "assump",
+        "eq:Gn_recursion",
+        "Aldous.tightness",
+        "eq:compact_event_smalljumps",
+        "eq:split_smalljumps",
+        "eq:X_tail_smalljumps"
+      ]
+    },
+    "lem:critical_line_generator": {
+      "kind": "lemma",
+      "section": "2",
+      "name": "Lemma 2.6",
+      "lines": [
+        1135,
+        1147
+      ],
+      "proofs": [
+        [
+          1149,
+          1415
+        ]
+      ],
+      "refs": [
+        "assump",
+        "eq:Gn_recursion",
+        "lem:tightness",
+        "eq:taylor_phi",
+        "eq:r_bound",
+        "Aj.bound",
+        "eq:Delta_second",
+        "eq:Delta_trunc",
+        "eq:r_sum_vanish",
+        "eq:first_order_error",
+        "eq:second_order_error",
+        "eq:eta_sum",
+        "eq:Riemann_error"
+      ]
+    },
+    "lem:critical_line_finite_horizon": {
+      "kind": "lemma",
+      "section": "2",
+      "name": "Lemma 2.7",
+      "lines": [
+        1420,
+        1432
+      ],
+      "proofs": [
+        [
+          1433,
+          1529
+        ]
+      ],
+      "refs": [
+        "sde.unique_solution",
+        "Aldous.tightness",
+        "lem:critical_line_small_jumps",
+        "L.df",
+        "lem:critical_line_generator",
+        "eq:critical_line_limit_SDE",
+        "L1.conv",
+        "eq:approx_mart"
+      ]
+    },
+    "lem:S.bound": {
+      "kind": "lemma",
+      "section": "2",
+      "name": "Lemma 2.8",
+      "lines": [
+        1669,
+        1671
+      ],
+      "proofs": [
+        [
+          1672,
+          1712
+        ]
+      ],
+      "refs": [
+        "Sb.lem",
+        "eq:Zrec_under",
+        "eq:Young_Zn_under",
+        "RS.thm"
+      ]
+    },
+    "prop:pathwise_recursion": {
+      "kind": "lemma",
+      "section": "2",
+      "name": "Lemma 2.9",
+      "lines": [
+        1722,
+        1730
+      ],
+      "proofs": [
+        [
+          1732,
+          1869
+        ]
+      ],
+      "refs": [
+        "G.SAeq",
+        "inq.Rn",
+        "eq:pathwise_recursion_Omega",
+        "eq:V_recursion"
+      ]
+    },
+    "lem:small_jumps": {
+      "kind": "lemma",
+      "section": "2",
+      "name": "Lemma 2.10",
+      "lines": [
+        1873,
+        1876
+      ],
+      "proofs": [
+        [
+          1877,
+          1915
+        ]
+      ],
+      "refs": [
+        "prop:pathwise_recursion",
+        "eq:pathwise_recursion_Omega"
+      ]
+    },
+    "lem:one_sided_exit": {
+      "kind": "lemma",
+      "section": "2",
+      "name": "Lemma 2.11",
+      "lines": [
+        1918,
+        1922
+      ],
+      "proofs": [
+        [
+          1923,
+          2055
+        ]
+      ],
+      "refs": [
+        "prop:pathwise_recursion",
+        "eq:pathwise_recursion_Omega",
+        "lem:small_jumps",
+        "eq:Cauchy_C",
+        "eq:first_reentry_one_sided"
+      ]
+    },
+    "prop:limit_points": {
+      "kind": "lemma",
+      "section": "2",
+      "name": "Lemma 2.12",
+      "lines": [
+        2059,
+        2062
+      ],
+      "proofs": [
+        [
+          2064,
+          2156
+        ]
+      ],
+      "refs": [
+        "eq:pathwise_recursion_Omega",
+        "lem:small_jumps",
+        "lem:one_sided_exit",
+        "eq:h_negative_large"
+      ]
+    },
+    "lem:dist": {
+      "kind": "proposition",
+      "section": "2",
+      "name": "Proposition 2.13",
+      "lines": [
+        2159,
+        2165
+      ],
+      "proofs": [
+        [
+          2167,
+          2222
+        ]
+      ],
+      "refs": [
+        "lem:S.bound",
+        "lem:small_jumps",
+        "lem:one_sided_exit",
+        "prop:limit_points"
+      ]
+    },
+    "lem:product": {
+      "kind": "lemma",
+      "section": "3",
+      "name": "Lemma 3.1",
+      "lines": [
+        2272,
+        2291
+      ],
+      "proofs": [
+        [
+          2292,
+          2330
+        ]
+      ],
+      "refs": [
+        "eq:linear-product-rate",
+        "Phi.inq",
+        "eq:linear-product-error",
+        "eq:linear-product-log",
+        "normbnd",
+        "eq:linear-jordan-power"
+      ]
+    },
+    "lem:weighted-array": {
+      "kind": "lemma",
+      "section": "3",
+      "name": "Lemma 3.2",
+      "lines": [
+        2360,
+        2372
+      ],
+      "proofs": [
+        [
+          2373,
+          2412
+        ]
+      ],
+      "refs": [
+        "U.inq",
+        "eq:linear-array-bound",
+        "eq:linear-array-lindeberg",
+        "eq:linear-array-truncation",
+        "thm.mtg"
+      ]
+    },
+    "thm:RT_specialized": {
+      "kind": "proposition",
+      "section": "A",
+      "name": "Proposition A.1",
+      "lines": [
+        2709,
+        2757
+      ],
+      "proofs": [],
+      "refs": []
+    },
+    "lem:discrete_antitrap_from_CT": {
+      "kind": "proposition",
+      "section": "A",
+      "name": "Proposition A.2",
+      "lines": [
+        2761,
+        2791
+      ],
+      "proofs": [
+        [
+          2793,
+          2933
+        ]
+      ],
+      "refs": [
+        "thm:RT_specialized",
+        "eq:antitrap_recursion",
+        "eq:antitrap_coefficients",
+        "eq:antitrap_noise",
+        "eq:antitrap_drift",
+        "eq:antitrap_variance",
+        "eq:antitrap_truncation",
+        "eq:antitrap_tail_summability",
+        "eq:antitrap_centering_tail",
+        "eq:antitrap_second_moment_tail",
+        "eq:antitrap_embedding",
+        "eq:antitrap_variance_loss",
+        "eq:antitrap_brackets"
+      ]
+    },
+    "thm.mtg": {
+      "kind": "proposition",
+      "section": "B",
+      "name": "Proposition B.1",
+      "lines": [
+        2937,
+        2950
+      ],
+      "proofs": [
+        [
+          2951,
+          2963
+        ]
+      ],
+      "refs": []
+    },
+    "thm.mtg2": {
+      "kind": "corollary",
+      "section": "B",
+      "name": "Corollary B.2",
+      "lines": [
+        2964,
+        2976
+      ],
+      "proofs": [
+        [
+          2978,
+          2981
+        ]
+      ],
+      "refs": [
+        "thm.mtg"
+      ]
+    },
+    "RS.thm": {
+      "kind": "proposition",
+      "section": "C",
+      "name": "Proposition C.1",
+      "lines": [
+        2984,
+        2992
+      ],
+      "proofs": [],
+      "refs": []
+    },
+    "thm.Ber_nonexp": {
+      "kind": "theorem",
+      "section": "D",
+      "name": "Theorem D.1",
+      "lines": [
+        3022,
+        3048
+      ],
+      "proofs": [],
+      "refs": []
+    },
+    "thm:MPZ": {
+      "kind": "theorem",
+      "section": "D",
+      "name": "Theorem D.2",
+      "lines": [
+        3092,
+        3138
+      ],
+      "proofs": [],
+      "refs": []
+    },
+    "thm:Ber2021": {
+      "kind": "theorem",
+      "section": "D",
+      "name": "Theorem D.3",
+      "lines": [
+        3149,
+        3180
+      ],
+      "proofs": [],
+      "refs": []
+    },
+    "thm.ergodicity": {
+      "kind": "proposition",
+      "section": "D",
+      "name": "Proposition D.4",
+      "lines": [
+        3182,
+        3192
+      ],
+      "proofs": [
+        [
+          3193,
+          3324
+        ]
+      ],
+      "refs": [
+        "thm.Ber_nonexp",
+        "eq:flow",
+        "thm:MPZ",
+        "eq:V_norm",
+        "thm:Ber2021",
+        "eq:ergodic_stopped_Dynkin",
+        "inq.ergo.V",
+        "inq.ergo.V2"
+      ]
+    },
+    "eq:sde_critical": {
+      "kind": "equation",
+      "section": "1",
+      "name": "(1)",
+      "lines": [
+        210,
+        210
+      ],
+      "stated_in": "thm.nonlinear",
+      "proved_in": null
+    },
+    "eq.Lypunov": {
+      "kind": "equation",
+      "section": "1",
+      "name": "(2)",
+      "lines": [
+        245,
+        245
+      ],
+      "stated_in": "thm.1",
+      "proved_in": null
+    },
+    "eq:linear-spectral-decomposition": {
+      "kind": "equation",
+      "section": "1",
+      "name": "(3)",
+      "lines": [
+        275,
+        275
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "eq:Zrec": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(4)",
+      "lines": [
+        400,
+        400
+      ],
+      "stated_in": null,
+      "proved_in": "Sb.lem"
+    },
+    "eq:Young": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(5)",
+      "lines": [
+        408,
+        408
+      ],
+      "stated_in": null,
+      "proved_in": "Sb.lem"
+    },
+    "eq.Taylor": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(6)",
+      "lines": [
+        423,
+        423
+      ],
+      "stated_in": null,
+      "proved_in": "Sb.lem"
+    },
+    "inq.noise": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(7)",
+      "lines": [
+        468,
+        468
+      ],
+      "stated_in": null,
+      "proved_in": "thm.nonlinear"
+    },
+    "S.eqn": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(8)",
+      "lines": [
+        480,
+        480
+      ],
+      "stated_in": null,
+      "proved_in": "thm.nonlinear"
+    },
+    "eq.Lambda": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(9)",
+      "lines": [
+        490,
+        490
+      ],
+      "stated_in": null,
+      "proved_in": "thm.nonlinear"
+    },
+    "inq.Lp": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(10)",
+      "lines": [
+        522,
+        522
+      ],
+      "stated_in": null,
+      "proved_in": "thm.nonlinear"
+    },
+    "eq:Gn_recursion": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(11)",
+      "lines": [
+        636,
+        636
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "eq.exp_ergo": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(12)",
+      "lines": [
+        655,
+        655
+      ],
+      "stated_in": "sde.unique_solution",
+      "proved_in": null
+    },
+    "eq:Young_used": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(13)",
+      "lines": [
+        689,
+        689
+      ],
+      "stated_in": null,
+      "proved_in": "sde.unique_solution"
+    },
+    "eq.U.cond": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(14)",
+      "lines": [
+        847,
+        847
+      ],
+      "stated_in": null,
+      "proved_in": "Aldous.tightness"
+    },
+    "drift.bound": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(15)",
+      "lines": [
+        880,
+        880
+      ],
+      "stated_in": null,
+      "proved_in": "Aldous.tightness"
+    },
+    "eq:stopping_decomp": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(16)",
+      "lines": [
+        938,
+        938
+      ],
+      "stated_in": null,
+      "proved_in": "Aldous.tightness"
+    },
+    "eq:harmonic_window": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(17)",
+      "lines": [
+        949,
+        949
+      ],
+      "stated_in": null,
+      "proved_in": "Aldous.tightness"
+    },
+    "eq:drift_window_prob": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(18)",
+      "lines": [
+        980,
+        980
+      ],
+      "stated_in": null,
+      "proved_in": "Aldous.tightness"
+    },
+    "eq:mart_window_prob": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(19)",
+      "lines": [
+        1008,
+        1008
+      ],
+      "stated_in": null,
+      "proved_in": "Aldous.tightness"
+    },
+    "eq:compact_event_smalljumps": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(20)",
+      "lines": [
+        1036,
+        1036
+      ],
+      "stated_in": null,
+      "proved_in": "lem:critical_line_small_jumps"
+    },
+    "eq:split_smalljumps": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(21)",
+      "lines": [
+        1081,
+        1081
+      ],
+      "stated_in": null,
+      "proved_in": "lem:critical_line_small_jumps"
+    },
+    "eq:X_tail_smalljumps": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(22)",
+      "lines": [
+        1103,
+        1103
+      ],
+      "stated_in": null,
+      "proved_in": "lem:critical_line_small_jumps"
+    },
+    "L.df": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(23)",
+      "lines": [
+        1125,
+        1125
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "eq:taylor_phi": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(24)",
+      "lines": [
+        1158,
+        1158
+      ],
+      "stated_in": null,
+      "proved_in": "lem:critical_line_generator"
+    },
+    "eq:r_bound": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(25)",
+      "lines": [
+        1178,
+        1178
+      ],
+      "stated_in": null,
+      "proved_in": "lem:critical_line_generator"
+    },
+    "Aj.bound": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(26)",
+      "lines": [
+        1209,
+        1209
+      ],
+      "stated_in": null,
+      "proved_in": "lem:critical_line_generator"
+    },
+    "eq:Delta_second": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(27)",
+      "lines": [
+        1220,
+        1220
+      ],
+      "stated_in": null,
+      "proved_in": "lem:critical_line_generator"
+    },
+    "eq:Delta_trunc": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(28)",
+      "lines": [
+        1225,
+        1225
+      ],
+      "stated_in": null,
+      "proved_in": "lem:critical_line_generator"
+    },
+    "eq:r_sum": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(29)",
+      "lines": [
+        1272,
+        1272
+      ],
+      "stated_in": null,
+      "proved_in": "lem:critical_line_generator"
+    },
+    "eq:r_sum_vanish": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(30)",
+      "lines": [
+        1278,
+        1278
+      ],
+      "stated_in": null,
+      "proved_in": "lem:critical_line_generator"
+    },
+    "eq:first_order_error": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(31)",
+      "lines": [
+        1312,
+        1312
+      ],
+      "stated_in": null,
+      "proved_in": "lem:critical_line_generator"
+    },
+    "eq:second_order_error": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(32)",
+      "lines": [
+        1368,
+        1368
+      ],
+      "stated_in": null,
+      "proved_in": "lem:critical_line_generator"
+    },
+    "eq:eta_sum": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(33)",
+      "lines": [
+        1382,
+        1382
+      ],
+      "stated_in": null,
+      "proved_in": "lem:critical_line_generator"
+    },
+    "eq:Riemann_error": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(34)",
+      "lines": [
+        1412,
+        1412
+      ],
+      "stated_in": null,
+      "proved_in": "lem:critical_line_generator"
+    },
+    "eq:critical_line_limit_SDE": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(35)",
+      "lines": [
+        1426,
+        1426
+      ],
+      "stated_in": "lem:critical_line_finite_horizon",
+      "proved_in": null
+    },
+    "L1.conv": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(36)",
+      "lines": [
+        1456,
+        1456
+      ],
+      "stated_in": null,
+      "proved_in": "lem:critical_line_finite_horizon"
+    },
+    "eq:approx_mart": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(37)",
+      "lines": [
+        1482,
+        1482
+      ],
+      "stated_in": null,
+      "proved_in": "lem:critical_line_finite_horizon"
+    },
+    "eq:nu_PT": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(38)",
+      "lines": [
+        1588,
+        1588
+      ],
+      "stated_in": null,
+      "proved_in": "thm.nonlinear"
+    },
+    "recur.eq": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(39)",
+      "lines": [
+        1642,
+        1642
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "G.SAeq": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(40)",
+      "lines": [
+        1657,
+        1657
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "inq.Rn": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(41)",
+      "lines": [
+        1661,
+        1661
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "eq:Zrec_under": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(42)",
+      "lines": [
+        1675,
+        1675
+      ],
+      "stated_in": null,
+      "proved_in": "lem:S.bound"
+    },
+    "eq:Young_Zn_under": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(43)",
+      "lines": [
+        1684,
+        1684
+      ],
+      "stated_in": null,
+      "proved_in": "lem:S.bound"
+    },
+    "eq:pathwise_recursion_Omega": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(44)",
+      "lines": [
+        1724,
+        1724
+      ],
+      "stated_in": "prop:pathwise_recursion",
+      "proved_in": null
+    },
+    "eq:V_recursion": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(45)",
+      "lines": [
+        1734,
+        1734
+      ],
+      "stated_in": null,
+      "proved_in": "prop:pathwise_recursion"
+    },
+    "eq:Cauchy_C": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(46)",
+      "lines": [
+        1936,
+        1936
+      ],
+      "stated_in": null,
+      "proved_in": "lem:one_sided_exit"
+    },
+    "eq:small_jumps_bound": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(47)",
+      "lines": [
+        1939,
+        1939
+      ],
+      "stated_in": null,
+      "proved_in": "lem:one_sided_exit"
+    },
+    "eq:first_reentry_one_sided": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(48)",
+      "lines": [
+        2008,
+        2008
+      ],
+      "stated_in": null,
+      "proved_in": "lem:one_sided_exit"
+    },
+    "eq:h_negative_large": {
+      "kind": "equation",
+      "section": "2",
+      "name": "(49)",
+      "lines": [
+        2079,
+        2079
+      ],
+      "stated_in": null,
+      "proved_in": "prop:limit_points"
+    },
+    "eq:linear-product-rate": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(50)",
+      "lines": [
+        2274,
+        2274
+      ],
+      "stated_in": "lem:product",
+      "proved_in": null
+    },
+    "Phi.inq": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(51)",
+      "lines": [
+        2278,
+        2278
+      ],
+      "stated_in": "lem:product",
+      "proved_in": null
+    },
+    "eq:linear-product-error": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(52)",
+      "lines": [
+        2287,
+        2287
+      ],
+      "stated_in": "lem:product",
+      "proved_in": null
+    },
+    "eq:linear-product-log": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(53)",
+      "lines": [
+        2301,
+        2301
+      ],
+      "stated_in": null,
+      "proved_in": "lem:product"
+    },
+    "normbnd": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(54)",
+      "lines": [
+        2311,
+        2311
+      ],
+      "stated_in": null,
+      "proved_in": "lem:product"
+    },
+    "eq:linear-jordan-power": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(55)",
+      "lines": [
+        2317,
+        2317
+      ],
+      "stated_in": null,
+      "proved_in": "lem:product"
+    },
+    "U.inq": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(56)",
+      "lines": [
+        2333,
+        2333
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "S.ind": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(57)",
+      "lines": [
+        2338,
+        2338
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "M.ind": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(58)",
+      "lines": [
+        2342,
+        2342
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "S.lim": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(59)",
+      "lines": [
+        2347,
+        2347
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "eq:linear-noise-covariance": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(60)",
+      "lines": [
+        2355,
+        2355
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "eq:linear-array-conditions": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(61)",
+      "lines": [
+        2362,
+        2362
+      ],
+      "stated_in": "lem:weighted-array",
+      "proved_in": null
+    },
+    "eq:linear-array-bound": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(62)",
+      "lines": [
+        2375,
+        2375
+      ],
+      "stated_in": null,
+      "proved_in": "lem:weighted-array"
+    },
+    "eq:linear-array-lindeberg": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(64)",
+      "lines": [
+        2388,
+        2388
+      ],
+      "stated_in": null,
+      "proved_in": "lem:weighted-array"
+    },
+    "eq:linear-array-truncation": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(65)",
+      "lines": [
+        2395,
+        2395
+      ],
+      "stated_in": null,
+      "proved_in": "lem:weighted-array"
+    },
+    "eq:linear-compact-covariance": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(66)",
+      "lines": [
+        2420,
+        2420
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "eq:linear-subcritical-coefficients": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(67)",
+      "lines": [
+        2434,
+        2434
+      ],
+      "stated_in": null,
+      "proved_in": "thm.1"
+    },
+    "eq:linear-subcritical-covariance": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(69)",
+      "lines": [
+        2449,
+        2449
+      ],
+      "stated_in": null,
+      "proved_in": "thm.1"
+    },
+    "eq:linear-lyapunov-identity": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(70)",
+      "lines": [
+        2454,
+        2454
+      ],
+      "stated_in": null,
+      "proved_in": "thm.1"
+    },
+    "eq:linear-lyapunov-uniqueness": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(71)",
+      "lines": [
+        2469,
+        2469
+      ],
+      "stated_in": null,
+      "proved_in": "thm.1"
+    },
+    "M.bound": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(72)",
+      "lines": [
+        2479,
+        2479
+      ],
+      "stated_in": null,
+      "proved_in": "thm.1"
+    },
+    "eq:linear-supercritical-limit": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(73)",
+      "lines": [
+        2485,
+        2485
+      ],
+      "stated_in": null,
+      "proved_in": "thm.1"
+    },
+    "eq:linear-supercritical-coefficients": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(74)",
+      "lines": [
+        2508,
+        2508
+      ],
+      "stated_in": null,
+      "proved_in": "thm.1"
+    },
+    "eq:linear-supercritical-covariance": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(76)",
+      "lines": [
+        2521,
+        2521
+      ],
+      "stated_in": null,
+      "proved_in": "thm.1"
+    },
+    "eq:linear-unstable-projection-limit": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(78)",
+      "lines": [
+        2545,
+        2545
+      ],
+      "stated_in": null,
+      "proved_in": "thm.2"
+    },
+    "eq:linear-joint-coefficients": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(79)",
+      "lines": [
+        2552,
+        2552
+      ],
+      "stated_in": null,
+      "proved_in": "thm.2"
+    },
+    "eq:linear-projected-coefficients": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(80)",
+      "lines": [
+        2562,
+        2562
+      ],
+      "stated_in": null,
+      "proved_in": "thm.2"
+    },
+    "eq:linear-critical-entry": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(82)",
+      "lines": [
+        2577,
+        2577
+      ],
+      "stated_in": null,
+      "proved_in": "thm.2"
+    },
+    "eq:linear-critical-bound": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(83)",
+      "lines": [
+        2583,
+        2583
+      ],
+      "stated_in": null,
+      "proved_in": "thm.2"
+    },
+    "eq:linear-critical-energy": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(84)",
+      "lines": [
+        2588,
+        2588
+      ],
+      "stated_in": null,
+      "proved_in": "thm.2"
+    },
+    "eq:linear-log-sums": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(85)",
+      "lines": [
+        2595,
+        2595
+      ],
+      "stated_in": null,
+      "proved_in": "thm.2"
+    },
+    "eq:linear-normalized-log-sums": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(87)",
+      "lines": [
+        2627,
+        2627
+      ],
+      "stated_in": null,
+      "proved_in": "thm.2"
+    },
+    "eq:linear-critical-covariance-limit": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(88)",
+      "lines": [
+        2637,
+        2637
+      ],
+      "stated_in": null,
+      "proved_in": "thm.2"
+    },
+    "eq:linear-joint-array-limit": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(91)",
+      "lines": [
+        2669,
+        2669
+      ],
+      "stated_in": null,
+      "proved_in": "thm.2"
+    },
+    "eq:linear-critical-approximation": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(92)",
+      "lines": [
+        2679,
+        2679
+      ],
+      "stated_in": null,
+      "proved_in": "thm.2"
+    },
+    "eq:linear-projected-centering": {
+      "kind": "equation",
+      "section": "3",
+      "name": "(93)",
+      "lines": [
+        2684,
+        2684
+      ],
+      "stated_in": null,
+      "proved_in": "thm.2"
+    },
+    "eq:antitrap_recursion": {
+      "kind": "equation",
+      "section": "A",
+      "name": "(94)",
+      "lines": [
+        2763,
+        2763
+      ],
+      "stated_in": "lem:discrete_antitrap_from_CT",
+      "proved_in": null
+    },
+    "eq:antitrap_coefficients": {
+      "kind": "equation",
+      "section": "A",
+      "name": "(95)",
+      "lines": [
+        2768,
+        2768
+      ],
+      "stated_in": "lem:discrete_antitrap_from_CT",
+      "proved_in": null
+    },
+    "eq:antitrap_noise": {
+      "kind": "equation",
+      "section": "A",
+      "name": "(96)",
+      "lines": [
+        2777,
+        2777
+      ],
+      "stated_in": "lem:discrete_antitrap_from_CT",
+      "proved_in": null
+    },
+    "eq:antitrap_drift": {
+      "kind": "equation",
+      "section": "A",
+      "name": "(97)",
+      "lines": [
+        2786,
+        2786
+      ],
+      "stated_in": "lem:discrete_antitrap_from_CT",
+      "proved_in": null
+    },
+    "eq:antitrap_variance": {
+      "kind": "equation",
+      "section": "A",
+      "name": "(98)",
+      "lines": [
+        2788,
+        2788
+      ],
+      "stated_in": "lem:discrete_antitrap_from_CT",
+      "proved_in": null
+    },
+    "eq:antitrap_truncation": {
+      "kind": "equation",
+      "section": "A",
+      "name": "(99)",
+      "lines": [
+        2795,
+        2795
+      ],
+      "stated_in": null,
+      "proved_in": "lem:discrete_antitrap_from_CT"
+    },
+    "eq:antitrap_tail_summability": {
+      "kind": "equation",
+      "section": "A",
+      "name": "(100)",
+      "lines": [
+        2802,
+        2802
+      ],
+      "stated_in": null,
+      "proved_in": "lem:discrete_antitrap_from_CT"
+    },
+    "eq:antitrap_centering_tail": {
+      "kind": "equation",
+      "section": "A",
+      "name": "(101)",
+      "lines": [
+        2828,
+        2828
+      ],
+      "stated_in": null,
+      "proved_in": "lem:discrete_antitrap_from_CT"
+    },
+    "eq:antitrap_second_moment_tail": {
+      "kind": "equation",
+      "section": "A",
+      "name": "(102)",
+      "lines": [
+        2837,
+        2837
+      ],
+      "stated_in": null,
+      "proved_in": "lem:discrete_antitrap_from_CT"
+    },
+    "eq:antitrap_embedding": {
+      "kind": "equation",
+      "section": "A",
+      "name": "(103)",
+      "lines": [
+        2841,
+        2841
+      ],
+      "stated_in": null,
+      "proved_in": "lem:discrete_antitrap_from_CT"
+    },
+    "eq:antitrap_variance_loss": {
+      "kind": "equation",
+      "section": "A",
+      "name": "(106)",
+      "lines": [
+        2869,
+        2869
+      ],
+      "stated_in": null,
+      "proved_in": "lem:discrete_antitrap_from_CT"
+    },
+    "eq:antitrap_brackets": {
+      "kind": "equation",
+      "section": "A",
+      "name": "(107)",
+      "lines": [
+        2882,
+        2882
+      ],
+      "stated_in": null,
+      "proved_in": "lem:discrete_antitrap_from_CT"
+    },
+    "eq:sde_appendix": {
+      "kind": "equation",
+      "section": "D",
+      "name": "(110)",
+      "lines": [
+        3000,
+        3000
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "eq:sde_MPZ": {
+      "kind": "equation",
+      "section": "D",
+      "name": "(111)",
+      "lines": [
+        3053,
+        3053
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "eq:mollification": {
+      "kind": "equation",
+      "section": "D",
+      "name": "(112)",
+      "lines": [
+        3070,
+        3070
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "eq:flow": {
+      "kind": "equation",
+      "section": "D",
+      "name": "(113)",
+      "lines": [
+        3077,
+        3077
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "eq:two_sided_MPZ": {
+      "kind": "equation",
+      "section": "D",
+      "name": "(114)",
+      "lines": [
+        3123,
+        3123
+      ],
+      "stated_in": "thm:MPZ",
+      "proved_in": null
+    },
+    "eq:V_norm": {
+      "kind": "equation",
+      "section": "D",
+      "name": "(115)",
+      "lines": [
+        3145,
+        3145
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "eq:FL_Ber": {
+      "kind": "equation",
+      "section": "D",
+      "name": "(116)",
+      "lines": [
+        3157,
+        3157
+      ],
+      "stated_in": "thm:Ber2021",
+      "proved_in": null
+    },
+    "eq:minor_Ber": {
+      "kind": "equation",
+      "section": "D",
+      "name": "(117)",
+      "lines": [
+        3166,
+        3166
+      ],
+      "stated_in": "thm:Ber2021",
+      "proved_in": null
+    },
+    "eq:exp_erg": {
+      "kind": "equation",
+      "section": "D",
+      "name": "(118)",
+      "lines": [
+        3174,
+        3174
+      ],
+      "stated_in": "thm:Ber2021",
+      "proved_in": null
+    },
+    "eq:ergodic_stopped_Dynkin": {
+      "kind": "equation",
+      "section": "D",
+      "name": "(119)",
+      "lines": [
+        3199,
+        3199
+      ],
+      "stated_in": null,
+      "proved_in": "thm.ergodicity"
+    },
+    "eq:ergodic_semigroup_drift": {
+      "kind": "equation",
+      "section": "D",
+      "name": "(120)",
+      "lines": [
+        3212,
+        3212
+      ],
+      "stated_in": null,
+      "proved_in": "thm.ergodicity"
+    },
+    "inq.ergo.V": {
+      "kind": "equation",
+      "section": "D",
+      "name": "(121)",
+      "lines": [
+        3290,
+        3290
+      ],
+      "stated_in": null,
+      "proved_in": "thm.ergodicity"
+    },
+    "inq.ergo.V2": {
+      "kind": "equation",
+      "section": "D",
+      "name": "(122)",
+      "lines": [
+        3305,
+        3305
+      ],
+      "stated_in": null,
+      "proved_in": "thm.ergodicity"
+    }
+  },
+  "equations": 122,
+  "unresolved": [],
+  "never_cited": [
+    "inq.noise",
+    "inq.Lp",
+    "drift.bound",
+    "eq:r_sum",
+    "eq:small_jumps_bound",
+    "lem:product",
+    "eq:sde_appendix",
+    "eq:mollification",
+    "eq:two_sided_MPZ",
+    "eq:FL_Ber",
+    "eq:minor_Ber",
+    "eq:exp_erg",
+    "eq:ergodic_semigroup_drift"
+  ]
+}
