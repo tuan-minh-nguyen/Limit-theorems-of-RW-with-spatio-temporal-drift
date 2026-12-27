@@ -1,6 +1,7 @@
 module
 
 public import RWSD.Nonlinear.Critical.Moments
+public import Mathlib.Probability.Martingale.OptionalStopping
 public import Mathlib.Probability.Process.Stopping
 
 /-! # Sums over random windows
@@ -15,18 +16,21 @@ sum
 
 which is equal to `G_τ - G_σ` in the example. Since martingale differences are orthogonal, the
 martingale part of the sum has a second moment of the order `δ + 1/n`. The drift part is estimated
-by means of the second moments of `G`. -/
+by means of the second moments of `G`.
+
+The file also contains Doob's maximal inequality for martingales with values in `ℝ^d`, which is used
+for the maximum of the scheme over a time window. -/
 
 public section
 
 open Filter MeasureTheory ProbabilityTheory
-open scoped Topology RealInnerProductSpace
+open scoped NNReal Topology RealInnerProductSpace
 
 namespace RWSD
 
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} {d : ℕ} {P : Measure Ω}
 
-/-! ### Orthogonality of martingale differences -/
+/-! ### Orthogonality of martingale differences and Doob's inequality -/
 
 /-- If `V` is measurable with respect to `m` and `𝔼[W | m] = 0`, then `𝔼⟪V, W⟫ = 0`. -/
 theorem integral_inner_eq_zero_of_condExp [IsProbabilityMeasure P] {m : MeasurableSpace Ω}
@@ -66,6 +70,70 @@ theorem integral_norm_sum_Ico_sq [IsProbabilityMeasure P] (ℱ : Filtration ℕ 
     rw [Finset.sum_Ico_succ_top hN, ← ih]
     simp_rw [Finset.sum_Ico_succ_top hN, norm_add_sq_real]
     rw [integral_add i4 i3, integral_add i1 i2, integral_const_mul, h3, mul_zero, add_zero]
+
+/-- The squares of the norms of the partial sums of martingale differences form a submartingale. -/
+theorem submartingale_norm_sum_Ico_sq [IsProbabilityMeasure P] (ℱ : Filtration ℕ m0)
+    {V : ℕ → Ω → Vec d} {n : ℕ} (hVm : ∀ j, n ≤ j → Measurable[ℱ (j + 1)] (V j))
+    (hV2 : ∀ j, n ≤ j → MemLp (V j) 2 P) (hV0 : ∀ j, n ≤ j → P[V j | ℱ j] =ᵐ[P] 0) :
+    Submartingale (fun l ω ↦ ‖∑ j ∈ Finset.Ico n l, V j ω‖ ^ 2) ℱ P := by
+  have hm : ∀ l, Measurable[ℱ l] fun ω ↦ ∑ j ∈ Finset.Ico n l, V j ω := fun l ↦
+    Finset.measurable_fun_sum _ fun j hj ↦
+      (hVm j (Finset.mem_Ico.1 hj).1).mono (ℱ.mono (Finset.mem_Ico.1 hj).2) le_rfl
+  have hL : ∀ l, MemLp (fun ω ↦ ∑ j ∈ Finset.Ico n l, V j ω) 2 P := fun l ↦
+    memLp_finsetSum _ fun j hj ↦ hV2 j (Finset.mem_Ico.1 hj).1
+  refine submartingale_of_setIntegral_le_succ
+    (fun l ↦ ((measurable_norm.pow_const 2).comp (hm l)).stronglyMeasurable)
+    (fun l ↦ (hL l).integrable_norm_pow two_ne_zero) fun l s hs ↦ ?_
+  rcases lt_or_ge l n with hl | hl
+  · rw [Finset.Ico_eq_empty (by omega), Finset.Ico_eq_empty (by omega)]
+  -- the mixed term vanishes on the event `s` of the past
+  have h1 : ∫ ω in s, ⟪∑ j ∈ Finset.Ico n l, V j ω, V l ω⟫ ∂P = 0 := by
+    have h0 : Measurable[ℱ l] (s.indicator fun ω ↦ ∑ j ∈ Finset.Ico n l, V j ω) :=
+      @Measurable.indicator _ _ _ _ (ℱ l) _ _ (hm l) hs
+    have h2 := integral_inner_eq_zero_of_condExp (ℱ.le l) h0
+      ((hL l).indicator (ℱ.le l _ hs)) (hV2 l hl) (hV0 l hl)
+    rw [← integral_indicator (ℱ.le l _ hs), ← h2]
+    refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
+    by_cases hω : ω ∈ s
+    · simp only [Set.indicator_of_mem hω]
+    · simp only [Set.indicator_of_notMem hω, inner_zero_left]
+  have i1 := ((hL l).integrable_norm_pow two_ne_zero).integrableOn (s := s)
+  have i2 := ((integrable_inner_of_memLp_two (hL l) (hV2 l hl)).const_mul 2).integrableOn (s := s)
+  have i3 := ((hV2 l hl).integrable_norm_pow two_ne_zero).integrableOn (s := s)
+  have i4 : IntegrableOn (fun ω ↦ ‖∑ j ∈ Finset.Ico n l, V j ω‖ ^ 2 +
+      2 * ⟪∑ j ∈ Finset.Ico n l, V j ω, V l ω⟫) s P := i1.add i2
+  simp_rw [Finset.sum_Ico_succ_top hl, norm_add_sq_real]
+  rw [integral_add i4 i3, integral_add i1 i2, integral_const_mul, h1, mul_zero, add_zero]
+  exact le_add_of_nonneg_right (integral_nonneg fun _ ↦ by positivity)
+
+/-- **Doob's maximal inequality** for martingale differences with values in `ℝ^d`:
+`c² P(max_{n ≤ l ≤ N} ‖∑_{n ≤ j < l} V_j‖ ≥ c) ≤ ∑_{n ≤ j < N} 𝔼‖V_j‖²`. -/
+theorem measureReal_max_norm_sum_Ico_le [IsProbabilityMeasure P] (ℱ : Filtration ℕ m0)
+    {V : ℕ → Ω → Vec d} {n : ℕ} (hVm : ∀ j, n ≤ j → Measurable[ℱ (j + 1)] (V j))
+    (hV2 : ∀ j, n ≤ j → MemLp (V j) 2 P) (hV0 : ∀ j, n ≤ j → P[V j | ℱ j] =ᵐ[P] 0) {N : ℕ}
+    (hN : n ≤ N) {c : ℝ} (hc : 0 < c) :
+    P.real {ω | ∃ l ≤ N, c ≤ ‖∑ j ∈ Finset.Ico n l, V j ω‖} ≤
+      (∑ j ∈ Finset.Ico n N, ∫ ω, ‖V j ω‖ ^ 2 ∂P) / c ^ 2 := by
+  have hsub := submartingale_norm_sum_Ico_sq ℱ hVm hV2 hV0
+  set f : ℕ → Ω → ℝ := fun l ω ↦ ‖∑ j ∈ Finset.Ico n l, V j ω‖ ^ 2 with hf
+  have hf0 : 0 ≤ f := fun l ω ↦ sq_nonneg _
+  have h1 := maximal_ineq hsub hf0 (ε := ⟨c ^ 2, sq_nonneg c⟩) N
+  set B : Set Ω := {ω | ((⟨c ^ 2, sq_nonneg c⟩ : ℝ≥0) : ℝ) ≤
+    (Finset.range (N + 1)).sup' Finset.nonempty_range_add_one fun k ↦ f k ω} with hB
+  have h2 : {ω | ∃ l ≤ N, c ≤ ‖∑ j ∈ Finset.Ico n l, V j ω‖} ⊆ B := by
+    rintro ω ⟨l, hl, hcl⟩
+    refine le_trans ?_ (Finset.le_sup' (fun k ↦ f k ω) (Finset.mem_range.2 (Nat.lt_succ_of_le hl)))
+    exact pow_le_pow_left₀ hc.le hcl 2
+  have h3 : ∫ ω in B, f N ω ∂P ≤ ∑ j ∈ Finset.Ico n N, ∫ ω, ‖V j ω‖ ^ 2 ∂P := by
+    rw [← integral_norm_sum_Ico_sq ℱ hVm hV2 hV0 hN]
+    exact setIntegral_le_integral (hsub.integrable N) (ae_of_all _ fun ω ↦ hf0 N ω)
+  have h4 : c ^ 2 * P.real B ≤ ∑ j ∈ Finset.Ico n N, ∫ ω, ‖V j ω‖ ^ 2 ∂P := by
+    have h5 := ENNReal.toReal_mono ENNReal.ofReal_ne_top
+      (h1.trans (ENNReal.ofReal_le_ofReal h3))
+    rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal
+      (Finset.sum_nonneg fun _ _ ↦ integral_nonneg fun _ ↦ sq_nonneg _)] at h5
+  rw [le_div_iff₀ (by positivity), mul_comm]
+  exact (mul_le_mul_of_nonneg_left (measureReal_mono h2) (sq_nonneg c)).trans h4
 
 namespace DiffusionScheme
 
