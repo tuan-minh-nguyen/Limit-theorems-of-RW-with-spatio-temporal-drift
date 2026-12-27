@@ -4,7 +4,7 @@ Source: [paper/main.tex](../paper/main.tex), [Theorem 1.1](../paper/main.tex#L20
 
 ## The walk and the assumptions
 
-`Ω` is a measurable space with a measure `μ`, and `X : ℕ → Ω → Vec d` is the sequence of the increments. `X 0` does not occur in the assumptions or in the theorems. The definitions are in [Model.lean](../RWSD/Model.lean):
+`Ω` is a measurable space with a measure `μ`, and `X : ℕ → Ω → Vec d` is the sequence of the increments $X_1,X_2,\dots$ The theorems assume that `X 0` is measurable as well; it does not occur in any other way. The definitions are in [Model.lean](../RWSD/Model.lean):
 
 ```lean
 def walk (X : ℕ → Ω → Vec d) (n : ℕ) (ω : Ω) : Vec d :=
@@ -99,7 +99,7 @@ theorem ae_tendsto_infDist_sphere_below_critical [NeZero d] (hα : 0 < α) (hα�
         (Metric.sphere (0 : Vec d) (((1 - β) / (1 - α)) ^ (-(1 / (1 - α)))))) atTop (𝓝 0)
 ```
 
-`TendstoInDistribution Y atTop id (fun _ ↦ μ) γ` means that the random vectors `Y n` converge in distribution to the law `γ`, and `multivariateGaussian 0 Ξ` is $\mathcal N(0,\Xi)$. The stochastic differential equation in part (b) is described in [SDE/Basic.lean](../RWSD/SDE/Basic.lean):
+`TendstoInDistribution Y atTop id (fun _ ↦ μ) γ` means that the random vectors `Y n` converge in distribution to the law `γ`, and `multivariateGaussian 0 Ξ` is $\mathcal N(0,\Xi)$ for a positive semidefinite matrix $\Xi$. All matrices for which it is used below are positive semidefinite. The stochastic differential equation in part (b) is described in [SDE/Basic.lean](../RWSD/SDE/Basic.lean):
 
 ```lean
 structure IsBrownianMotion (P : Measure Ω) (ℱ : Filtration ℝ≥0 mΩ) (B : ℝ≥0 → Ω → Vec d) :
@@ -212,7 +212,7 @@ structure IsComplexGaussian (γ : Measure (EuclideanSpace ℂ ιc)) (C P : Matri
 
 ## Theorem 1.3
 
-The subspaces $E_s$, $E_c$, $E_u$ are `spectralSubspace A (Iio (1/2))`, `spectralSubspace A {1/2}` and `spectralSubspace A (Ioi (1/2))`. The definitions are in [SpectralSubspace.lean](../RWSD/Linear/SpectralSubspace.lean) and [Normalization.lean](../RWSD/Linear/Normalization.lean).
+The subspaces $E_s$, $E_c$, $E_u$ are `spectralSubspace A (Iio (1/2))`, `spectralSubspace A {1/2}` and `spectralSubspace A (Ioi (1/2))`. The definitions are in [SpectralSubspace.lean](../RWSD/Linear/SpectralSubspace.lean), [Normalization.lean](../RWSD/Linear/Normalization.lean) and [Linear/Defs.lean](../RWSD/Linear/Defs.lean).
 
 ```lean
 noncomputable def complexGenEigenspace (A : Matrix (Fin d) (Fin d) ℝ) (z : ℂ) :
@@ -362,13 +362,13 @@ theorem exists_tendstoInDistribution_spectral_complex (hm : MomentAssumption μ 
 | The formula for $\mathrm{vec}(\Xi)$ after [Theorem 1.2](../paper/main.tex#L242) | [`vec_lyapunov_solution`](../StatementCheck/Theorems.lean) |
 | [Theorem 1.3](../paper/main.tex#L291) | [`theorem_1_3`](../StatementCheck/Theorems.lean), and [`theorem_1_3_real`](../StatementCheck/Theorems.lean) for real $D_n$ |
 
-[Definitions.lean](../StatementCheck/Definitions.lean) shows that the definitions of the library have the intended meaning: $\lambda_{\min}(A)$ and $\lambda_{\max}(A)$ are the smallest and the largest real part of an eigenvalue ([`isLeast_lambdaMin`](../StatementCheck/Definitions.lean), [`isGreatest_lambdaMax`](../StatementCheck/Definitions.lean)), $\Sigma^{1/2}$ is the only positive semidefinite square root ([`sqrtMatrix_eq`](../StatementCheck/Definitions.lean)), the space $E(\lambda)$ is the kernel of the real matrix $((A-\lambda)(A-\bar\lambda))^d$ ([`genEigenspace_eq_ker`](../StatementCheck/Definitions.lean), [`spectralSubspace_eq`](../StatementCheck/Definitions.lean)), and the projections $P_s$, $P_c$, $P_u$ exist and are unique ([`existsUnique_isSpectralProjections`](../StatementCheck/Definitions.lean)). The Skorokhod space, which is not available in Mathlib, is defined in [SkorokhodSpace.lean](../RWSD/Probability/SkorokhodSpace.lean). The restatements of Lemmas 2.4 and 2.7 describe its points and its open sets instead, and [`exists_homeomorph_skorokhodSpace`](../StatementCheck/Definitions.lean) shows that every space with this description is homeomorphic to the one in the library.
+[Definitions.lean](../StatementCheck/Definitions.lean) shows that the definitions of the library have the intended meaning: $\lambda_{\min}(A)$ and $\lambda_{\max}(A)$ are the smallest and the largest real part of an eigenvalue ([`isLeast_lambdaMin`](../StatementCheck/Definitions.lean), [`isGreatest_lambdaMax`](../StatementCheck/Definitions.lean)), $\Sigma^{1/2}$ is the only positive semidefinite square root ([`sqrtMatrix_eq`](../StatementCheck/Definitions.lean)), the space $E(\lambda)$ is the kernel of the real matrix $((A-\lambda)(A-\bar\lambda))^d$ ([`genEigenspace_eq_ker`](../StatementCheck/Definitions.lean), [`spectralSubspace_eq`](../StatementCheck/Definitions.lean)), and the projections $P_s$, $P_c$, $P_u$ exist and are unique ([`existsUnique_isSpectralProjections`](../StatementCheck/Definitions.lean)). The Skorokhod space, which is not available in Mathlib, is defined in [SkorokhodSpace.lean](../RWSD/Probability/SkorokhodSpace.lean). The restatements of Lemmas 2.4 and 2.7 describe its points and its open sets instead. The space of the library has this description ([`skorokhodSpace_conditions`](../StatementCheck/Definitions.lean)), and every other space with this description is homeomorphic to it ([`exists_homeomorph_skorokhodSpace`](../StatementCheck/Definitions.lean)).
 
 ## Comparison with the manuscript
 
 ### Premises
 
-Every variable, hypothesis and instance argument of the Lean theorems belongs to one of the following classes. *Standing* means a standing assumption of Section 1.1 of the manuscript, *stated* means a premise that is stated in the theorem, *typing* means a declaration of the objects without mathematical content, and *reading* means that a passage of the manuscript is made precise. No argument is left over.
+The table contains every variable, hypothesis and instance argument of the theorems of the library that are quoted above. *Standing* means a standing assumption of Section 1.1 of the manuscript, *stated* means a premise that is stated in the theorem or in the text that introduces it, *typing* means a declaration of the objects without mathematical content, and *reading* means that a passage of the manuscript is made precise. The restatements in the previous section have further variables for the objects of the manuscript, such as $S_n$, $\mathcal F_n$ and $\lambda_{\min}(A)$, and for each of them a hypothesis that contains its definition.
 
 | Argument in Lean | Class | Manuscript |
 | --- | --- | --- |
@@ -378,12 +378,13 @@ Every variable, hypothesis and instance argument of the Lean theorems belongs to
 | `hm : MomentAssumption μ X` | standing | [Assumption 1](../paper/main.tex#L191) |
 | `α`, `β`, `Sig`, `h : NonlinearAssumption …` | stated | [Assumption 2](../paper/main.tex#L201), in Theorem 1.1 |
 | `A`, `Sig`, `h : LinearAssumption …` | stated | [Assumption 3](../paper/main.tex#L233), in Theorems 1.2 and 1.3 |
-| `hα`, `hα1`, `hαβ`, `hβ`, `hcrit` | stated | the ranges of $\alpha$ and $\beta$ in Theorem 1.1 |
+| `hα`, `hα1`, `hαβ`, `hβ`, `hcrit` | stated | the ranges of $\alpha$ and $\beta$ in Assumption 2 and Theorem 1.1 |
 | `hA` | stated | $\lambda_{\max}(A)\lt\frac12$ or $\lambda_{\min}(A)\gt\frac12$ in Theorem 1.2 |
 | `[NeZero d]` in Theorem 1.1(b) and (c) | typing | $d\ge1$; part (c) is false for $d=0$ |
 | `lam`, `hlam`, `Q`, `hQ`, `hJ` in Theorem 1.2(c) | stated | the Jordan form of $A$ |
 | `Ps`, `Pc`, `Pu`, `hP` in Theorem 1.3 | stated | the projections on $E_s$, $E_c$ and $E_u$ |
 | `ιs`, `ιc`, `ιu`, `bs`, `bc`, `bu` | stated | the fixed orthonormal bases of the subspaces and their index sets |
+| `[Fintype ιs]`, `[DecidableEq ιs]`, and the same for `ιc` and `ιu` | typing | the index sets are finite |
 | `R`, `m`, `lam`, `Q`, `Q'`, `hJ` in Theorem 1.3 | stated | the Jordan decomposition $A_c=QJ_cQ^{-1}$, with $Q'=Q^{-1}$ |
 | `D`, `hD` in the versions for complex $D_n$ | stated | the definition of $D_n$ |
 | `D`, `hD` in the versions for real $D_n$ | reading | the definition of $D_n$, and that $D_n$ is a real matrix |
@@ -393,7 +394,7 @@ Every variable, hypothesis and instance argument of the Lean theorems belongs to
 
 In the following places the text of the manuscript leaves a choice, or Lean needs a more precise formulation.
 
-* **The matrices $D_n$** are real only if the columns of $Q$ are compatible with the complex conjugation, which the manuscript assumes tacitly when it writes $\mathcal N(0,Q\mathcal VQ^\ast)$ for a law on $\mathbb R^d$. For an arbitrary $Q$ the vector $D_n^{-1}n^{-A}S_n$ is complex. Lean covers both cases. In the general case the limit is a centred Gaussian vector $Z$ with values in $\mathbb C^d$ and with $\mathbb E[ZZ^\ast]=Q\mathcal VQ^\ast$. This does not determine its law, and Lean gives the matrix $\mathbb E[ZZ^\top]$ as well. The same applies to Theorem 1.3.
+* **The matrices $D_n$** are real only if the columns of $Q$ are compatible with the complex conjugation, which the manuscript assumes tacitly when it writes $\mathcal N(0,Q\mathcal VQ^\ast)$ for a law on $\mathbb R^d$. For an arbitrary $Q$ the vector $D_n^{-1}n^{-A}S_n$ is complex. Lean covers both cases. In the general case the limit is a centred Gaussian vector $Z$ with values in $\mathbb C^d$ and with $\mathbb E[ZZ^\ast]=Q\mathcal VQ^\ast$. This matrix alone does not determine the law of $Z$. Lean gives the matrix $\mathbb E[ZZ^\top]$ as well, and the two matrices together determine the law. The same applies to Theorem 1.3.
 * **The matrix $Q^\ast$** is the conjugate transpose of $Q$. The manuscript introduces it as the complex conjugate, but the products in Theorems 1.2(c) and 1.3 are covariance matrices only for the conjugate transpose.
 * **Stationary distributions.** A probability measure $\pi$ is a stationary distribution of the equation (1) if there is a weak solution whose law at every time is $\pi$. The probability space, the filtration and the Brownian motion are part of the solution, and the filtration is not required to be complete or right-continuous. This is equivalent to the invariance of $\pi$ under the semigroup in Lemma 2.2 ([`IsLimitSemigroup.isStationaryDistribution_iff`](../RWSD/SDE/Ergodicity.lean)). The uniqueness in Theorem 1.1(b) is that among all such measures.
 * **Non-degenerate** in Theorem 1.2(b) means that $\langle v,W\rangle$ has a positive variance for every vector $v\ne0$, that is, the covariance matrix of $W$ is positive definite.
@@ -402,11 +403,11 @@ In the following places the text of the manuscript leaves a choice, or Lean need
 
 ### Conventions
 
-* **Expectations.** The moments in Assumption 1 and the expectations $\mathbb E\lVert\mathcal E_n\rVert$ in Assumption 3 are integrals with values in $[0,\infty]$, which exist without any integrability assumption. Mathlib assigns the value $0$ to the usual integral and to the usual conditional expectation of a random variable that is not integrable. This does not occur here, since the increments have moments of order $p\gt2$ by Assumption 1.
+* **Expectations.** The moments in Assumption 1 and the expectations $\mathbb E\lVert\mathcal E_n\rVert$ in Assumption 3 are integrals with values in $[0,\infty]$, which exist without any integrability assumption. Mathlib assigns the value $0$ to the usual integral and to the usual conditional expectation of a random variable that is not integrable. This does not occur here, since the increments have moments of order $p\gt2$ by Assumption 1. In the results without a walk the integrability follows from (56) in Lemma 3.2 and from (96) in Proposition A.2; it is a hypothesis in Proposition B.1 and Corollary B.2; the conditional expectation in Proposition C.1 has values in $[0,\infty]$; and Theorem D.3 contains the statement that $V$ is integrable with respect to $\pi$.
 * **Conditional covariances** are stated for the entries $X_{n+1,i}X_{n+1,j}$ of the matrix, and all identities for conditional expectations hold almost surely.
 * **Norms.** The norm of a vector is the Euclidean norm and the norm of a matrix is the operator norm. Since all norms on a space of matrices are equivalent, the choice does not matter.
-* **Small values of $n$.** Lean defines $1/0=0$, $\log0=0$ and $B^{-1}=0$ if the matrix $B$ is not invertible. This concerns the terms $S_n/\sqrt n$ and $n^{-A}S_n$ for $n=0$ and $D_n^{-1}$ for $n\le1$, and it does not change the limits. The assumptions are imposed for $n\ge1$, as in the manuscript. The variable `X 0` does not occur in the manuscript, and in Lean it is only assumed to be measurable.
-* **Powers.** The powers $\lVert s\rVert^{\alpha-1}$ occur only for $s\ne0$, and $H(0)=0$ is a part of the definition of $H$.
+* **Small values of $n$.** Lean defines $1/0=0$, $\log0=0$ and $B^{-1}=0$ if the matrix $B$ is not invertible. This concerns the terms $S_n/\sqrt n$, $n^{-\gamma}S_n$ and $n^{-A}S_n$ for $n=0$ and the matrices $D_n=0$ and $D_n^{-1}$ for $n\le1$, and it does not change the limits. In the lemmas it concerns $\Lambda_n^{-1/2}$ for small $n$ in Corollary B.2; the matrices $\Phi(k)$ are invertible by Lemma 3.1. The assumptions are imposed for $n\ge1$, as in the manuscript.
+* **Powers.** The restatements define $H(s)=\lVert s\rVert^{\alpha-1}s$ for $s\ne0$ and $H(0)=0$, as in the manuscript. The definition `driftField` uses the first formula also for $s=0$, where it gives $0$.
 * **Indices.** The coordinates are counted from zero, so that $d-i$ and $m_r-i$ in the manuscript are `coIndex i` in Lean, and the sign $(-1)^{i+j}$ does not change.
 * **Convergence in distribution** is the weak convergence of the laws, `TendstoInDistribution` in Mathlib.
 
@@ -417,7 +418,7 @@ The table refers to [Lemmas.lean](../StatementCheck/Lemmas.lean). The correspond
 | Manuscript | Lean | Differences |
 | --- | --- | --- |
 | [Lemma 2.1](../paper/main.tex#L382) | [`lemma_2_1`](../StatementCheck/Lemmas.lean) | none |
-| [Lemma 2.2](../paper/main.tex#L649) | [`lemma_2_2`](../StatementCheck/Lemmas.lean) | The estimate is stated with any bound $K\ge\lvert f\rvert$ instead of $\lVert f\rVert_\infty$. The filtrations need not be complete or right-continuous. |
+| [Lemma 2.2](../paper/main.tex#L649) | [`lemma_2_2`](../StatementCheck/Lemmas.lean) | The semigroup is described by $P_0=\mathrm{id}$, $P_{s+t}=P_sP_t$, the law of the solution that starts at $x$, and the Markov property. The estimate is stated with any bound $K\ge\lvert f\rvert$ instead of $\lVert f\rVert_\infty$. The filtrations need not be complete or right-continuous. |
 | [Lemma 2.3](../paper/main.tex#L702) | [`lemma_2_3`](../StatementCheck/Lemmas.lean) | none |
 | [Lemma 2.4](../paper/main.tex#L779) | [`lemma_2_4`](../StatementCheck/Lemmas.lean) | none. The two conditions of Aldous' criterion, which the manuscript verifies in the proof, are [`lemma_2_4_conditions`](../StatementCheck/Lemmas.lean). |
 | [Lemma 2.5](../paper/main.tex#L1022) | [`lemma_2_5`](../StatementCheck/Lemmas.lean) | The supremum is over $0\lt t\le T$, since there is no jump at the time $0$. |
@@ -425,23 +426,36 @@ The table refers to [Lemmas.lean](../StatementCheck/Lemmas.lean). The correspond
 | [Lemma 2.7](../paper/main.tex#L1420) | [`lemma_2_7`](../StatementCheck/Lemmas.lean) | The limit is any weak solution with the initial law $\nu$. Its law is unique by Lemma 2.2. |
 | [Lemma 2.8](../paper/main.tex#L1669) | [`lemma_2_8`](../StatementCheck/Lemmas.lean) | none |
 | [Lemma 2.9](../paper/main.tex#L1722), [Lemma 2.10](../paper/main.tex#L1873), [Lemma 2.11](../paper/main.tex#L1918) | [`lemma_2_9`](../StatementCheck/Lemmas.lean), [`lemma_2_10`](../StatementCheck/Lemmas.lean), [`lemma_2_11`](../StatementCheck/Lemmas.lean) | none. The case $m=0$ is included. |
-| [Lemma 2.12](../paper/main.tex#L2059) | [`lemma_2_12`](../StatementCheck/Lemmas.lean) | The statement holds almost surely on the event $\lbrace\sigma_{m,\varepsilon}=\infty\rbrace$. The words "almost surely" are missing in the manuscript. |
-| [Proposition 2.13](../paper/main.tex#L2159) | [`proposition_2_13`](../StatementCheck/Lemmas.lean) | none |
+| [Lemma 2.12](../paper/main.tex#L2059) | [`lemma_2_12`](../StatementCheck/Lemmas.lean) | The statement holds almost surely on the event $\lbrace\sigma_{m,\varepsilon}=\infty\rbrace$. The words "almost surely" are missing in the manuscript. The case $m=0$ is included. |
+| [Proposition 2.13](../paper/main.tex#L2159) | [`proposition_2_13`](../StatementCheck/Lemmas.lean) | none, apart from $d\ge1$ |
 | [Lemma 3.1](../paper/main.tex#L2272) | [`lemma_3_1`](../StatementCheck/Lemmas.lean) | The invertibility of $\Phi(n)$, which the manuscript shows in the proof, is a part of the statement. |
 | [Lemma 3.2](../paper/main.tex#L2360) | [`lemma_3_2`](../StatementCheck/Lemmas.lean) | The filtration and the martingale differences are arbitrary, not only those of the walk. |
 | [Proposition A.2](../paper/main.tex#L2761) | [`proposition_A_2`](../StatementCheck/Lemmas.lean) | none |
 | [Proposition B.1](../paper/main.tex#L2937) | [`proposition_B_1`](../StatementCheck/Lemmas.lean) | The random vectors $X_{n,i}$ are square integrable. The manuscript does not mention this, but it is a hypothesis of the theorem of Hall and Heyde that it applies. |
 | [Corollary B.2](../paper/main.tex#L2964) | [`corollary_B_2`](../StatementCheck/Lemmas.lean) | none |
 | [Proposition C.1](../paper/main.tex#L2984) | [`proposition_C_1`](../StatementCheck/Lemmas.lean) | No integrability is assumed. The conditional expectation is that of a random variable with values in $[0,\infty]$, and the inequality is written without a difference. |
-| [Theorem D.3](../paper/main.tex#L3149) | [`theorem_D_3`](../StatementCheck/Lemmas.lean) | The constant $d$ is called `K`, the constant $\gamma$ in the conclusion is called `q`, and the weighted norm on the right side is replaced by any bound `L`. |
+| [Theorem D.3](../paper/main.tex#L3149) | [`theorem_D_3`](../StatementCheck/Lemmas.lean) | The constant $d$ is called `K`, the constant $\gamma$ in the conclusion is called `q`, and the weighted norm on the right side is replaced by any bound `L`. The statement contains that $V$ is integrable with respect to $\pi$. |
 
-The dimension is at least one in Lemmas 2.2 and 2.7 and in Proposition 2.13. Propositions A.1 and D.4 and Theorems D.1 and D.2, which the manuscript takes from the literature, are not formalised as stated; see [PROOF.md](PROOF.md#results-that-the-manuscript-cites).
+The dimension is at least one in Lemmas 2.2 and 2.7 and in Proposition 2.13. The manuscript does not say this, but Theorem 1.1(c) is false for $d=0$. Proposition A.1 and Theorems D.1 and D.2, which the manuscript takes from the literature, are not formalised. Proposition D.4, which the manuscript proves for a general equation, is proved only for the equation (1), as a part of Lemma 2.2. See [PROOF.md](PROOF.md#results-that-the-manuscript-cites).
 
 ### The hypotheses can be satisfied
 
 [Examples.lean](../StatementCheck/Examples.lean) contains walks that satisfy the assumptions.
 
-* Let $d\ge1$, $0\lt\alpha\lt1$ and $\beta\ge\alpha$. There is a walk that satisfies Assumptions 1 and 2 for the matrix $\Sigma=\frac{L^2}dI_d$ with $dL^\alpha=L$ ([`exists_nonlinearAssumption`](../StatementCheck/Examples.lean)). This covers the parameters of all three parts of Theorem 1.1.
-* Let $A$ be a matrix with $0\lt\lambda_{\min}(A)\le\lambda_{\max}(A)\lt1$, and let $\Sigma$ be a positive definite matrix. There is a walk that satisfies Assumptions 1 and 3 ([`exists_linearAssumption`](../StatementCheck/Examples.lean)). This covers Theorems 1.2 and 1.3. For the critical case of Theorem 1.2(c) we can take $A=\frac12I_d+N$ and $Q=I_d$ ([`exists_linearAssumption_jordanBlock`](../StatementCheck/Examples.lean)).
+* Let $d\ge1$ and $0\lt\alpha\le\beta$, and let $L$ be a positive number with $dL^\alpha\le L$. There is a walk that satisfies Assumptions 1 and 2 for the matrix $\Sigma=\frac{L^2}dI_d$ ([`exists_nonlinearAssumption`](../StatementCheck/Examples.lean)). If $\alpha\lt1$, then every $L\ge d^{1/(1-\alpha)}$ is admissible ([`mul_rpow_le_of_le`](../StatementCheck/Examples.lean)). This covers the parameters of all three parts of Theorem 1.1.
+* Let $A$ be a matrix with $0\lt\lambda_{\min}(A)\le\lambda_{\max}(A)\lt1$, and let $\Sigma$ be a positive definite matrix. There is a walk that satisfies Assumptions 1 and 3 ([`exists_linearAssumption`](../StatementCheck/Examples.lean)). This covers Theorem 1.2(a) and (b).
+* For Theorem 1.2(c) we can take $A=\frac12I_d+N$ and $Q=I_d$ ([`exists_linearAssumption_jordanBlock`](../StatementCheck/Examples.lean)).
+* For Theorem 1.3 the projections $P_s$, $P_c$ and $P_u$ exist for every matrix $A$ ([`existsUnique_isSpectralProjections`](../StatementCheck/Definitions.lean)). The Jordan decomposition of $A_c$ is a hypothesis; the theorem of linear algebra that it always exists is not proved here. An example with eigenvalues that are not real is the matrix $A$ with the rows $(\frac12,-1)$ and $(1,\frac12)$. It has the eigenvalues $\frac12\pm\mathrm i$, the matrix $Q$ is complex, and the matrices $D_n$ are real ([`exists_linearAssumption_rotation`](../StatementCheck/Examples.lean)).
 
-Assumption 2 cannot be satisfied for every positive definite matrix $\Sigma$. Since the conditional second moment of $X_{n+1}$ is $\mathrm{tr}(\Sigma)$ for every $n\ge1$, the drift cannot be larger, and $\lVert S_n\rVert^{2\alpha}\le n^{2\beta}\mathrm{tr}(\Sigma)$ almost surely. For $n=2$ it follows that $\mathrm{tr}(\Sigma)^{1-\alpha}\ge4^{-\beta}$ ([`rpow_neg_le_trace_rpow`](../StatementCheck/Examples.lean)). For smaller matrices there is no walk that satisfies Assumptions 1 and 2, and Theorem 1.1 is an empty statement.
+Assumption 2 cannot be satisfied for every positive definite matrix $\Sigma$. The square of the norm of the conditional mean of $X_{n+1}$ is at most its conditional second moment $\mathrm{tr}(\Sigma)$. Hence $\lVert S_n\rVert^{2\alpha}\le n^{2\beta}\mathrm{tr}(\Sigma)$ almost surely for $n\ge1$. Since $\mathbb E\lVert S_2\rVert^2\ge\mathrm{tr}(\Sigma)$, we obtain $\mathrm{tr}(\Sigma)^{1-\alpha}\ge4^{-\beta}$ for $n=2$ ([`rpow_neg_le_trace_rpow`](../StatementCheck/Examples.lean)). If this inequality does not hold, then no walk satisfies Assumptions 1 and 2, and Theorem 1.1, Lemmas 2.1 and 2.3–2.12 and Proposition 2.13 are empty statements. The inequality is necessary, but not sufficient.
+
+### How the comparison was made
+
+The comparison is a reading of the two texts and not a machine check. It was made on 26 and 27 December 2026 by AI agents, all of them instances of Claude.
+
+The agent that wrote the Lean code also wrote this document. Two other agents had not seen this work and were asked to refute the correspondence, one of them for Theorems 1.1–1.3 and the other one for the lemmas. Each of them wrote the statements of the manuscript in Lean from the LaTeX source alone, and opened the Lean files of this repository only afterwards. They classified every argument of the restatements, and they proved in Lean that their own versions follow from the restatements in `StatementCheck/`. (These files are not a part of the repository.)
+
+* In the first round they found no statement that contradicts the manuscript, but several differences. For matrices $D_n$ that are not real the restatements of Theorems 1.2(c) and 1.3 did not determine the law of the limit. Lemma 2.4 was stated with the two conditions of Aldous' criterion, and Lemma 2.7 with finite-dimensional distributions. Proposition C.1 had a hypothesis on the integrability. The formula for $\mathrm{vec}(\Xi)$, the Markov property in Lemma 2.2 and the invertibility of $\Phi(n)$ were missing. These points were corrected.
+* In the second round they examined the changed statements and found no further difference. The remarks on the manuscript in the sections "Readings" and "The hypotheses can be satisfied" are in part due to them.
+
+The restatements have not changed since the second round. The file [statements.json](statements.json) records the compared passages of the manuscript, the text of the restatements, a code for the meaning that Lean gives to them, and the versions of Lean and Mathlib. The workflow "Statement check" fails if one of these is different in the current files.

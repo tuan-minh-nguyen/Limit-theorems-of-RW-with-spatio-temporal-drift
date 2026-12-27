@@ -1,6 +1,6 @@
 # The proofs of the manuscript in Lean
 
-The Lean proofs of Theorems 1.1, 1.2 and 1.3 follow the arguments of [paper/main.tex](../paper/main.tex). The tables below list, for the steps of these arguments, the Lean declarations that contain them. The numbers (1)–(122) are the equation numbers in [paper/main.pdf](../paper/main.pdf). The names are relative to the namespace `RWSD`. The places where the Lean proof takes another way are collected in [Differences from the manuscript](#differences-from-the-manuscript).
+The Lean proofs of Theorems 1.1, 1.2 and 1.3 follow the arguments of [paper/main.tex](../paper/main.tex). The tables below list, for the steps of these arguments, the Lean declarations that contain them. The numbers (1)–(122) are the equation numbers in [paper/main.pdf](../paper/main.pdf). The names are relative to the namespace `RWSD`. The section [Differences from the manuscript](#differences-from-the-manuscript) describes the places where the Lean proof takes another way, and the proofs of the results that the manuscript cites.
 
 `scripts/check_declarations.py` checks that each declaration exists in the linked file. That it corresponds to the step in the first column is a reading of the two texts, not a machine check.
 
@@ -21,7 +21,8 @@ The Lean proofs of Theorems 1.1, 1.2 and 1.3 follow the arguments of [paper/main
 | Manuscript | Lean |
 | --- | --- |
 | The central limit theorem for real martingale difference arrays, Corollary 3.1 of Hall and Heyde | [`ScalarCLT.MartDiffArray.mart_clt`](../RWSD/Probability/ScalarCLT.lean) |
-| [Proposition B.1](../paper/main.tex#L2937), by the Cramér–Wold theorem | [`tendstoInDistribution_sum_martingaleDiff`](../RWSD/Probability/MultivariateCLT.lean) |
+| The Cramér–Wold theorem | [`tendstoInDistribution_of_forall_inner`](../RWSD/Probability/MultivariateCLT.lean) |
+| [Proposition B.1](../paper/main.tex#L2937) | [`tendstoInDistribution_sum_martingaleDiff`](../RWSD/Probability/MultivariateCLT.lean) |
 | [Corollary B.2](../paper/main.tex#L2964), with $X_{n,k}=\Lambda_n^{-1/2}\Delta_k$ | [`IsMartingaleDiff.tendstoInDistribution_mulVec_sum`](../RWSD/Probability/NormalizedCLT.lean) |
 
 ## Appendix C · The Robbins–Siegmund theorem
@@ -36,10 +37,10 @@ The Lean proofs of Theorems 1.1, 1.2 and 1.3 follow the arguments of [paper/main
 
 | Manuscript | Lean |
 | --- | --- |
-| $\mathbb E[\lVert S_{n+1}\rVert^2\mid\mathcal F_n]$, (4) and (42) | [`NonlinearAssumption.condExp_norm_walk_sq`](../RWSD/Nonlinear/Basic.lean) |
+| $\mathbb E[\lVert S_{n+1}\rVert^2\mid\mathcal F_n]$ | [`NonlinearAssumption.condExp_norm_walk_sq`](../RWSD/Nonlinear/Basic.lean) |
 | (5) and (43), Young's inequality | [`young_drift`](../RWSD/Nonlinear/Growth.lean) |
 | (6), Taylor expansion of $n^\theta/(n+1)^\theta$ | [`div_rpow_le`](../RWSD/Nonlinear/Growth.lean) |
-| Application of Proposition C.1 to $Z_n=\lVert S_n\rVert^2/n^\theta$ | [`NonlinearAssumption.ae_norm_walk_sq_le`](../RWSD/Nonlinear/Growth.lean) |
+| (4) and (42), and the application of Proposition C.1 to $Z_n=\lVert S_n\rVert^2/n^\theta$ | [`NonlinearAssumption.ae_norm_walk_sq_le`](../RWSD/Nonlinear/Growth.lean) |
 | **Lemma 2.1**, $\theta=1+2\varepsilon$ | [`NonlinearAssumption.ae_norm_walk_le_above`](../RWSD/Nonlinear/Growth.lean) |
 | **Lemma 2.8**, $\theta=2\gamma+2\varepsilon$ | [`NonlinearAssumption.ae_norm_walk_le_below`](../RWSD/Nonlinear/Growth.lean) |
 
@@ -68,13 +69,21 @@ The Lean proofs of Theorems 1.1, 1.2 and 1.3 follow the arguments of [paper/main
 | Manuscript | Lean |
 | --- | --- |
 | The equation (1), weak solutions and stationary distributions | [`IsBrownianMotion`](../RWSD/SDE/Basic.lean), [`IsWeakSolution`](../RWSD/SDE/Basic.lean), [`IsStationaryDistribution`](../RWSD/SDE/Basic.lean), [`limitDrift`](../RWSD/SDE/Basic.lean) |
-| The Lyapunov function $\lVert x\rVert^2$, with (13) | [`exists_norm_add_smul_limitDrift_sq_le`](../RWSD/SDE/EulerMoments.lean), [`IsLimitSemigroup.exists_lintegral_norm_sq_le`](../RWSD/SDE/SemigroupLimit.lean) |
 | Existence for every initial law | [`hasWeakSolution_limitDrift`](../RWSD/Nonlinear/LimitEquation.lean) |
 | Uniqueness in law | [`IsWeakSolution.tendsto_integral_eulerKernel`](../RWSD/SDE/EulerConvergence.lean), [`IsWeakSolution.map_eq_of_limitDrift`](../RWSD/Nonlinear/LimitEquation.lean) |
 | The semigroup $(P_t)$ and the Markov property | [`exists_isLimitSemigroup`](../RWSD/SDE/Semigroup.lean), [`IsLimitSemigroup.add_eq_comp`](../RWSD/SDE/Semigroup.lean), [`IsLimitSemigroup.map_eq_of_map_zero_eq_dirac`](../RWSD/SDE/Semigroup.lean), [`IsLimitSemigroup.condExp_eq`](../RWSD/SDE/Semigroup.lean) |
-| The minorisation condition on $\lbrace\lVert x\rVert^2\le R\rbrace$ | [`exists_eulerKernel_small`](../RWSD/SDE/EulerSmallSet.lean), [`IsLimitSemigroup.exists_small`](../RWSD/SDE/SemigroupLimit.lean) |
-| [Theorem D.3](../paper/main.tex#L3149) | [`exists_invariant_of_drift_of_small`](../RWSD/SDE/Harris.lean), [`exists_invariant_of_drift_of_minorisation`](../RWSD/SDE/Harris.lean) |
-| (12) | [`IsLimitSemigroup.exists_invariant`](../RWSD/SDE/Ergodicity.lean) |
+| (13), and $\mathcal LV\le-c_0V+d_0$ for $V(x)=\lVert x\rVert^2$ | [`rpow_add_one_le_mul_sq_add`](../RWSD/SDE/Dynkin.lean), [`two_mul_inner_limitDrift_add_trace_le`](../RWSD/SDE/Dynkin.lean) |
+
+The rest of the proof is that of [Proposition D.4](../paper/main.tex#L3182) for the equation (1), with $\delta=1$.
+
+| Manuscript | Lean |
+| --- | --- |
+| Dynkin's formula in (119) | [`IsWeakSolution.exp_mul_integral_norm_sq`](../RWSD/SDE/Dynkin.lean) |
+| (120), the geometric drift condition | [`IsWeakSolution.integral_norm_sq_le`](../RWSD/SDE/Dynkin.lean), [`IsLimitSemigroup.lintegral_norm_sq_le`](../RWSD/SDE/Ergodicity.lean) |
+| The minorisation condition on $\lbrace\lVert x\rVert^2\le R\rbrace$ | [`exists_eulerKernel_minorisation`](../RWSD/SDE/EulerMinorisation.lean), [`IsLimitSemigroup.exists_minorisation`](../RWSD/SDE/SemigroupLimit.lean) |
+| [Theorem D.3](../paper/main.tex#L3149), and (121) | [`exists_invariant_of_drift_of_minorisation`](../RWSD/SDE/Harris.lean), [`IsLimitSemigroup.exists_invariant_one`](../RWSD/SDE/Ergodicity.lean) |
+| $\pi P_r=\pi$, because $\pi P_r$ is invariant under $P_1$ | [`IsLimitSemigroup.invariant_of_forall_eq`](../RWSD/SDE/Ergodicity.lean) |
+| (122) and (12), with $t=n+r$ | [`IsLimitSemigroup.exists_invariant`](../RWSD/SDE/Ergodicity.lean) |
 | **Lemma 2.2** | [`hasWeakSolution_limitDrift`](../RWSD/Nonlinear/LimitEquation.lean), [`IsWeakSolution.map_eq_of_limitDrift`](../RWSD/Nonlinear/LimitEquation.lean), [`exists_semigroup_limitDrift`](../RWSD/Nonlinear/LimitEquation.lean) |
 
 ## Lemma 2.3
@@ -98,17 +107,17 @@ The estimates of Lemmas 2.4–2.7 are proved for a class of recursions [`Diffusi
 | Manuscript | Lean |
 | --- | --- |
 | $t_n$ and $m(n,t)$ | [`clock`](../RWSD/Nonlinear/Critical/Scheme.lean), [`lastIndex`](../RWSD/Nonlinear/Critical/Clock.lean) |
-| (14) | [`NonlinearAssumption.condExp_norm_noise_sq`](../RWSD/Nonlinear/Basic.lean) |
-| The iterated recursion | [`DiffusionScheme.eq_add_sum_driftStep_add_sum_noiseStep`](../RWSD/Nonlinear/Critical/Aldous.lean) |
+| (14) | [`DiffusionScheme.exists_setIntegral_noise_sq_le`](../RWSD/Nonlinear/Critical/Moments.lean) |
+| The iterated recursion | [`DiffusionScheme.eq_add_sum_driftStep_add_sum_noiseStep`](../RWSD/Nonlinear/Critical/CompactContainment.lean) |
 | Doob's inequality for the martingale $M^{(n)}$ | [`measureReal_max_norm_sum_Ico_le`](../RWSD/Nonlinear/Critical/StoppingTimes.lean) |
-| (15), and the sum of the drift terms | [`DiffusionScheme.exists_integral_sum_norm_driftStep_le`](../RWSD/Nonlinear/Critical/Aldous.lean) |
-| Condition (i) | [`DiffusionScheme.exists_measureReal_max_le`](../RWSD/Nonlinear/Critical/Aldous.lean), [`DiffusionScheme.exists_measureReal_step_gt_le`](../RWSD/Nonlinear/StepProcess.lean) |
+| (15), and the sum of the drift terms | [`DiffusionScheme.exists_integral_sum_norm_driftStep_le`](../RWSD/Nonlinear/Critical/CompactContainment.lean) |
+| Condition (i) | [`DiffusionScheme.exists_measureReal_max_le`](../RWSD/Nonlinear/Critical/CompactContainment.lean), [`DiffusionScheme.exists_measureReal_step_gt_le`](../RWSD/Nonlinear/StepProcess.lean) |
 | (17), the length of the window | [`DiffusionScheme.sum_inv_mul_measureReal_le`](../RWSD/Nonlinear/Critical/StoppingTimes.lean) |
-| (18), the drift terms in the window | [`DiffusionScheme.exists_integral_window_driftStep_le`](../RWSD/Nonlinear/Critical/StoppingTimes.lean) |
+| (18), the drift terms in the window, on the event $A_n$ of condition (i) | [`DiffusionScheme.exists_norm_window_driftStep_le`](../RWSD/Nonlinear/Critical/StoppingTimes.lean) |
 | (19), the martingale term | [`DiffusionScheme.exists_integral_window_noiseStep_sq_le`](../RWSD/Nonlinear/Critical/StoppingTimes.lean) |
 | (16), the increment over a window | [`DiffusionScheme.exists_measureReal_window_le`](../RWSD/Nonlinear/Critical/StoppingTimes.lean) |
 | Condition (ii) | [`DiffusionScheme.exists_measureReal_stopping_le`](../RWSD/Nonlinear/Critical/Aldous.lean), [`DiffusionScheme.isStoppingTime_lastIndex`](../RWSD/Nonlinear/StepProcess.lean), [`DiffusionScheme.exists_measureReal_step_le`](../RWSD/Nonlinear/StepProcess.lean) |
-| Aldous' criterion | [`DiffusionScheme.exists_measureReal_modulus_le`](../RWSD/Nonlinear/Critical/Modulus.lean), [`isTightMeasureSet_range_of_oscSet`](../RWSD/Nonlinear/Critical/PathSpace.lean) |
+| In place of Aldous' criterion, with Lemma 2.5 | [`DiffusionScheme.exists_measureReal_modulus_le`](../RWSD/Nonlinear/Critical/Modulus.lean), [`isTightMeasureSet_range_of_oscSet`](../RWSD/Nonlinear/Critical/PathSpace.lean) |
 | Tightness of the interpolated paths in $C([0,\infty),\mathbb R^d)$ | [`DiffusionScheme.isTight_path`](../RWSD/Nonlinear/Critical/Tightness.lean) |
 | The space $D([0,T],\mathbb R^d)$, and $\bar G^{(n)}$ as an element of it | [`SkorokhodSpace`](../RWSD/Probability/SkorokhodSpace.lean), [`stepPath`](../RWSD/Nonlinear/StepPath.lean), [`DiffusionScheme.measurable_stepPath`](../RWSD/Nonlinear/StepPath.lean) |
 | **Lemma 2.4** | [`DiffusionScheme.isTight_stepPath`](../RWSD/Nonlinear/StepPath.lean) |
@@ -120,7 +129,9 @@ The estimates of Lemmas 2.4–2.7 are proved for a class of recursions [`Diffusi
 | Manuscript | Lean |
 | --- | --- |
 | The jumps of $\bar G^{(n)}$ are the increments $G_{j+1}-G_j$ | [`sub_leftLim_lastIndex`](../RWSD/Nonlinear/StepProcess.lean) |
-| (21) and (22), summable tail probabilities | [`DiffusionScheme.exists_measureReal_increment_gt_le`](../RWSD/Nonlinear/Critical/SmallJumps.lean) |
+| (20), the event $A_n$ of condition (i) | [`DiffusionScheme.exists_measureReal_max_le`](../RWSD/Nonlinear/Critical/CompactContainment.lean) |
+| (21), the increments on the event $A_n$ | [`DiffusionScheme.exists_forall_norm_increment_le`](../RWSD/Nonlinear/Critical/SmallJumps.lean) |
+| (22), the union bound and Markov's inequality | [`DiffusionScheme.exists_measureReal_noiseStep_gt_le`](../RWSD/Nonlinear/Critical/SmallJumps.lean), [`DiffusionScheme.exists_measureReal_jump_le`](../RWSD/Nonlinear/Critical/SmallJumps.lean) |
 | **Lemma 2.5** | [`DiffusionScheme.tendsto_small_jumps`](../RWSD/Nonlinear/Critical/SmallJumps.lean) |
 
 ## Lemma 2.6
@@ -158,7 +169,7 @@ The estimates of Lemmas 2.4–2.7 are proved for a class of recursions [`Diffusi
 | Manuscript | Lean |
 | --- | --- |
 | $\ell_k$ and $T_k\to T$ | [`startIndex`](../RWSD/Nonlinear/OnCritical.lean), [`tendsto_clock_sub_startIndex`](../RWSD/Nonlinear/OnCritical.lean) |
-| $G_{n_k}$ converges in distribution to $X_T^{\nu_T}$ | [`DiffusionScheme.tendsto_integral_of_tendsto_pathLaw`](../RWSD/Nonlinear/Critical/DiffusionApproximation.lean) |
+| Lemma 2.7 on $[0,T+1]$ and the continuous mapping theorem for $(\omega,r)\mapsto\omega(r)$: $G_{n_k}$ converges in distribution to $X_T^{\nu_T}$ | [`SkorokhodSpace.continuousAt_eval`](../RWSD/Probability/SkorokhodSpace.lean), [`tendstoInDistribution_comp_of_ae_tendsto`](../RWSD/Probability/ContinuousConvergence.lean), [`DiffusionScheme.tendstoInDistribution_eval`](../RWSD/Nonlinear/StepPath.lean) |
 | (38), $\nu=\nu_TP_T$, and the second moment of $\nu_T$ | [`NonlinearAssumption.exists_eq_integral_semigroup`](../RWSD/Nonlinear/OnCritical.lean), [`exists_subseq_tendsto_of_lintegral_sq_le`](../RWSD/Probability/Subsequence.lean) |
 | **Theorem 1.1(b)**, by $T\to\infty$ | [`exists_tendstoInDistribution_on_critical`](../RWSD/Nonlinear/OnCritical.lean) |
 | $\frac\Sigma2p'(x)=(-\frac x2+H(x))p(x)$ | [`hasDerivAt_stationaryWeight`](../RWSD/SDE/StationaryDensity.lean), [`integrable_stationaryWeight`](../RWSD/SDE/StationaryDensity.lean) |
@@ -200,10 +211,11 @@ These are statements on a single path. In Lean they are proved for every sequenc
 | Manuscript | Lean |
 | --- | --- |
 | (99), the truncated noise | [`NonConvergence.centredTruncation`](../RWSD/NonConvergence/Truncation.lean), [`NonConvergence.truncatedNoise`](../RWSD/NonConvergence/Truncation.lean) |
-| (100) and the Borel–Cantelli lemma | [`NonConvergence.ae_summable_condTail`](../RWSD/NonConvergence/Truncation.lean), [`NonConvergence.ae_eventually_norm_le_sqrt`](../RWSD/NonConvergence/Truncation.lean) |
+| (100), and $\lVert\varepsilon_n\rVert\le\sqrt n$ for all large $n$ by the Borel–Cantelli lemma | [`NonConvergence.ae_summable_condTail`](../RWSD/NonConvergence/Truncation.lean), [`NonConvergence.ae_eventually_norm_le_sqrt`](../RWSD/NonConvergence/Truncation.lean) |
 | (101) | [`NonConvergence.mul_norm_condExp_truncate_le`](../RWSD/NonConvergence/Truncation.lean), [`NonConvergence.eventually_sum_Ico_le`](../RWSD/NonConvergence/Main.lean) |
-| (102) and (106) | [`NonConvergence.condExp_norm_truncatedNoise_sq`](../RWSD/NonConvergence/Truncation.lean) |
-| Conditions (i)–(v) for the recursion | [`NonConvergence.goodEvent`](../RWSD/NonConvergence/Phases.lean), [`NonConvergence.eventually_mem_goodEvent`](../RWSD/NonConvergence/Main.lean) |
+| (106) | [`NonConvergence.condExp_norm_truncatedNoise_sq`](../RWSD/NonConvergence/Truncation.lean) |
+| (102), and the conditions (i), (iii) and (iv) for the recursion; another form of condition (ii) | [`NonConvergence.goodEvent`](../RWSD/NonConvergence/Phases.lean), [`NonConvergence.eventually_mem_goodEvent`](../RWSD/NonConvergence/Main.lean) |
+| Condition (v) for the recursion | [`NonConvergence.noisyRecursion_truncatedNoise`](../RWSD/NonConvergence/Main.lean) |
 | In place of [Proposition A.1](../paper/main.tex#L2709) | [`NonConvergence.NoisyRecursion.measureReal_le_of_forall_norm_lt`](../RWSD/NonConvergence/Phases.lean), [`NonConvergence.NoisyRecursion.measureReal_le_of_le_norm`](../RWSD/NonConvergence/Phases.lean), [`NonConvergence.NoisyRecursion.measureReal_inter_le`](../RWSD/NonConvergence/KeyEstimate.lean), [`NonConvergence.NoisyRecursion.measure_inter_tendsto_eq_zero`](../RWSD/NonConvergence/KeyEstimate.lean) |
 | **Proposition A.2** | [`measure_inter_tendsto_zero_eq_zero`](../RWSD/NonConvergence/Main.lean) |
 
@@ -225,6 +237,7 @@ These are statements on a single path. In Lean they are proved for every sequenc
 
 | Manuscript | Lean |
 | --- | --- |
+| $I_d+A/j$ and $\Phi(n)$ are invertible | [`isUnit_one_add_smul`](../RWSD/Linear/Product.lean), [`isUnit_Phi`](../RWSD/Linear/Product.lean) |
 | $\log(I_d+A/j)$, its exponential, and the estimate of $\log(I_d+A/j)-A/j$ | [`logOneAdd`](../RWSD/Linear/Logarithm.lean), [`exp_logOneAdd`](../RWSD/Linear/Logarithm.lean), [`norm_logOneAdd_sub_le`](../RWSD/Linear/Logarithm.lean) |
 | (53) | [`productExponent`](../RWSD/Linear/Product.lean), [`scaledPhi_eq_mul_exp`](../RWSD/Linear/Product.lean) |
 | The two terms in the exponent converge with errors $O(n^{-1})$ | [`inv_sub_log_mem_Icc`](../RWSD/Linear/Product.lean), [`exists_productExponent_limit`](../RWSD/Linear/Product.lean) |
@@ -242,13 +255,13 @@ These are statements on a single path. In Lean they are proved for every sequenc
 | (57) and (58) | [`walk_succ_eq`](../RWSD/Linear/Noise.lean), [`mulVec_walk_eq_sum`](../RWSD/Linear/Noise.lean) |
 | (59) | [`IsDrift.exists_integral_walk_sq_le`](../RWSD/Linear/Noise.lean) |
 | (56) and (60) | [`LinearAssumption.isNoise`](../RWSD/Linear/Noise.lean) |
-| (62) | [`exists_norm_sq_le_trace`](../RWSD/Probability/WeightedSeries.lean) |
-| Convergence of the series in $L^2$ | [`IsNoise.exists_tendsto_sum_mulVec`](../RWSD/Probability/WeightedSeries.lean) |
+| (62) | [`exists_norm_sq_le_trace`](../RWSD/Probability/WeightedSeries.lean), [`exists_tsum_norm_sq_le`](../RWSD/Probability/WeightedSeries.lean) |
+| Convergence of the series in $L^2$, by orthogonality | [`IsNoise.exists_tendsto_sum_mulVec`](../RWSD/Probability/WeightedSeries.lean) |
 | (63), the weighted sums of a null sequence | [`tendsto_sum_mul_of_null`](../RWSD/Probability/WeightedArray.lean) |
 | (64) | [`IsNoise.tendstoInMeasure_lindeberg`](../RWSD/Probability/WeightedArray.lean) |
-| Finite sums, by Proposition B.1 | [`IsNoise.tendstoInDistribution_sum`](../RWSD/Probability/WeightedArray.lean) |
-| (65), the choice of $k_n$ | [`IsNoise.tendstoInDistribution_tsum`](../RWSD/Probability/WeightedArray.lean) |
-| **Lemma 3.2** | [`IsNoise.exists_tendstoInDistribution_tsum`](../RWSD/Probability/WeightedSeries.lean) |
+| The choice of $k_n$, and (65) | [`exists_truncation_index`](../RWSD/Probability/WeightedSeries.lean), [`IsNoise.integral_norm_sq_tail_le`](../RWSD/Probability/WeightedSeries.lean) |
+| Proposition B.1 for the indices $k\le k_n$ | [`IsNoise.tendstoInDistribution_sum`](../RWSD/Probability/WeightedArray.lean) |
+| **Lemma 3.2** | [`IsNoise.exists_tendstoInDistribution_tsum`](../RWSD/Probability/WeightedSeries.lean), [`IsWeightArray`](../RWSD/Linear/WeightArray.lean), [`IsWeightArray.tendstoInDistribution`](../RWSD/Linear/WeightArray.lean) |
 
 ## Theorem 1.2(a)
 
@@ -258,9 +271,9 @@ These are statements on a single path. In Lean they are proved for every sequenc
 | --- | --- |
 | $\Phi(n)\Phi(k)^{-1}=(k/n)^{-A}+O(n^{-1})$ | [`exists_norm_Phi_mul_inv_sub_le`](../RWSD/Linear/CovarianceIntegral.lean) |
 | (66) | [`tendsto_compact_covariance`](../RWSD/Linear/CovarianceIntegral.lean) |
-| (67) | [`stableArray`](../RWSD/Linear/Arrays.lean), [`isWeightArray_stableArray`](../RWSD/Linear/Arrays.lean) |
+| (67) | [`stableArray`](../RWSD/Linear/Arrays.lean), [`inv_sqrt_smul_mulVec_walk`](../RWSD/Linear/Series.lean), [`exists_norm_stableArray_sq_le`](../RWSD/Linear/Arrays.lean), [`exists_sum_norm_stableArray_sq_le`](../RWSD/Linear/Arrays.lean) |
 | (68) | [`norm_sum_covTerm_le`](../RWSD/Linear/SubcriticalCovariance.lean), [`norm_integral_expConj_le`](../RWSD/Linear/SubcriticalCovariance.lean) |
-| (69) | [`tendsto_subcritical_covariance`](../RWSD/Linear/SubcriticalCovariance.lean) |
+| (69), and the hypotheses of Lemma 3.2 | [`tendsto_subcritical_covariance`](../RWSD/Linear/SubcriticalCovariance.lean), [`isWeightArray_stableArray`](../RWSD/Linear/Arrays.lean) |
 | (70) | [`hasDerivAt_smul_expConj_neg_log`](../RWSD/Linear/Lyapunov.lean), [`lyapunov_integral_Ioc`](../RWSD/Linear/SubcriticalCovariance.lean) |
 | (71) | [`eq_zero_of_lyapunov_eq_zero`](../RWSD/Linear/Lyapunov.lean), [`eq_zero_of_lyapunov_eq_zero_of_re_lt`](../RWSD/Linear/SubcriticalCovariance.lean) |
 | $\mathrm{vec}(\Xi)=(I_d\otimes B+B\otimes I_d)^{-1}\mathrm{vec}(\Sigma)$, the formula after Theorem 1.2 | [`vec_lyapunov`](../RWSD/Linear/Lyapunov.lean), [`vec_eq_inv_mulVec_of_lyapunov`](../RWSD/Linear/Lyapunov.lean) |
@@ -274,13 +287,14 @@ These are statements on a single path. In Lean they are proved for every sequenc
 | --- | --- |
 | (72) and the $L^2$ martingale convergence theorem | [`IsMartingaleDiff.exists_limit`](../RWSD/Probability/MartingaleL2.lean), [`exists_tendsto_linearMartingale`](../RWSD/Linear/Series.lean) |
 | (73) | [`tendsto_natPow_neg_mulVec_walk`](../RWSD/Linear/Series.lean) |
+| $\mathbb EW=0$ | [`integral_inner_eq_zero_of_tendsto`](../RWSD/Linear/NonDegenerate.lean) |
 | $v^\top\mathbb E[U_kU_k^\top]v\ge c\lVert v\rVert^2$ for large $k$ | [`IsNoise.exists_eventually_le_integral_inner_sq`](../RWSD/Linear/NonDegenerate.lean) |
 | $v^\top\mathrm{Cov}(W)v$ as a series of orthogonal terms, and non-degeneracy | [`hasSum_integral_inner_sq_of_tendsto`](../RWSD/Linear/NonDegenerate.lean), [`integral_inner_sq_pos_of_tendsto`](../RWSD/Linear/NonDegenerate.lean) |
-| (74) | [`unstableArray`](../RWSD/Linear/Arrays.lean), [`isWeightArray_unstableArray`](../RWSD/Linear/Arrays.lean) |
+| (74) | [`unstableArray`](../RWSD/Linear/Arrays.lean), [`exists_norm_unstableArray_sq_le`](../RWSD/Linear/Arrays.lean), [`exists_tsum_norm_unstableArray_sq_le`](../RWSD/Linear/Arrays.lean) |
 | (75) | [`norm_tsum_covTerm_le`](../RWSD/Linear/SupercriticalCovariance.lean), [`norm_integral_expConj_Ioi_le`](../RWSD/Linear/SupercriticalCovariance.lean) |
-| (76) | [`tendsto_supercritical_covariance`](../RWSD/Linear/SupercriticalCovariance.lean) |
+| (76), and the hypotheses of Lemma 3.2 | [`tendsto_supercritical_covariance`](../RWSD/Linear/SupercriticalCovariance.lean), [`isWeightArray_unstableArray`](../RWSD/Linear/Arrays.lean) |
 | The Lyapunov equation | [`lyapunov_integral_Ioi`](../RWSD/Linear/SupercriticalCovariance.lean), [`eq_zero_of_lyapunov_eq_zero_of_lt_re`](../RWSD/Linear/SupercriticalCovariance.lean) |
-| (77) | [`isSumInL2_unstableArray`](../RWSD/Linear/Series.lean), [`tendsto_Phi_sub_natPow_mulVec`](../RWSD/Linear/Series.lean) |
+| (77) | [`isSumInL2_unstableArray`](../RWSD/Linear/Series.lean), [`exists_integral_centering_sq_le`](../RWSD/Linear/Series.lean), [`tendstoInMeasure_centering`](../RWSD/Linear/Series.lean) |
 | **Theorem 1.2(b)** | [`exists_tendsto_supercritical`](../RWSD/Linear/Supercritical.lean) |
 
 ## Theorems 1.2(c) and 1.3
@@ -289,23 +303,26 @@ These are statements on a single path. In Lean they are proved for every sequenc
 
 | Manuscript | Lean |
 | --- | --- |
-| (3), $E_s$, $E_c$, $E_u$ and the projections | [`spectralSubspace`](../RWSD/Linear/SpectralSubspace.lean), [`spectralSubspace_univ`](../RWSD/Linear/Decomposition.lean), [`IsSpectralProjections`](../RWSD/Linear/SpectralSubspace.lean), [`exists_isSpectralProjections`](../RWSD/Linear/Decomposition.lean), [`IsSpectralProjections.commute`](../RWSD/Linear/Decomposition.lean) |
-| Coordinates in orthonormal bases | [`basisMatrix`](../RWSD/Linear/SpectralSubspace.lean), [`restrictMatrix`](../RWSD/Linear/SpectralSubspace.lean) |
+| (3), $E_s$, $E_c$, $E_u$ | [`spectralSubspace`](../RWSD/Linear/SpectralSubspace.lean), [`spectralSubspace_univ`](../RWSD/Linear/Decomposition.lean), [`disjoint_spectralSubspace`](../RWSD/Linear/Decomposition.lean), [`mulVec_mem_spectralSubspace`](../RWSD/Linear/Decomposition.lean) |
+| The projections | [`IsSpectralProjections`](../RWSD/Linear/SpectralSubspace.lean), [`exists_isSpectralProjections`](../RWSD/Linear/Decomposition.lean), [`IsSpectralProjections.commute`](../RWSD/Linear/Decomposition.lean) |
+| Coordinates in orthonormal bases, and the eigenvalues of $A_s$, $A_c$, $A_u$ | [`basisMatrix`](../RWSD/Linear/SpectralSubspace.lean), [`restrictMatrix`](../RWSD/Linear/SpectralSubspace.lean), [`mem_eigenvalues_of_mem_eigenvalues_restrictMatrix`](../RWSD/Linear/Decomposition.lean) |
 | The Jordan decomposition of $A_c$ and the matrices $D_n$ | [`IsCriticalJordanForm`](../RWSD/Linear/Normalization.lean), [`logScale`](../RWSD/Linear/Defs.lean) |
-| (78) | [`exists_tendsto_linearMartingale`](../RWSD/Linear/Series.lean), [`natPow_neg_mulVec_projection`](../RWSD/Linear/MainTheorem.lean) |
+| (78) | [`exists_tendsto_linearMartingale`](../RWSD/Linear/Series.lean), [`tendsto_natPow_neg_mulVec_walk`](../RWSD/Linear/Series.lean), [`natPow_neg_mulVec_projection`](../RWSD/Linear/MainTheorem.lean) |
 | (79) | [`stableArray`](../RWSD/Linear/Arrays.lean), [`centerArray`](../RWSD/Linear/CenterArray.lean), [`unstableArray`](../RWSD/Linear/Arrays.lean) |
-| (80) and (81) | [`isWeightArray_stableArray`](../RWSD/Linear/Arrays.lean), [`isWeightArray_unstableArray`](../RWSD/Linear/Arrays.lean) |
+| (80) | [`exists_sum_norm_stableArray_sq_le`](../RWSD/Linear/Arrays.lean), [`exists_tsum_norm_unstableArray_sq_le`](../RWSD/Linear/Arrays.lean) |
+| (81), and the equations for $\Xi_s$ and $\Xi_u$ | [`exists_subcritical_covariance`](../RWSD/Linear/SubcriticalCovariance.lean), [`exists_supercritical_covariance`](../RWSD/Linear/SupercriticalCovariance.lean) |
 | (82) | [`exp_smul_jordanMatrix`](../RWSD/Linear/JordanExp.lean), [`criticalKernel_apply`](../RWSD/Linear/Critical.lean) |
 | (83) | [`norm_criticalKernel_le`](../RWSD/Linear/Critical.lean), [`exists_norm_critical_le`](../RWSD/Linear/Critical.lean), [`HasCriticalBound`](../RWSD/Linear/CenterArray.lean) |
 | (84) | [`HasCriticalBound.exists_sum_norm_sq_le`](../RWSD/Linear/CenterArray.lean) |
 | (85) | [`exists_norm_sum_sub_integral_le`](../RWSD/Linear/LogSum.lean), [`sub_one_mul_integral_logPow`](../RWSD/Linear/LogSum.lean), [`exists_norm_logSum_sub_le`](../RWSD/Linear/LogSum.lean), [`exists_norm_logSum_le`](../RWSD/Linear/LogSum.lean) |
 | (86) and (87) | [`tendsto_logSum`](../RWSD/Linear/LogSum.lean), [`tendsto_sum_criticalKernel_mul`](../RWSD/Linear/Critical.lean) |
-| (88) | [`criticalMatrix`](../RWSD/Linear/Defs.lean), [`tendsto_critical_covariance`](../RWSD/Linear/Critical.lean) |
+| (88) | [`criticalMatrix`](../RWSD/Linear/Defs.lean), [`tendsto_critical_covariance`](../RWSD/Linear/Critical.lean), [`exists_tendsto_critical_covariance_real`](../RWSD/Linear/Normalization.lean) |
 | The mixed covariances with the unstable part | [`stableArray_mul_unstableArray`](../RWSD/Linear/CenterArray.lean), [`centerArray_mul_unstableArray`](../RWSD/Linear/CenterArray.lean) |
 | (89) and (90) | [`exists_sum_norm_stableArray_sq_le`](../RWSD/Linear/Arrays.lean), [`HasCriticalBound.exists_sum_Ioc_norm_sq_le`](../RWSD/Linear/CenterArray.lean), [`tendsto_mixed_stable_center`](../RWSD/Linear/CenterArray.lean) |
 | (91) | [`IsWeightArray.fromRows`](../RWSD/Linear/WeightArray.lean), [`exists_tendstoInDistribution_joint`](../RWSD/Linear/Joint.lean) |
 | (92) | [`tendsto_integral_center_sub`](../RWSD/Linear/Series.lean), [`tendstoInMeasure_center_sub`](../RWSD/Linear/Joint.lean) |
-| (93) | [`isSumInL2_unstableArray`](../RWSD/Linear/Series.lean), [`tendsto_Phi_sub_natPow_mulVec`](../RWSD/Linear/Series.lean) |
+| (93) | [`isSumInL2_unstableArray`](../RWSD/Linear/Series.lean), [`exists_integral_centering_sq_le`](../RWSD/Linear/Series.lean), [`tendstoInMeasure_centering`](../RWSD/Linear/Series.lean) |
+| The matrices $D_n$ are not real (not in the manuscript) | [`reImRows`](../RWSD/Linear/Normalization.lean), [`hasCriticalBound_reImRows`](../RWSD/Linear/Normalization.lean), [`tendsto_critical_covariance_transpose`](../RWSD/Linear/Critical.lean), [`tendsto_critical_covariance_reIm`](../RWSD/Linear/Normalization.lean), [`isBlockGaussian_map`](../RWSD/Linear/ComplexGaussian.lean) |
 | **Theorem 1.3** | [`exists_tendstoInDistribution_spectral`](../RWSD/Linear/MainTheorem.lean), [`exists_tendstoInDistribution_spectral_complex`](../RWSD/Linear/ComplexBasis.lean) |
 | **Theorem 1.2(c)**, the case $R=1$ | [`isCriticalJordanForm_oneBlock`](../RWSD/Linear/CriticalCase.lean), [`exists_tendstoInDistribution_critical`](../RWSD/Linear/CriticalCase.lean), [`exists_tendstoInDistribution_critical_complex`](../RWSD/Linear/CriticalCase.lean) |
 
@@ -313,22 +330,30 @@ These are statements on a single path. In Lean they are proved for every sequenc
 
 ### Results that the manuscript cites
 
-Four of the results that the manuscript takes from the literature are not available in Mathlib, and we did not assume any of them. The Lean proofs avoid them in the following ways.
+No result from the literature is assumed. The following ones are not available in Mathlib; they are proved in Lean and used as in the manuscript: the central limit theorem for real martingale difference arrays ([ScalarCLT.lean](../RWSD/Probability/ScalarCLT.lean), adapted from a formalisation by Rémy Degenne), the Cramér–Wold theorem, the Robbins–Siegmund theorem ([Proposition C.1](../paper/main.tex#L2984)) and Harris' theorem ([Theorem D.3](../paper/main.tex#L3149)). The other ones are replaced by direct proofs for the processes of the manuscript.
 
-* **[Proposition A.1](../paper/main.tex#L2709)** (Raimond and Tarrès, for processes in continuous time) is not used. After the truncation of the noise, which is that of the manuscript, we do not embed the sequence into a process in continuous time. We verify the conditions (i)–(v) for the sequence itself, and show directly that $\mathbb P(D\cap\Gamma\cap\lbrace G_n\to0\rbrace)\le\kappa\mathbb P(D)$ for all $D\in\mathcal F_n$ and all large $n$, with a constant $\kappa\lt1$. The proof uses Cantelli's inequality for the martingales in $\lVert G_n\rVert^2$ and $\lVert G_n\rVert$, and then Lévy's zero–one law.
-* **[Theorem D.1](../paper/main.tex#L3022)** (non-explosion) and **[Theorem D.2](../paper/main.tex#L3092)** (Menozzi, Pesce and Zhang: well-posedness and bounds for the transition density) are not used. For the equation (1) we show that the Euler scheme converges to every weak solution. This gives the uniqueness in law and the semigroup. The minorisation condition is proved for the Euler scheme by a change of measure, uniformly in the step size. Weak solutions are obtained from Lemma 2.7 for an Euler scheme with Gaussian noise. They are defined for all times, so that there is no explosion.
-* **[Proposition D.4](../paper/main.tex#L3182)** is proved for the equation (1) only, as a part of Lemma 2.2. The Lyapunov function $\lVert x\rVert^2$, the minorisation condition and Harris' theorem (Theorem D.3, which is proved in Lean) are used as in the manuscript.
+* **[Proposition A.1](../paper/main.tex#L2709)** (Raimond and Tarrès, for processes in continuous time) is not used. After the truncation of the noise, which is that of the manuscript, the sequence is not embedded into a process in continuous time. We write $G_{k+1}=P_k+Z_k+U_k$ with $P_k=G_k+\upsilon_{k+1}F_k$, $Z_k=c_{k+1}\widehat\varepsilon_{k+1}$ and $U_k=c_{k+1}(r_{k+1}+\varepsilon_{k+1}-\widehat\varepsilon_{k+1})$, and we verify discrete versions of the conditions (i), (iii), (iv) and (v). Condition (ii) is replaced by $\sum_{n\le k\lt M}(C_1c_{k+1}^2-\mathbb E[\lVert Z_k\rVert^2\mid\mathcal F_k])\le\eta\sum_{k\gt n}c_k^2$ for all $M$, where $\eta$ is a small constant. Let $A_N$ be the event that $\Gamma$ occurs, that $G_n\to0$, and that these conditions hold for all $n\ge N$. We show that $\mathbb P(D\cap A_N)\le\kappa\mathbb P(D)$ for all $D\in\mathcal F_n$ and all large $n$, with a constant $\kappa\lt1$ that does not depend on $N$ and $n$. The proof uses Cantelli's inequality for the martingale parts of $\lVert G_n\rVert^2$ and of $\lVert G_n\rVert$. By Lévy's zero–one law $\mathbb P(A_N)=0$.
+* **[Theorem D.1](../paper/main.tex#L3022)** (non-explosion) and **[Theorem D.2](../paper/main.tex#L3092)** (Menozzi, Pesce and Zhang: well-posedness and bounds for the transition density) are not used. For the equation (1) we show that the Euler scheme converges in probability to every weak solution. The drift is not Lipschitz continuous at the origin, and this is compensated by an estimate of the time that the scheme spends near the origin ([`exists_occupation_le`](../RWSD/SDE/Occupation.lean)). The uniqueness in law and the Markov property follow. Weak solutions for initial laws with a finite second moment are obtained from the first part of the proof of Lemma 2.7, which does not use Lemma 2.2, for an Euler scheme with Gaussian noise ([`DiffusionScheme.hasWeakSolution`](../RWSD/Nonlinear/Critical/DiffusionApproximation.lean)). For the other initial laws we change the measure with a density that is a function of $X_0$ ([`HasWeakSolution.of_integrable_sq`](../RWSD/SDE/InitialLaw.lean)). Weak solutions are defined for all times, so that there is no explosion. The minorisation condition for $P_1$ is deduced from a comparison of the Euler scheme with the scheme without drift, by the Cameron–Martin formula and uniformly in the step size, and not from the lower bound in Theorem D.2. The measure $\nu$ is a normal law that is conditioned to a ball.
+* **[Proposition D.4](../paper/main.tex#L3182)**, which the manuscript proves with these results, is formalised for the equation (1) only, as a part of Lemma 2.2.
+* **Aldous' criterion** and Theorem 13.4 of Billingsley are replaced by the arguments in the next section.
+* **The martingale problem.** The manuscript cites that a solution of the martingale problem is a weak solution. We prove this for solutions with bounded second moments. The martingale property is shown for bounded functions of class $C^2$ with bounded derivatives, not only for functions with compact support. For such functions $\mathcal L\varphi$ has at most linear growth, and we pass to the limit with the bound for the second moments. The functions $x\mapsto e^{\mathrm i\langle x,\xi\rangle}$ then identify the law of the increments of $Y_t-Y_0-\int_0^tF(Y_s)\mathrm ds$.
 
 ### Path space
 
-Mathlib does not contain the Skorokhod space $D([0,T],\mathbb R^d)$. We define it in [SkorokhodSpace.lean](../RWSD/Probability/SkorokhodSpace.lean) with Skorokhod's distance, and Lemmas 2.4 and 2.7 are proved for the processes $\bar G^{(n)}$ in this space. The proofs make a detour. We consider the piecewise linear process that agrees with $\bar G^{(n)}$ at the jump times, with values in $C([0,\infty),\mathbb R^d)$. For this process the step from the two conditions of Aldous' criterion to the tightness is proved in Lean and not cited ([`isTightMeasureSet_range_of_oscSet`](../RWSD/Nonlinear/Critical/PathSpace.lean)). The process $\bar G^{(n)}$ is the image of the piecewise linear process under the map [`stepOfPath`](../RWSD/Nonlinear/StepPath.lean), which replaces a path by a step function. As $n\to\infty$ these maps converge, uniformly on compact sets of paths, to the restriction of the path to $[0,T]$ ([`tendsto_stepOfPath`](../RWSD/Nonlinear/StepPath.lean)). The tightness and the weak convergence in $D([0,T],\mathbb R^d)$ follow from this ([`isCompact_image_union_iUnion_image`](../RWSD/Probability/ContinuousConvergence.lean), [`tendstoInDistribution_comp_of_tendsto`](../RWSD/Probability/ContinuousConvergence.lean)).
+Mathlib does not contain the Skorokhod space $D([0,T],\mathbb R^d)$. We define it in [SkorokhodSpace.lean](../RWSD/Probability/SkorokhodSpace.lean) with Skorokhod's distance, and Lemmas 2.4 and 2.7 are proved for the processes $\bar G^{(n)}$ in this space. The proofs of the tightness and of the convergence make a detour.
+
+* We consider the piecewise linear process that agrees with $\bar G^{(n)}$ at the jump times, with values in $C([0,\infty),\mathbb R^d)$. The estimate of condition (ii) is applied to the successive times at which the sequence has moved by more than $\varepsilon$. Together with Lemma 2.5 this gives a bound for the modulus of continuity ([`DiffusionScheme.exists_measureReal_modulus_le`](../RWSD/Nonlinear/Critical/Modulus.lean)), and with Lemma 2.3 the tightness. Hence Lemma 2.5, which is deduced from condition (i) as in the manuscript, comes before Lemma 2.4. The limits have continuous paths because we work in $C([0,\infty),\mathbb R^d)$.
+* The process $\bar G^{(n)}$ is the image of the piecewise linear process under the map [`stepOfPath`](../RWSD/Nonlinear/StepPath.lean), which replaces a path by a step function. As $n\to\infty$ these maps converge, uniformly on compact sets of paths, to the restriction of the path to $[0,T]$ ([`tendsto_stepOfPath`](../RWSD/Nonlinear/StepPath.lean)). The tightness and the weak convergence in $D([0,T],\mathbb R^d)$ follow from this ([`isCompact_image_union_iUnion_image`](../RWSD/Probability/ContinuousConvergence.lean), [`tendstoInDistribution_comp_of_ae_tendsto`](../RWSD/Probability/ContinuousConvergence.lean)).
 
 ### Details
 
+* **The matrices $D_n$ in Theorems 1.2(c) and 1.3.** The manuscript applies Lemma 3.2 to the matrices $D_n^{-1}k^{-A_c}P_c$. They are real if and only if $D_n$ is real. In this case the Lean proof is that of the manuscript, and the limit $Q\mathcal VQ^\ast$ in (88) is a real matrix ([`exists_tendsto_critical_covariance_real`](../RWSD/Linear/Normalization.lean)). For an arbitrary matrix $Q$ we apply Lemma 3.2 to the real matrices that consist of the real and of the imaginary parts of $D_n^{-1}k^{-A_c}P_c$. For this we need, besides (88), the limit of the same sums with the transpose in place of the conjugate transpose; it follows from (87) in the same way ([`tendsto_critical_covariance_transpose`](../RWSD/Linear/Critical.lean)). The limit in $\mathbb C^c$ is the image of a real normal law ([`isComplexGaussian_map`](../RWSD/Linear/ComplexGaussian.lean), [`isBlockGaussian_map`](../RWSD/Linear/ComplexGaussian.lean)).
+* **Dynkin's formula in (119).** The manuscript stops the process when it leaves a ball, and lets the radius tend to infinity. We show first that the second moments are bounded on bounded time intervals, and then prove the formula without stopping. No stochastic integral is needed, because the noise is additive: $Y_t=X_t-\Sigma^{1/2}B_t$ is differentiable, and the increments of $B$ are independent of the past.
 * **Condition (i) of Aldous' criterion.** Doob's inequality is used in its weak form, which bounds the probability that the maximum is large instead of its second moment.
-* **Lemma 2.7.** The manuscript cites the equivalence of the martingale problem and of weak solutions. In Lean we prove that a solution of the martingale problem is a weak solution. The functions $x\mapsto e^{\mathrm i\langle x,\xi\rangle}$ are used as test functions, which identifies the law of the increments of $Y_t-Y_0-\int_0^tF(Y_s)\mathrm ds$.
-* **The density for $d=1$.** The manuscript shows that $p$ solves the stationary equation and concludes by the uniqueness of the stationary distribution. In Lean we start from the stationary distribution $\pi$, show that $\int(F\psi+\frac\Sigma2\psi')\mathrm d\pi=0$ for all smooth $\psi$ with compact support, and conclude with the same differential equation for $p$ that $\pi$ has the density $p$.
-* **Lemma 2.9** is proved without the stopping times $\sigma_{m,\varepsilon}$. The terms of the martingale are multiplied by the indicators of the events $\lbrace\lVert G_k\rVert\le mk^\varepsilon\rbrace$.
-* **The estimate $\lVert t^A\rVert\le Ct^a$** in Lemma 3.1 is proved with the generalised eigenspaces of $A$, not with the Jordan form (55), which is not available in Mathlib. For the critical part, where the Jordan form is given, (55) is used as in the manuscript.
-* **The Lyapunov equations** (70) and the corresponding one in part (b) are derived in the variable $t$, without the substitution $t=e^{-u}$.
-* **Theorem 1.1(a).** The conditional covariance matrices converge almost surely to $\Sigma$, and the averages by Cesàro's lemma. The manuscript uses that $\sum_k\lVert\delta_k\rVert\lt\infty$. The Lindeberg condition is proved with the moment of order $p$.
+* **The density for $d=1$.** The manuscript shows that $p$ solves the stationary equation and concludes by the uniqueness of the stationary distribution. In Lean we start from the stationary distribution $\pi$, show that $\int(F\psi+\frac\Sigma2\psi')\mathrm d\pi=0$ for all continuously differentiable $\psi$ with compact support, and conclude with the same differential equation for $p$ that $\pi$ has the density $p$.
+* **Lemma 2.9.** The stopping time $\sigma_{m,\varepsilon}$ is not defined in the library. The terms of the martingale are multiplied by the indicators of the events $\lbrace\lVert G_j\rVert\le mj^\varepsilon\text{ for }1\le j\le k\rbrace$, which take the place of $\lbrace k\lt\sigma_{m,\varepsilon}\rbrace$.
+* **The estimate $\lVert t^A\rVert\le Ct^a$** in Lemma 3.1 is proved with the generalised eigenspaces of the multiplication by $A$ in the algebra of complex matrices, and not with the Jordan form (55), whose existence is not available in Mathlib. On these spaces the exponential series is finite, as in (55). For the critical part, where the Jordan form is given, (55) is used as in the manuscript.
+* **The Lyapunov equations.** The derivative of $t\cdot t^{-A}\Sigma t^{-A^\top}$ is integrated over $(0,1]$ for (70) and over $(1,\infty)$ in part (b), and the uniqueness in part (b) follows from the function in (71) for $u\to-\infty$. The manuscript substitutes $t=e^{-u}$ and $t=e^u$, and replaces $A$ by $I_d-A$ in part (b). The integrals in (85) are also computed in the variable $t$.
+* **The arrays in (79)** are formed in the coordinates of $E_s$ and $E_u$, with the products $\Phi$ for the matrices $A_s$ and $A_u$. They are those of the manuscript, because $P_s$ and $P_u$ commute with $A$.
+* **Theorem 1.1(a).** The conditional covariance matrices converge almost surely to $\Sigma$, and the averages by Cesàro's lemma. The manuscript uses that $\sum_k\lVert\delta_k\rVert\lt\infty$. The estimate (8) is also obtained from (7) with a lemma on weighted averages, and the Lindeberg condition is proved with the moment of order $p$.
+* **Lemma 2.6.** The products of $a_j$ and $b_j$ in the term of the second order are estimated by Young's inequality. In the manuscript their conditional expectation is zero.

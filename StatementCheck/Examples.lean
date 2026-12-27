@@ -9,14 +9,14 @@ public import Mathlib.Probability.Independence.Integration
 The assumptions of the paper can be satisfied:
 
 * `exists_nonlinearAssumption`: for all `d ≥ 1`, `0 < α < 1` and `β ≥ α` there is a walk that
-  satisfies Assumptions 1 and 2;
+  satisfies Assumptions 1 and 2 for the matrices `Sig = (L²/d) I` with a sufficiently large `L`;
 * `exists_linearAssumption`: for all matrices `A` with `0 < λ_min(A) ≤ λ_max(A) < 1` and all
   positive definite matrices `Sig` there is a walk that satisfies Assumptions 1 and 3;
 * `exists_linearAssumption_jordanBlock`: this includes the critical case of Theorem 1.2(c);
 * `exists_linearAssumption_rotation`: it also includes the critical case of Theorem 1.3 with two
   eigenvalues that are not real, a complex matrix `Q` and real matrices `D_n`.
 
-For the first walk we choose `L > 0` with `d L^α = L`. If the walk is at the point `s` at the time
+For the first walk we choose `L > 0` with `d L^α ≤ L`. If the walk is at the point `s` at the time
 `n`, then it moves to `s ± L e_i` with the probabilities `(1 ± d H_i(s) / (L n^β)) / (2 d)` for
 `i = 1, …, d`. These numbers are nonnegative, because `‖S_n‖ ≤ L n` and therefore
 `d ‖H(S_n)‖ / n^β ≤ d L^α n^(α - β) ≤ L`. The matrix in Assumption 2 is `(L²/d) I`.
@@ -280,7 +280,7 @@ theorem norm_signWalk_le (α β : ℝ) {L : ℝ} (hL : 0 < L) (ξ : ℕ → Ω �
 
 /-- The conditional drift is at most `L / d`. -/
 theorem abs_mul_drift_le {α β L : ℝ} (hα : 0 < α) (hαβ : α ≤ β) (hL : 0 < L)
-    (hdL : d * L ^ α = L) (ξ : ℕ → Ω → Fin d × ℝ) (n : ℕ) (ω : Ω) (a : Fin d) :
+    (hdL : d * L ^ α ≤ L) (ξ : ℕ → Ω → Fin d × ℝ) (n : ℕ) (ω : Ω) (a : Fin d) :
     |d * (((n : ℝ) ^ β)⁻¹ • driftField α (signWalk α β L ξ n ω)) a| ≤ L := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp [signWalk, driftField_zero, hL.le]
@@ -301,7 +301,7 @@ theorem abs_mul_drift_le {α β L : ℝ} (hα : 0 < α) (hαβ : α ≤ β) (hL 
     rw [abs_mul, Nat.abs_cast]
     calc (d : ℝ) * |(((n : ℝ) ^ β)⁻¹ • driftField α (signWalk α β L ξ n ω)) a| ≤ d * L ^ α := by
           gcongr
-      _ = L := hdL
+      _ ≤ L := hdL
 
 theorem measurable_signWalk (α β L : ℝ) {ξ : ℕ → Ω → Fin d × ℝ}
     (hξ : ∀ i, StronglyMeasurable (ξ i)) (n : ℕ) :
@@ -329,23 +329,16 @@ theorem measurable_signIncrement (α β L : ℝ) {ξ : ℕ → Ω → Fin d × �
     exact (measurable_signStep L).comp
       ((Measurable.const_smul (M := ℝ) ((measurable_driftField α).comp h1) _).prodMk h2)
 
-/-- **Assumptions 1 and 2 can be satisfied** for all `d ≥ 1`, `0 < α < 1` and `β ≥ α`. -/
-theorem exists_nonlinearAssumption (d_pos : 1 ≤ d) {α β : ℝ} (hα : 0 < α) (hα1 : α < 1)
-    (hαβ : α ≤ β) :
+/-- **Assumptions 1 and 2 can be satisfied.** Let `d ≥ 1` and `0 < α ≤ β`, and let `L` be a positive
+number with `d L^α ≤ L`. There is a walk that satisfies the assumptions for `Sig = (L²/d) I`. If
+`α < 1`, then every `L ≥ d^(1/(1-α))` is admissible, see `mul_rpow_le_of_le`. -/
+theorem exists_nonlinearAssumption (d_pos : 1 ≤ d) {α β L : ℝ} (hα : 0 < α) (hαβ : α ≤ β)
+    (hL : 0 < L) (hdL : d * L ^ α ≤ L) :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
-      (X : ℕ → Ω → Vec d) (hX : ∀ n, Measurable (X n)) (Sig : Matrix (Fin d) (Fin d) ℝ),
-      MomentAssumption P X ∧ NonlinearAssumption P (history X hX) X α β Sig := by
+      (X : ℕ → Ω → Vec d) (hX : ∀ n, Measurable (X n)),
+      MomentAssumption P X ∧
+        NonlinearAssumption P (history X hX) X α β ((L ^ 2 / d) • 1) := by
   have hd0 : (0 : ℝ) < d := by exact_mod_cast d_pos
-  -- the size of the steps
-  obtain ⟨L, hL, hdL⟩ : ∃ L : ℝ, 0 < L ∧ d * L ^ α = L := by
-    refine ⟨(d : ℝ) ^ (1 / (1 - α)), Real.rpow_pos_of_pos hd0 _, ?_⟩
-    have h1 : 1 - α ≠ 0 := by linarith
-    rw [← Real.rpow_mul hd0.le]
-    nth_rw 1 [← Real.rpow_one (d : ℝ)]
-    rw [← Real.rpow_add hd0]
-    congr 1
-    field_simp
-    ring
   have hprob := isProbabilityMeasure_signLaw (d := d) d_pos
   obtain ⟨Ω, m0, P, ξ, hξ, hlaw, hind, hP⟩ := exists_iid ℕ (signLaw d)
   have hξ' : ∀ i, StronglyMeasurable (ξ i) := fun i ↦ (hξ i).stronglyMeasurable
@@ -404,7 +397,7 @@ theorem exists_nonlinearAssumption (d_pos : 1 ≤ d) {α β : ℝ} (hα : 0 < α
     filter_upwards [ae_all_iff.2 h1] with ω hω
     ext a
     exact hω a
-  refine ⟨Ω, m0, P, hP, X, hX, (L ^ 2 / d) • 1, ⟨?_, 3, by norm_num, ?_⟩, ⟨?_, fun n _ ↦ ?_,
+  refine ⟨Ω, m0, P, hP, X, hX, ⟨?_, 3, by norm_num, ?_⟩, ⟨?_, fun n _ ↦ ?_,
     fun n _ a b ↦ ?_⟩⟩
   · -- `𝔼[X_1] = 0`
     have h1 : ∫ ω, X 1 ω ∂P = ∫ ω, (P[X (0 + 1) | history X hX 0]) ω ∂P :=
@@ -427,6 +420,19 @@ theorem exists_nonlinearAssumption (d_pos : 1 ≤ d) {α β : ℝ} (hα : 0 < α
         (abs_nonneg _) hL.le
       linarith] with ω hω
     exact hω.trans (integral_signStep_mul d_pos hL _ a b)
+
+/-- The condition on `L` in the previous theorem holds for all `L ≥ d^(1/(1-α))`. -/
+theorem mul_rpow_le_of_le (d_pos : 1 ≤ d) {α L : ℝ} (hα1 : α < 1)
+    (hL : (d : ℝ) ^ (1 / (1 - α)) ≤ L) : d * L ^ α ≤ L := by
+  have hd0 : (0 : ℝ) < d := by exact_mod_cast d_pos
+  have h1 : 0 < 1 - α := by linarith
+  have hL0 : 0 < L := (Real.rpow_pos_of_pos hd0 _).trans_le hL
+  have h2 : (d : ℝ) ≤ L ^ (1 - α) := by
+    calc (d : ℝ) = ((d : ℝ) ^ (1 / (1 - α))) ^ (1 - α) := by
+          rw [← Real.rpow_mul hd0.le, one_div_mul_cancel h1.ne', Real.rpow_one]
+      _ ≤ L ^ (1 - α) := by gcongr
+  calc d * L ^ α ≤ L ^ (1 - α) * L ^ α := by gcongr
+    _ = L := by rw [← Real.rpow_add hL0, sub_add_cancel, Real.rpow_one]
 
 /-! ### The second walk -/
 

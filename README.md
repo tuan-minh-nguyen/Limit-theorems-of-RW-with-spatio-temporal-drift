@@ -62,6 +62,8 @@ p(x)=C\exp\left(-\Sigma^{-1}\left(\frac{x^2}2-\frac2{\alpha+1}|x|^{\alpha+1}\rig
 n^{-\gamma}\|S_n\|\to r=\gamma^{-1/(1-\alpha)}\quad\text{almost surely, where}\quad\gamma=\frac{1-\beta}{1-\alpha}.
 ```
 
+In other words, the distance between $n^{-\gamma}S_n$ and the sphere of radius $r$ tends to zero.
+
 ## Theorem 1.2 — Linear drift
 
 Suppose that Assumptions 1 and 3 hold, and consider the Lyapunov equation
@@ -81,6 +83,10 @@ D_n^{-1}n^{-A}S_n\xrightarrow{d}\mathcal N(0,Q\mathcal VQ^*),\qquad
 \mathcal V_{i,j}=\frac{(-1)^{i+j}}{(d-i)!\,(d-j)!\,(2d-i-j+1)}\left(Q^{-1}\Sigma(Q^{-1})^*\right)_{d,d}.
 ```
 
+Here $Q^\ast$ is the conjugate transpose of $Q$. If the matrices $D_n$ are not real, then the limit is a law on $\mathbb C^d$; see [docs/STATEMENT.md](docs/STATEMENT.md#readings).
+
+In parts (a) and (b) the solution of the Lyapunov equation is given by $\mathrm{vec}(\Xi)=(I_d\otimes B+B\otimes I_d)^{-1}\mathrm{vec}(\Sigma)$ with $B=\frac12I_d-A$, where $\mathrm{vec}$ stacks the columns of a matrix.
+
 ## Theorem 1.3 — Joint convergence on the invariant subspaces
 
 Suppose that Assumptions 1 and 3 hold. Let $E_s$, $E_c$ and $E_u$ be the sums of the real generalised eigenspaces of $A$ for the eigenvalues with real part less than, equal to and greater than $\frac12$. Let $P_s$, $P_c$, $P_u$ be the projections of the decomposition $\mathbb R^d=E_s\oplus E_c\oplus E_u$, and let $A_s$, $A_c$, $A_u$ be the restrictions of $A$. The restriction $A_c$ has the Jordan decomposition $A_c=QJ_cQ^{-1}$ with blocks of the sizes $m_1,\dots,m_R$, and
@@ -95,7 +101,7 @@ Then $n^{-A}P_uS_n$ converges almost surely to a random vector $W_u$, and
 \left(\frac{P_sS_n}{\sqrt n},\;D_n^{-1}n^{-A_c}P_cS_n,\;\frac{P_uS_n-n^{A_u}W_u}{\sqrt n}\right)\xrightarrow{d}\mathcal N\left(0,\begin{pmatrix}\Xi_s&0&0\\0&\Xi_c&0\\0&0&\Xi_u\end{pmatrix}\right).
 ```
 
-The matrices $\Xi_s$ and $\Xi_u$ are the unique solutions of the Lyapunov equations on $E_s$ and $E_u$, and $\Xi_c=Q\mathcal VQ^{\ast}$ is given by a formula like that in Theorem 1.2(c) for each pair of blocks with the same eigenvalue; see [the manuscript](paper/main.tex#L291).
+The matrices $\Xi_s$ and $\Xi_u$ are the unique solutions of the Lyapunov equations on $E_s$ and $E_u$, and $\Xi_c=Q\mathcal VQ^{\ast}$ is given by a formula like that in Theorem 1.2(c) for each pair of blocks with the same eigenvalue; see [the manuscript](paper/main.tex#L291). The vectors and the matrices are written in the coordinates of orthonormal bases of $E_s$, $E_c$ and $E_u$.
 
 ## Verification
 
@@ -103,10 +109,10 @@ We use Lean 4.33.1 with the dependencies pinned in
 [lean-toolchain](lean-toolchain) and [lake-manifest.json](lake-manifest.json).
 
 Theorems 1.1, 1.2 and 1.3 are formalised in full, together with the lemmas and
-propositions that the manuscript proves for them. The Lean proofs follow the arguments of
-the manuscript. [docs/PROOF.md](docs/PROOF.md) lists the Lean declarations for the
-individual steps and for the numbered equations, and it describes the places where the
-Lean proof takes another way.
+propositions that the manuscript proves for them; Proposition D.4 is proved only for the
+equation in Theorem 1.1(b). The Lean proofs follow the arguments of the manuscript.
+[docs/PROOF.md](docs/PROOF.md) lists the Lean declarations for the individual steps and for
+the numbered equations, and it describes the places where the Lean proof takes another way.
 
 The library contains no `sorry`, project-defined axioms or `native_decide`.
 
@@ -129,9 +135,9 @@ records textual dependencies in the manuscript, not verification of the proofs.
 | [Theorem 1.3 · Joint convergence](paper/main.tex#L291) | **Formalised**. [Theorem for real matrices D](RWSD/Linear/MainTheorem.lean) · [General case](RWSD/Linear/ComplexBasis.lean) · [Statement in terms of Mathlib](StatementCheck/Theorems.lean) |
 | [Section 1.1 · The walk and the assumptions](paper/main.tex#L163) | **Formalised**. [Definitions](RWSD/Model.lean) · [Martingale differences](RWSD/Noise.lean) · [Characterisations of the definitions](StatementCheck/Definitions.lean) · [Examples](StatementCheck/Examples.lean) |
 | [Lemma 2.1 · Growth above the critical line](paper/main.tex#L382) | **Formalised**. [Lemma and proof](RWSD/Nonlinear/Growth.lean) |
-| [Lemma 2.2 · The limiting equation](paper/main.tex#L649) | **Formalised**. [Lemma](RWSD/Nonlinear/LimitEquation.lean) · [Convergence of the Euler scheme](RWSD/SDE/EulerConvergence.lean) · [Semigroup](RWSD/SDE/Semigroup.lean) · [Small sets](RWSD/SDE/EulerSmallSet.lean) · [Exponential ergodicity](RWSD/SDE/Ergodicity.lean) |
+| [Lemma 2.2 · The limiting equation](paper/main.tex#L649) | **Formalised**. [Lemma](RWSD/Nonlinear/LimitEquation.lean) · [Convergence of the Euler scheme](RWSD/SDE/EulerConvergence.lean) · [Semigroup](RWSD/SDE/Semigroup.lean) · [Dynkin's formula and the drift condition](RWSD/SDE/Dynkin.lean) · [Minorisation condition](RWSD/SDE/EulerMinorisation.lean) · [Exponential ergodicity](RWSD/SDE/Ergodicity.lean) |
 | [Lemma 2.3 · Second moments](paper/main.tex#L702) | **Formalised**. [Lemma and proof](RWSD/Nonlinear/CriticalWalk.lean) |
-| [Lemma 2.4 · Tightness](paper/main.tex#L779) | **Formalised**. [Aldous' conditions](RWSD/Nonlinear/Critical/Aldous.lean) · [Modulus of continuity](RWSD/Nonlinear/Critical/Modulus.lean) · [Interpolated paths](RWSD/Nonlinear/Critical/Tightness.lean) · [Skorokhod space](RWSD/Probability/SkorokhodSpace.lean) · [Lemma](RWSD/Nonlinear/StepPath.lean) |
+| [Lemma 2.4 · Tightness](paper/main.tex#L779) | **Formalised**. [Condition (i)](RWSD/Nonlinear/Critical/CompactContainment.lean) · [Condition (ii)](RWSD/Nonlinear/Critical/Aldous.lean) · [Modulus of continuity](RWSD/Nonlinear/Critical/Modulus.lean) · [Interpolated paths](RWSD/Nonlinear/Critical/Tightness.lean) · [Skorokhod space](RWSD/Probability/SkorokhodSpace.lean) · [Lemma](RWSD/Nonlinear/StepPath.lean) |
 | [Lemma 2.5 · Small jumps](paper/main.tex#L1022) | **Formalised**. [Lemma and proof](RWSD/Nonlinear/Critical/SmallJumps.lean) |
 | [Lemma 2.6 · Convergence of the generators](paper/main.tex#L1135) | **Formalised**. [One step](RWSD/Nonlinear/Critical/OneStep.lean) · [Lemma](RWSD/Nonlinear/Critical/Generator.lean) |
 | [Lemma 2.7 · Diffusion approximation](paper/main.tex#L1420) | **Formalised**. [Martingale problem](RWSD/Nonlinear/Critical/MartingaleProblem.lean) · [Weak solutions](RWSD/Nonlinear/Critical/WeakSolution.lean) · [Interpolated paths](RWSD/Nonlinear/PathConvergence.lean) · [Lemma](RWSD/Nonlinear/StepPath.lean) |
@@ -146,6 +152,7 @@ records textual dependencies in the manuscript, not verification of the proofs.
 | [Section 3.3 · Proofs of Theorems 1.2(c) and 1.3](paper/main.tex#L2538) | **Formalised**. [Spectral decomposition](RWSD/Linear/Decomposition.lean) · [Logarithmic sums](RWSD/Linear/LogSum.lean) · [Critical covariances](RWSD/Linear/Critical.lean) · [Mixed covariances](RWSD/Linear/CenterArray.lean) · [Joint convergence](RWSD/Linear/Joint.lean) |
 | [Proposition A.2 · Non-convergence](paper/main.tex#L2761) | **Formalised**. [Truncation](RWSD/NonConvergence/Truncation.lean) · [Two phases](RWSD/NonConvergence/Phases.lean) · [Proposition](RWSD/NonConvergence/Main.lean) |
 | [Proposition B.1 and Corollary B.2 · Martingale central limit theorems](paper/main.tex#L2937) | **Formalised**. [Real-valued arrays](RWSD/Probability/ScalarCLT.lean) · [Proposition B.1](RWSD/Probability/MultivariateCLT.lean) · [Corollary B.2](RWSD/Probability/NormalizedCLT.lean) |
+| [Proposition D.4 · Exponential ergodicity](paper/main.tex#L3182) | **Formalised** for the equation in Theorem 1.1(b), as a part of Lemma 2.2. [Ergodicity.lean](RWSD/SDE/Ergodicity.lean) |
 
 ### External inputs
 
@@ -154,7 +161,7 @@ There are none: no theorem from the literature is assumed in Lean. The results t
 | Result cited in the manuscript | Lean status |
 | --- | --- |
 | Raimond and Tarrès, *Non-convergence to unstable equilibriums for continuous-time and discrete-time stochastic processes*, 2023, Theorem 2.1.1 ([Proposition A.1](paper/main.tex#L2709)) | **Not used**. Proposition A.2 is proved in discrete time, without the embedding into continuous time: [KeyEstimate.lean](RWSD/NonConvergence/KeyEstimate.lean). |
-| Menozzi, Pesce and Zhang, *Density and gradient estimates for non degenerate Brownian SDEs with unbounded measurable drift*, 2021 ([Theorem D.2](paper/main.tex#L3092)), and Meyn and Tweedie, *Stability of Markovian processes III*, 1993 ([Theorem D.1](paper/main.tex#L3022)) | **Not used**. For the equation in Theorem 1.1(b) the uniqueness in law and the minorisation condition are proved with the Euler scheme: [EulerConvergence.lean](RWSD/SDE/EulerConvergence.lean), [EulerSmallSet.lean](RWSD/SDE/EulerSmallSet.lean). |
+| Menozzi, Pesce and Zhang, *Density and gradient estimates for non degenerate Brownian SDEs with unbounded measurable drift*, 2021 ([Theorem D.2](paper/main.tex#L3092)), and Meyn and Tweedie, *Stability of Markovian processes III*, 1993 ([Theorem D.1](paper/main.tex#L3022)) | **Not used**. For the equation in Theorem 1.1(b) the uniqueness in law and the minorisation condition are proved with the Euler scheme: [EulerConvergence.lean](RWSD/SDE/EulerConvergence.lean), [EulerMinorisation.lean](RWSD/SDE/EulerMinorisation.lean). |
 | Hairer and Mattingly, *Yet another look at Harris' ergodic theorem for Markov chains*, 2011 ([Theorem D.3](paper/main.tex#L3149)) | **Formalised**. [Harris.lean](RWSD/SDE/Harris.lean) |
 | Robbins and Siegmund, *A convergence theorem for non negative almost supermartingales and some applications*, 1971 ([Proposition C.1](paper/main.tex#L2984)) | **Formalised**. [RobbinsSiegmund.lean](RWSD/Probability/RobbinsSiegmund.lean) |
 | Hall and Heyde, *Martingale limit theory and its application*, 1980, Corollary 3.1 ([proof of Proposition B.1](paper/main.tex#L2951)) | **Formalised**. [ScalarCLT.lean](RWSD/Probability/ScalarCLT.lean), adapted from a formalisation by Rémy Degenne; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). |
@@ -165,10 +172,11 @@ There are none: no theorem from the literature is assumed in Lean. The results t
 
 | Badge | Confirmed by the workflow | Not confirmed |
 | --- | --- | --- |
-| [Lean verification](.github/workflows/verification.yml) | From a fresh checkout, Lean accepts every proof in the repository, and the proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`. | That the theorems say the same as the manuscript. |
-| [Statement check](.github/workflows/statements.yml) | The theorems and lemmas, written out in terms of Mathlib in [StatementCheck](StatementCheck/Theorems.lean), follow from the library. The passages of the manuscript and the Lean statements are the ones that were compared in [docs/STATEMENT.md](docs/STATEMENT.md). | The comparison itself. It was made by AI agents and can be repeated by reading the two texts. |
+| [Lean verification](.github/workflows/verification.yml) | From a fresh checkout, Lean accepts every proof in the repository in two passes, and the proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`. | That the theorems say the same as the manuscript. The compiled files of Mathlib are downloaded and not checked again. |
+| [Statement check](.github/workflows/statements.yml) | The theorems and lemmas, written out in terms of Mathlib in [StatementCheck](StatementCheck/Theorems.lean), follow from the library. The passages of the manuscript, the text of these statements and the meaning that Lean gives to them are the ones that were compared in [docs/STATEMENT.md](docs/STATEMENT.md). | The comparison itself. It was made by AI agents, as described [here](docs/STATEMENT.md#how-the-comparison-was-made), and can be repeated by reading the two texts. |
 
-The second badge fails as soon as one of the compared statements changes in the manuscript or in Lean.
+The second badge fails if one of the recorded passages of the manuscript or one of the restatements
+is changed. It presupposes the first one, which covers the proofs of the library.
 
 ### Reproducing the checks
 
@@ -184,7 +192,7 @@ bash scripts/check_statements.sh
 ```text
 scripts/check_all.sh
   lake build --wfail                    both libraries, with warnings as errors
-                                        check for placeholders and changed resource limits
+  scripts/check_sources.py              search for placeholders, options, attributes and new syntax
   scripts/check_library_root.py         every module is reachable from the roots
   scripts/axioms.lean                   an axiom scan over the whole repository
   leanchecker                           a second pass of the kernel over all compiled proofs
@@ -194,13 +202,17 @@ scripts/check_all.sh
   scripts/check_declarations.py         the declarations named in the documents exist
 
 scripts/check_statements.sh
+  lake build --wfail StatementCheck     the restatements, with warnings as errors
+  scripts/check_sources.py              as above
   scripts/statement_check.lean          the restatements use Mathlib only and follow from the library
-  scripts/check_statements.py           the compared texts are unchanged
+  leanchecker                           a second pass of the kernel over the restatements
+  scripts/check_statements.py           the compared texts and their meaning are unchanged
+  scripts/print_statements.lean         the statements as Lean understands them, for the last check
 ```
 
 The axiom scan is the gate against an unnoticed `sorry`: it imports the library
-in a fresh process and reports every constant whose closure uses an axiom other
-than `propext`, `Classical.choice` and `Quot.sound`.
+in a fresh process, follows all constants that occur in the proofs, and fails if
+it meets an axiom other than `propext`, `Classical.choice` and `Quot.sound`.
 
 Both workflows run on pushes and pull requests to `main` and can be started manually.
 
