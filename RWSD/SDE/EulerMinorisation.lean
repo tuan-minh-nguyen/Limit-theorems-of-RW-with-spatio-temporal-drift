@@ -21,16 +21,16 @@ has the density `exp(Z)` with respect to the scheme without drift, where `Z` is 
 
 `ζ_k = ⟪P F(X_k), X_{k+1} - X_k⟫ - h ⟪P F(X_k), F(X_k)⟫ / 2`, `P = Sig⁻¹`.
 
-Since `exp(Z) ≥ exp(-C) (1 + C + Z)`, the probability that the scheme is in a set `A` at the time `1`
-is at least `exp(-C) 𝔼[(1 + C + Z) 1_A(X_{N+1})]`, and it is sufficient to show
+Since `exp(Z) ≥ exp(-C) (1 + C + Z)`, the probability that the scheme is in a set `A` at the time
+`1` is at least `exp(-C) 𝔼[(1 + C + Z) 1_A(X_{N+1})]`, and it is sufficient to show
 `𝔼[Z 1_A(X_{N+1})] ≥ -C ℙ(X_{N+1} ∈ A)` for all subsets `A` of the unit ball. The increments of the
 scheme without drift between the times `k h` and `1` are exchangeable, and hence
 
 `𝔼[⟪v, X_{k+1} - X_k⟫ 1_A(X_{N+1})] = 𝔼[⟪v, X_{N+1} - X_k⟫ 1_A(X_{N+1})] / (N + 1 - k)`.
 
-Given `X_{N+1}`, the vector `X_{N+1} - X_k` is of the order `√(1 - k h)`, and `h ∑_k (1 - k h)^(-1/2)`
-is bounded. We formulate both facts with the invariance of the measure `N(0, Sig) ⊗ N(0, Sig)` under
-rotations; see `measurePreserving_rotation`. -/
+Given `X_{N+1}`, the vector `X_{N+1} - X_k` is of the order `√(1 - k h)`, and
+`h ∑_k (1 - k h)^(-1/2)` is bounded. We formulate both facts with the invariance of the measure
+`N(0, Sig) ⊗ N(0, Sig)` under rotations; see `measurePreserving_rotation`. -/
 
 public section
 
@@ -136,8 +136,8 @@ theorem exists_multivariateGaussian_eq_map {Sig : Matrix (Fin d) (Fin d) ℝ} (h
       one_apply_eq_self]
   · simp [multivariateGaussian]
 
-/-- **The Cameron-Martin formula** for the measure `N(0, Sig)`: there is a linear map `P`, the inverse
-of `Sig`, such that the shift by `a` has the density `exp(⟪P a, w⟫ - ⟪P a, a⟫/2)`. -/
+/-- **The Cameron-Martin formula** for the measure `N(0, Sig)`: there is a linear map `P`, the
+inverse of `Sig`, such that the shift by `a` has the density `exp(⟪P a, w⟫ - ⟪P a, a⟫/2)`. -/
 theorem exists_lintegral_multivariateGaussian_add {Sig : Matrix (Fin d) (Fin d) ℝ}
     (hSig : Sig.PosDef) :
     ∃ P : Vec d →L[ℝ] Vec d, ∀ (a : Vec d) (f : Vec d → ℝ≥0∞), Measurable f →
@@ -217,7 +217,7 @@ theorem eulerKernel_zero_pow_apply {Sig : Matrix (Fin d) (Fin d) ℝ} (hSig : Si
       push_cast
       ring
     have h2 : Measurable fun u : Vec d ↦ f (x + u) := by fun_prop
-    rw [lintegral_eulerKernel_pow_succ' _ _ _ _ _ hf, h1]
+    rw [lintegral_eulerKernel_pow_succ _ _ _ _ _ hf, h1]
     simp_rw [ih]
     calc ∫⁻ y, ∫⁻ z, f z ∂((multivariateGaussian 0 Sig).map fun w ↦ y + √(n * h) • w)
           ∂(eulerKernel 0 Sig h x)
@@ -367,8 +367,8 @@ section LowerBound
 variable {Sig : Matrix (Fin d) (Fin d) ℝ} {A : Set (Vec d)} {P : Vec d →L[ℝ] Vec d}
   {b : Vec d → Vec d}
 
-/-- The integrand of the error term for a step from `p.1` with `m` steps remaining, where `p.2` is the
-value of `W`. -/
+/-- The integrand of the error term for a step from `p.1` with `m` steps remaining, where `p.2` is
+the value of `W`. -/
 private noncomputable def errIntegrand (P : Vec d →L[ℝ] Vec d) (b : Vec d → Vec d)
     (A : Set (Vec d)) (h : ℝ) (m : ℕ) : Vec d × Vec d → ℝ≥0∞ :=
   {p | p.1 + √(m * h) • p.2 ∈ A}.indicator fun p ↦ ENNReal.ofReal
@@ -388,8 +388,8 @@ private theorem measurable_err (hb : Measurable b) (hA : MeasurableSet A) (h : �
     Measurable (err Sig P b A h m) :=
   (measurable_errIntegrand hb hA h m).lintegral_prod_right'
 
-/-- One step. The factor `1 + c + ⟪√h P b(x), w⟫ - h ⟪P b(x), b(x)⟫ / 2` contains the logarithm of the
-density of the step. -/
+/-- One step. The factor `1 + c + ⟪√h P b(x), w⟫ - h ⟪P b(x), b(x)⟫ / 2` contains the logarithm of
+the density of the step. -/
 private theorem ofReal_mul_hit_le (hA : MeasurableSet A) {h : ℝ} (hh : 0 ≤ h) (n : ℕ) (c : ℝ)
     (x : Vec d) :
     ENNReal.ofReal ((1 + c) * (multivariateGaussian 0 Sig).real (hit A ((n + 1 : ℕ) * h) x)) ≤
@@ -465,9 +465,9 @@ private theorem ofReal_mul_hit_le (hA : MeasurableSet A) {h : ℝ} (hh : 0 ≤ h
   rw [h1, ha]
   linarith
 
-/-- The lower bound for `n` steps: `(1 + c) P₀ ≤ e^c P + R` for every real number `c`, where `P₀` and
-`P` are the probabilities that the schemes without and with drift, started from `x`, are in `A` after
-`n` steps, and `R` is the sum of the error terms. -/
+/-- The lower bound for `n` steps: `(1 + c) P₀ ≤ e^c P + R` for every real number `c`, where `P₀`
+and `P` are the probabilities that the schemes without and with drift, started from `x`, are in `A`
+after `n` steps, and `R` is the sum of the error terms. -/
 private theorem ofReal_mul_hit_le_pow (hb : Measurable b)
     (hP : ∀ (a : Vec d) (f : Vec d → ℝ≥0∞), Measurable f →
       ∫⁻ w, f (w + a) ∂(multivariateGaussian 0 Sig) =
@@ -517,7 +517,7 @@ private theorem ofReal_mul_hit_le_pow (hb : Measurable b)
     -- the Cameron-Martin formula
     have h2 : ∫⁻ w, F w ∂γ = (eulerKernel b Sig h ^ (n + 1)) x A := by
       rw [hF, ← hP _ (fun w ↦ (eulerKernel b Sig h ^ n) (x + √h • w) A) hf,
-        eulerKernel_pow_succ_apply' _ _ _ _ _ hA, lintegral_eulerKernel hb _ _ _ hKm]
+        eulerKernel_pow_succ_apply _ _ _ _ _ hA, lintegral_eulerKernel hb _ _ _ hKm]
       refine lintegral_congr fun w ↦ ?_
       congr 1
       rw [smul_add, smul_smul, Real.mul_self_sqrt hh]
@@ -526,7 +526,7 @@ private theorem ofReal_mul_hit_le_pow (hb : Measurable b)
     have h3 : ∀ k, ∫⁻ w, ∫⁻ z, err Sig P b A h (n - k) z ∂((eulerKernel 0 Sig h ^ k) (x + √h • w))
         ∂γ = ∫⁻ z, err Sig P b A h (n + 1 - (k + 1)) z ∂((eulerKernel 0 Sig h ^ (k + 1)) x) :=
       fun k ↦ by
-      rw [lintegral_eulerKernel_pow_succ' _ _ _ _ _ (hem _),
+      rw [lintegral_eulerKernel_pow_succ _ _ _ _ _ (hem _),
         lintegral_eulerKernel measurable_zero _ _ _ (by simpa using hsm k)]
       simp only [Pi.zero_apply, smul_zero, add_zero, Nat.add_sub_add_right, hγ]
     refine (add_le_add h1 le_rfl).trans (le_of_eq ?_)
@@ -664,8 +664,8 @@ private theorem sum_inv_sqrt_le (n : ℕ) :
       nlinarith [sq_nonneg (√((n + 1 : ℕ) : ℝ) - √(n : ℝ))]
     linarith
 
-/-- The sum of the error terms is at most a multiple of the probability that the scheme without drift
-is in `A` at the time `1`. -/
+/-- The sum of the error terms is at most a multiple of the probability that the scheme without
+drift is in `A` at the time `1`. -/
 private theorem sum_lintegral_err_le (hSig : Sig.PosSemidef) (hb : Measurable b)
     (hb1 : ∀ y, ‖b y‖ ≤ 1 + 2 * ‖y‖) {h : ℝ} (hh : 0 ≤ h) {n : ℕ} (hn : (n : ℝ) * h = 1)
     (hA : MeasurableSet A) {ρ : ℝ} (hρA : ∀ y ∈ A, ‖y‖ ≤ ρ) {R : ℝ} {x : Vec d} (hx : ‖x‖ ≤ R) :
@@ -713,8 +713,8 @@ end LowerBound
 
 /-- **The minorisation condition** for the Euler scheme of the limiting equation. Consider `N + 1`
 steps of the size `1/(N+1)`. For every `R` there are `κ > 0` and a probability measure `ν`, which do
-not depend on `N`, such that the law of the scheme started from `x` is at least `κ ν` for all `x` with
-`‖x‖² ≤ R`. -/
+not depend on `N`, such that the law of the scheme started from `x` is at least `κ ν` for all `x`
+with `‖x‖² ≤ R`. -/
 theorem exists_eulerKernel_minorisation {α : ℝ} (hα : 0 < α) (hα1 : α < 1)
     {Sig : Matrix (Fin d) (Fin d) ℝ} (hSig : Sig.PosDef) (R : ℝ) :
     ∃ (κ : ℝ) (ν : Measure (Vec d)), 0 < κ ∧ IsProbabilityMeasure ν ∧

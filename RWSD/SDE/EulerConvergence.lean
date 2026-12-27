@@ -50,7 +50,7 @@ end
 
 /-- If `Z` has the law `N(0, r I)`, then `Sig^(1/2) Z` has the law of `√r W`, where `W` has the law
 `N(0, Sig)`. -/
-private theorem map_mulVec_sqrtMatrix (Sig : Matrix (Fin d) (Fin d) ℝ) {r : ℝ} (hr : 0 ≤ r) :
+theorem map_mulVec_sqrtMatrix_smul_one (Sig : Matrix (Fin d) (Fin d) ℝ) {r : ℝ} (hr : 0 ≤ r) :
     (multivariateGaussian (0 : Vec d) (r • (1 : Matrix (Fin d) (Fin d) ℝ))).map
       (mulVec (sqrtMatrix Sig)) = (multivariateGaussian 0 Sig).map fun w ↦ Real.sqrt r • w := by
   rw [multivariateGaussian, multivariateGaussian, sqrt_smul_one hr,
@@ -111,7 +111,7 @@ private theorem lintegral_mul_step [IsFiniteMeasure P] (hB : IsBrownianMotion P 
       ∂(P.map fun ω ↦ B τ' ω - B τ ω) = ∫⁻ z, ψ z ∂(eulerKernel b Sig r y) := by
     have hψ' : Measurable fun v : Vec d ↦ ψ (y + r • b y + v) := by fun_prop
     rw [hB.map_sub τ τ' hτ, euler_aux_lintegral hb Sig r y hψ, ← lintegral_map hψ' hm,
-      map_mulVec_sqrtMatrix Sig hr, lintegral_map hψ' (by fun_prop)]
+      map_mulVec_sqrtMatrix_smul_one Sig hr, lintegral_map hψ' (by fun_prop)]
   calc ∫⁻ ω, ρ ω * ψ (Y ω + r • b (Y ω) + mulVec (sqrtMatrix Sig) (B τ' ω - B τ ω)) ∂P
       = ∫⁻ p, p.1.1 * ψ (p.1.2 + r • b p.1.2 + mulVec (sqrtMatrix Sig) p.2)
           ∂(P.map fun ω ↦ ((ρ ω, Y ω), B τ' ω - B τ ω)) := (lintegral_map hG (hU'.prodMk hZ)).symm

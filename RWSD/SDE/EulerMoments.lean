@@ -10,11 +10,9 @@ The first part of this file contains elementary properties of the drift `F(x) = 
 limiting equation and of the transition kernel `eulerKernel b Sig h`, whose value at `x` is the law
 of `x + h b(x) + √h W`, where `W` has the law `N(0, Sig)`.
 
-The second part contains the Lyapunov estimate for the drift `F`. By
-`𝔼‖x + h F(x) + √h W‖² = ‖x + h F(x)‖² + h tr(Sig)` and `⟪x, F(x)⟫ = -‖x‖²/2 + ‖x‖^(α+1)`, one step
-of the scheme with a small step size `h` maps the function `‖x‖²` to a function that is at most
-`(1 - h/4) ‖x‖² + h K`. By iteration, the second moment after `N` steps is at most
-`exp(-h N/4) ‖x‖² + 4 K`; see `exists_lintegral_eulerKernel_pow_le`. -/
+The second part contains the second moments of the steps: `𝔼‖a + c W‖² = ‖a‖² + c² tr(Sig)`, and by
+`⟪x, F(x)⟫ = -‖x‖²/2 + ‖x‖^(α+1)` the deterministic part of a step with a small step size `h`
+satisfies `‖x + h F(x)‖² ≤ (1 - h/4) ‖x‖² + h C`; see `exists_norm_add_smul_limitDrift_sq_le`. -/
 
 public section
 
@@ -105,16 +103,8 @@ theorem eulerKernel_pow_zero_apply (b : Vec d → Vec d) (Sig : Matrix (Fin d) (
     (x : Vec d) : (eulerKernel b Sig h ^ 0) x = Measure.dirac x := by
   rw [pow_zero, show (1 : Kernel (Vec d) (Vec d)) = Kernel.id from rfl, Kernel.id_apply]
 
-/-- The Chapman-Kolmogorov equation: `n + 1` steps are `n` steps followed by one step. -/
-theorem lintegral_eulerKernel_pow_succ (b : Vec d → Vec d) (Sig : Matrix (Fin d) (Fin d) ℝ)
-    (h : ℝ) (n : ℕ) (x : Vec d) {f : Vec d → ℝ≥0∞} (hf : Measurable f) :
-    ∫⁻ y, f y ∂((eulerKernel b Sig h ^ (n + 1)) x) =
-      ∫⁻ y, ∫⁻ z, f z ∂(eulerKernel b Sig h y) ∂((eulerKernel b Sig h ^ n) x) := by
-  rw [pow_succ']
-  exact Kernel.lintegral_comp _ _ _ hf
-
 /-- The Chapman-Kolmogorov equation: `n + 1` steps are one step followed by `n` steps. -/
-theorem lintegral_eulerKernel_pow_succ' (b : Vec d → Vec d) (Sig : Matrix (Fin d) (Fin d) ℝ)
+theorem lintegral_eulerKernel_pow_succ (b : Vec d → Vec d) (Sig : Matrix (Fin d) (Fin d) ℝ)
     (h : ℝ) (n : ℕ) (x : Vec d) {f : Vec d → ℝ≥0∞} (hf : Measurable f) :
     ∫⁻ y, f y ∂((eulerKernel b Sig h ^ (n + 1)) x) =
       ∫⁻ y, ∫⁻ z, f z ∂((eulerKernel b Sig h ^ n) y) ∂(eulerKernel b Sig h x) := by
@@ -122,7 +112,7 @@ theorem lintegral_eulerKernel_pow_succ' (b : Vec d → Vec d) (Sig : Matrix (Fin
   exact Kernel.lintegral_comp _ _ _ hf
 
 /-- The Chapman-Kolmogorov equation for the transition probabilities. -/
-theorem eulerKernel_pow_succ_apply' (b : Vec d → Vec d) (Sig : Matrix (Fin d) (Fin d) ℝ)
+theorem eulerKernel_pow_succ_apply (b : Vec d → Vec d) (Sig : Matrix (Fin d) (Fin d) ℝ)
     (h : ℝ) (n : ℕ) (x : Vec d) {A : Set (Vec d)} (hA : MeasurableSet A) :
     (eulerKernel b Sig h ^ (n + 1)) x A =
       ∫⁻ y, (eulerKernel b Sig h ^ n) y A ∂(eulerKernel b Sig h x) := by
@@ -180,15 +170,7 @@ theorem lintegral_norm_add_smul_sq_multivariateGaussian {Sig : Matrix (Fin d) (F
     integral_const_mul, h4, integral_norm_sq_multivariateGaussian hSig]
   simp
 
-/-- The second moment after one step from `x` is `‖x + h b(x)‖² + h tr(Sig)`. -/
-theorem lintegral_norm_sq_eulerKernel {b : Vec d → Vec d} (hb : Measurable b)
-    {Sig : Matrix (Fin d) (Fin d) ℝ} (hSig : Sig.PosSemidef) {h : ℝ} (hh : 0 ≤ h) (x : Vec d) :
-    ∫⁻ y, ENNReal.ofReal (‖y‖ ^ 2) ∂(eulerKernel b Sig h x) =
-      ENNReal.ofReal (‖x + h • b x‖ ^ 2 + h * Sig.trace) := by
-  rw [lintegral_eulerKernel hb Sig h x (by fun_prop),
-    lintegral_norm_add_smul_sq_multivariateGaussian hSig, Real.sq_sqrt hh]
-
-/-! ### The Lyapunov estimate -/
+/-! ### The deterministic part of a step -/
 
 /-- For `α < 1` and `ε > 0` the function `ε r² + C` dominates `r^(α+1)` if `C` is large. -/
 private theorem exists_rpow_add_one_le {α ε : ℝ} (hα : 0 < α) (hα1 : α < 1) (hε : 0 < ε) :
@@ -236,68 +218,5 @@ theorem exists_norm_add_smul_limitDrift_sq_le {α : ℝ} (hα : 0 < α) (hα1 : 
     rw [sq h]
     gcongr
   linarith
-
-/-- If one step maps `V` to a function that is at most `ρ V + (1 - ρ) K`, then `n` steps map `V` to
-a function that is at most `ρ^n V + K`. -/
-theorem lintegral_eulerKernel_pow_le_of_step {b : Vec d → Vec d} (hb : Measurable b)
-    (Sig : Matrix (Fin d) (Fin d) ℝ) (h : ℝ) {V : Vec d → ℝ} (hV : Measurable V)
-    (hV0 : ∀ x, 0 ≤ V x) {ρ K : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) (hK : 0 ≤ K)
-    (hstep : ∀ x, ∫⁻ y, ENNReal.ofReal (V y) ∂(eulerKernel b Sig h x) ≤
-      ENNReal.ofReal (ρ * V x + (1 - ρ) * K)) (n : ℕ) (x : Vec d) :
-    ∫⁻ y, ENNReal.ofReal (V y) ∂((eulerKernel b Sig h ^ n) x) ≤
-      ENNReal.ofReal (ρ ^ n * V x + K) := by
-  have hρ : 0 ≤ (1 - ρ) * K := mul_nonneg (by linarith) hK
-  induction n with
-  | zero =>
-    rw [eulerKernel_pow_zero_apply, lintegral_dirac' _ hV.ennreal_ofReal, pow_zero, one_mul]
-    exact ENNReal.ofReal_le_ofReal (by linarith)
-  | succ n ih =>
-    have := isMarkovKernel_eulerKernel_pow hb Sig h n
-    rw [lintegral_eulerKernel_pow_succ b Sig h n x hV.ennreal_ofReal]
-    calc ∫⁻ y, ∫⁻ z, ENNReal.ofReal (V z) ∂(eulerKernel b Sig h y) ∂((eulerKernel b Sig h ^ n) x)
-        ≤ ∫⁻ y, (ENNReal.ofReal ρ * ENNReal.ofReal (V y) + ENNReal.ofReal ((1 - ρ) * K))
-            ∂((eulerKernel b Sig h ^ n) x) := by
-          refine lintegral_mono fun y ↦ (hstep y).trans (le_of_eq ?_)
-          rw [ENNReal.ofReal_add (mul_nonneg hρ0 (hV0 y)) hρ, ENNReal.ofReal_mul hρ0]
-      _ = ENNReal.ofReal ρ * ∫⁻ y, ENNReal.ofReal (V y) ∂((eulerKernel b Sig h ^ n) x) +
-            ENNReal.ofReal ((1 - ρ) * K) := by
-          rw [lintegral_add_right _ measurable_const, lintegral_const_mul _ hV.ennreal_ofReal,
-            lintegral_const, measure_univ, mul_one]
-      _ ≤ ENNReal.ofReal ρ * ENNReal.ofReal (ρ ^ n * V x + K) + ENNReal.ofReal ((1 - ρ) * K) := by
-          gcongr
-      _ = ENNReal.ofReal (ρ ^ (n + 1) * V x + K) := by
-          have h1 : 0 ≤ ρ ^ n * V x + K := by have := hV0 x; positivity
-          rw [← ENNReal.ofReal_mul hρ0, ← ENNReal.ofReal_add (mul_nonneg hρ0 h1) hρ]
-          congr 1
-          ring
-
-/-- **The Lyapunov estimate** for the Euler scheme of the limiting equation: if the step size `h` is
-small, then the second moment after `N` steps from `x` is at most `exp(-c h N) ‖x‖² + K`, where the
-constants `c > 0` and `K` do not depend on `h`, `N` and `x`. -/
-theorem exists_lintegral_eulerKernel_pow_le {α : ℝ} (hα : 0 < α) (hα1 : α < 1)
-    (Sig : Matrix (Fin d) (Fin d) ℝ) (hSig : Sig.PosDef) :
-    ∃ c > 0, ∃ K ≥ 0, ∃ h₀ > 0, ∀ h : ℝ, 0 < h → h ≤ h₀ → ∀ (N : ℕ) (x : Vec d),
-      ∫⁻ y, ENNReal.ofReal (‖y‖ ^ 2) ∂((eulerKernel (limitDrift α) Sig h ^ N) x) ≤
-        ENNReal.ofReal (Real.exp (-(c * h * N)) * ‖x‖ ^ 2 + K) := by
-  obtain ⟨C, hC0, hC⟩ := exists_norm_add_smul_limitDrift_sq_le (d := d) hα hα1
-  have hT : 0 ≤ Sig.trace := hSig.posSemidef.trace_nonneg
-  refine ⟨1 / 4, by norm_num, 4 * (C + Sig.trace), by positivity, 1 / 16, by norm_num,
-    fun h h0 h1 N x ↦ ?_⟩
-  have h2 := lintegral_eulerKernel_pow_le_of_step (measurable_limitDrift α) Sig h
-    (V := fun x ↦ ‖x‖ ^ 2) (ρ := 1 - h / 4) (K := 4 * (C + Sig.trace)) (by fun_prop)
-    (fun x ↦ by positivity) (by linarith) (by linarith) (by positivity) (fun x ↦ by
-      rw [lintegral_norm_sq_eulerKernel (measurable_limitDrift α) hSig.posSemidef h0.le]
-      refine ENNReal.ofReal_le_ofReal ?_
-      linarith [hC h h0.le h1 x]) N x
-  refine h2.trans (ENNReal.ofReal_le_ofReal ?_)
-  gcongr
-  calc (1 - h / 4) ^ N ≤ Real.exp (-(h / 4)) ^ N := by
-        gcongr
-        · linarith
-        · exact Real.one_sub_le_exp_neg _
-    _ = Real.exp (-(1 / 4 * h * N)) := by
-        rw [← Real.exp_nat_mul]
-        congr 1
-        ring
 
 end RWSD

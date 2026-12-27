@@ -10,8 +10,8 @@ probability, see `DiffusionScheme.exists_measureReal_stopping_le`. As in the man
 terms between `σ` and `τ` are estimated on the event `A_n` that `‖G_j‖ ≤ R` for all `j ≥ n` with
 `t_j - t_n ≤ T`, whose probability is close to one by condition (i).
 
-In `RWSD.Nonlinear.Critical.Modulus` we derive from condition (ii) and from Lemma 2.5 a bound for the
-modulus of continuity of the sequence `(G_j)` in the time scale `t_j`. -/
+In `RWSD.Nonlinear.Critical.Modulus` we derive from condition (ii) and from Lemma 2.5 a bound for
+the modulus of continuity of the sequence `(G_j)` in the time scale `t_j`. -/
 
 public section
 

@@ -30,8 +30,8 @@ theorem charFun_map_inner_one {Ω' : Type*} {mΩ' : MeasurableSpace Ω'} {P : Me
   rw [charFun_apply, charFun_apply, integral_map hZ (by fun_prop), integral_map hZv (by fun_prop)]
   simp
 
-/-- **The Cramér-Wold theorem.** If `⟪Y n, v⟫` converges in distribution to `⟪Z, v⟫` for every vector
-`v`, then `Y n` converges in distribution to `Z`. -/
+/-- **The Cramér-Wold theorem.** If `⟪Y n, v⟫` converges in distribution to `⟪Z, v⟫` for every
+vector `v`, then `Y n` converges in distribution to `Z`. -/
 theorem tendstoInDistribution_of_forall_inner [IsProbabilityMeasure μ]
     {Y : ℕ → Ω → EuclideanSpace ℝ κ} (hY : ∀ n, AEMeasurable (Y n) μ) {Ω' : Type*}
     {mΩ' : MeasurableSpace Ω'} {P : Measure Ω'} [IsProbabilityMeasure P]

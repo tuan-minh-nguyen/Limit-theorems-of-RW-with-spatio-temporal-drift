@@ -12,7 +12,9 @@ The assumptions of the paper can be satisfied:
   satisfies Assumptions 1 and 2;
 * `exists_linearAssumption`: for all matrices `A` with `0 < λ_min(A) ≤ λ_max(A) < 1` and all
   positive definite matrices `Sig` there is a walk that satisfies Assumptions 1 and 3;
-* `exists_linearAssumption_jordanBlock`: this includes the critical case of Theorem 1.2(c).
+* `exists_linearAssumption_jordanBlock`: this includes the critical case of Theorem 1.2(c);
+* `exists_linearAssumption_rotation`: it also includes the critical case of Theorem 1.3 with two
+  eigenvalues that are not real, a complex matrix `Q` and real matrices `D_n`.
 
 For the first walk we choose `L > 0` with `d L^α = L`. If the walk is at the point `s` at the time
 `n`, then it moves to `s ± L e_i` with the probabilities `(1 ± d H_i(s) / (L n^β)) / (2 d)` for
@@ -716,6 +718,127 @@ theorem exists_linearAssumption_jordanBlock (d_pos : 1 ≤ d) {Sig : Matrix (Fin
   obtain ⟨w, hw, h4⟩ := (isGreatest_lambdaMax A).1
   exact ⟨A, h1, exists_linearAssumption (by rw [← h3, h2 z hz]; norm_num)
     (by rw [← h4, h2 w hw]; norm_num) hSig⟩
+
+/-- The matrix with the eigenvalues `1/2 + i` and `1/2 - i`. -/
+private noncomputable def rotationMatrix : Matrix (Fin 2) (Fin 2) ℝ := !![1 / 2, -1; 1, 1 / 2]
+
+private theorem re_eq_of_mem_eigenvalues_rotationMatrix {z : ℂ}
+    (hz : z ∈ eigenvalues rotationMatrix) : z.re = 1 / 2 := by
+  have h1 : ¬ IsUnit (algebraMap ℂ (Matrix (Fin 2) (Fin 2) ℂ) z -
+      rotationMatrix.map (algebraMap ℝ ℂ)) := spectrum.mem_iff.1 hz
+  rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not, Matrix.det_fin_two] at h1
+  simp only [Matrix.sub_apply, Matrix.algebraMap_matrix_apply, rotationMatrix, Matrix.map_apply,
+    Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one, Fin.isValue, if_true, zero_ne_one, one_ne_zero, if_false,
+    Algebra.algebraMap_self, RingHom.id_apply, Complex.coe_algebraMap] at h1
+  push_cast at h1
+  have h2 : (z - 1 / 2 - Complex.I) * (z - 1 / 2 + Complex.I) = 0 := by
+    linear_combination h1 - Complex.I_sq
+  rcases mul_eq_zero.1 h2 with h3 | h3
+  · have h4 := congrArg Complex.re h3
+    simp only [Complex.sub_re, Complex.I_re, Complex.zero_re] at h4
+    norm_num at h4
+    linarith
+  · have h4 := congrArg Complex.re h3
+    simp only [Complex.sub_re, Complex.add_re, Complex.I_re, Complex.zero_re] at h4
+    norm_num at h4
+    linarith
+
+/-- The hypotheses of Theorem 1.3 can be satisfied with eigenvalues that are not real. The matrix
+`A` with the rows `(1/2, -1)` and `(1, 1/2)` has the eigenvalues `1/2 + i` and `1/2 - i`. Hence
+`E_c = ℝ²`, and the matrix `A_c` has a Jordan form with two blocks of size one and a complex matrix
+`Q`. The matrices `D_n = (log n)^(1/2) I` are real. For every positive definite matrix `Sig` there
+is a walk that satisfies Assumptions 1 and 3. -/
+theorem exists_linearAssumption_rotation {Sig : Matrix (Fin 2) (Fin 2) ℝ} (hSig : Sig.PosDef) :
+    ∃ A : Matrix (Fin 2) (Fin 2) ℝ, A = !![1 / 2, -1; 1, 1 / 2] ∧
+      (∃ (bc : OrthonormalBasis (Σ _ : Fin 2, Fin 1) ℝ (spectralSubspace A {1 / 2}))
+        (lam : Fin 2 → ℂ) (Q Q' : Matrix (Σ _ : Fin 2, Fin 1) (Σ _ : Fin 2, Fin 1) ℂ),
+        (∀ r, (lam r).im ≠ 0) ∧
+        IsCriticalJordanForm (restrictMatrix A bc) (fun _ ↦ 1) lam Q Q' ∧
+        ∀ n : ℕ, Q * logScale (fun _ ↦ 1) n * Q' = (Real.log n ^ (1 / 2 : ℝ) •
+          (1 : Matrix (Σ _ : Fin 2, Fin 1) (Σ _ : Fin 2, Fin 1) ℝ)).map (algebraMap ℝ ℂ)) ∧
+      ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+        (X : ℕ → Ω → Vec 2) (hX : ∀ n, Measurable (X n)),
+        MomentAssumption P X ∧ LinearAssumption P (history X hX) X A Sig := by
+  refine ⟨rotationMatrix, rfl, ?_, ?_⟩
+  · -- the subspaces `E_s` and `E_u` are trivial
+    have h1 {s : Set ℝ} (hs : (1 / 2 : ℝ) ∉ s) : spectralSubspace rotationMatrix s = ⊥ := by
+      rw [spectralSubspace_eq]
+      refine (iSup₂_eq_bot).2 fun z hz ↦ iSup_eq_bot.2 fun h ↦ absurd h ?_
+      rwa [re_eq_of_mem_eigenvalues_rotationMatrix hz]
+    have h2 : spectralSubspace rotationMatrix {1 / 2} = ⊤ := by
+      obtain ⟨Ps, Pc, Pu, hP⟩ := exists_isSpectralProjections rotationMatrix
+      refine Submodule.eq_top_iff'.2 fun x ↦ ?_
+      have h3 := hP.mem_stable x
+      have h4 := hP.mem_unstable x
+      rw [h1 (by simp), Submodule.mem_bot] at h3 h4
+      have h5 : mulVec (Ps + Pc + Pu) x = x := by rw [hP.add_eq_one, one_mulVec]
+      rw [add_mulVec, add_mulVec, h3, h4, zero_add, add_zero] at h5
+      rw [← h5]
+      exact hP.mem_center x
+    -- the standard basis
+    set e : (Σ _ : Fin 2, Fin 1) ≃ Fin 2 := Equiv.sigmaUnique (Fin 2) fun _ ↦ Fin 1 with he
+    set bc : OrthonormalBasis (Σ _ : Fin 2, Fin 1) ℝ (spectralSubspace rotationMatrix {1 / 2}) :=
+      ((EuclideanSpace.basisFun (Fin 2) ℝ).map
+        (LinearIsometryEquiv.ofTop (Vec 2) _ h2).symm).reindex e.symm with hbc
+    have h3 : restrictMatrix rotationMatrix bc = rotationMatrix.submatrix e e := by
+      have h4 (i : Σ _ : Fin 2, Fin 1) (j : Fin 2) :
+          basisMatrix bc i j = if e i = j then 1 else 0 := by
+        have h5 : (bc i : Vec 2) = EuclideanSpace.single (e i) 1 := by
+          rw [hbc, OrthonormalBasis.reindex_apply, OrthonormalBasis.map_apply, Equiv.symm_symm,
+            EuclideanSpace.basisFun_apply]
+          rfl
+        rw [basisMatrix, h5, PiLp.single_apply]
+        simp only [eq_comm]
+      ext i j
+      simp [restrictMatrix, Matrix.mul_apply, h4]
+    -- the matrix `Q` with the eigenvectors `(1, -i)` and `(1, i)`, and its inverse
+    set Q : Matrix (Σ _ : Fin 2, Fin 1) (Σ _ : Fin 2, Fin 1) ℂ :=
+      fun i r ↦ if i.1 = 0 then 1 else if r.1 = 0 then -Complex.I else Complex.I with hQ
+    set Q' : Matrix (Σ _ : Fin 2, Fin 1) (Σ _ : Fin 2, Fin 1) ℂ :=
+      fun r i ↦ if i.1 = 0 then 1 / 2 else if r.1 = 0 then Complex.I / 2 else -Complex.I / 2
+      with hQ'
+    have hsum {M : Type} [AddCommMonoid M] (f : (Σ _ : Fin 2, Fin 1) → M) :
+        ∑ q, f q = f ⟨0, 0⟩ + f ⟨1, 0⟩ := by
+      rw [Fintype.sum_sigma, Fin.sum_univ_two, Fin.sum_univ_one, Fin.sum_univ_one]
+    have hmul : Q * Q' = 1 := by
+      ext ⟨i, i'⟩ ⟨j, j'⟩
+      rw [Matrix.mul_apply, hsum]
+      fin_cases i <;> fin_cases j <;> fin_cases i' <;> fin_cases j' <;>
+        norm_num [hQ, hQ', Complex.ext_iff]
+    refine ⟨bc, ![1 / 2 + Complex.I, 1 / 2 - Complex.I], Q, Q', fun r ↦ ?_,
+      ⟨hmul, mul_eq_one_comm.1 hmul, ?_, fun r ↦ ?_⟩, fun n ↦ ?_⟩
+    · fin_cases r <;> simp
+    · have h4 : jordanMatrix (fun _ : Fin 2 ↦ 1) ![1 / 2 + Complex.I, 1 / 2 - Complex.I] =
+          Matrix.diagonal fun q ↦ ![1 / 2 + Complex.I, 1 / 2 - Complex.I] q.1 := by
+        ext ⟨i, i'⟩ ⟨j, j'⟩
+        fin_cases i <;> fin_cases j <;> fin_cases i' <;> fin_cases j' <;>
+          simp [jordanMatrix, jordanBlock, Matrix.blockDiagonal'_apply]
+      rw [h3, h4]
+      ext ⟨i, i'⟩ ⟨j, j'⟩
+      rw [Matrix.mul_apply, hsum, Matrix.mul_diagonal, Matrix.mul_diagonal]
+      fin_cases i <;> fin_cases j <;> fin_cases i' <;> fin_cases j' <;>
+        norm_num [hQ, hQ', he, rotationMatrix, Equiv.sigmaUnique, Complex.ext_iff]
+    · fin_cases r <;> simp
+    · have h4 : logScale (fun _ : Fin 2 ↦ 1) n =
+          ((Real.log n ^ (1 / 2 : ℝ) : ℝ) : ℂ) • (1 : Matrix (Σ _ : Fin 2, Fin 1) _ ℂ) := by
+        rw [← Matrix.diagonal_one, ← Matrix.diagonal_smul, logScale]
+        congr 1
+        funext q
+        have h5 : coIndex q.2 = 0 := by
+          simp only [coIndex]
+          omega
+        simp [h5]
+      rw [h4, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hmul]
+      ext i j
+      by_cases h5 : i = j <;> simp [h5]
+  · -- the walk
+    have hne : Nonempty (Fin 2) := ⟨0⟩
+    obtain ⟨z, hz, h1⟩ := (isLeast_lambdaMin rotationMatrix).1
+    obtain ⟨w, hw, h2⟩ := (isGreatest_lambdaMax rotationMatrix).1
+    exact exists_linearAssumption
+      (by rw [← h1, re_eq_of_mem_eigenvalues_rotationMatrix hz]; norm_num)
+      (by rw [← h2, re_eq_of_mem_eigenvalues_rotationMatrix hw]; norm_num) hSig
 
 /-! ### A restriction in Assumption 2 -/
 

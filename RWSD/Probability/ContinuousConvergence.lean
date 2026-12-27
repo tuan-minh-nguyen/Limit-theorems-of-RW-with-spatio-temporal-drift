@@ -8,12 +8,13 @@ public import Mathlib.Topology.Compactification.OnePoint.Basic
 
 Let `f_n` and `g` be maps such that `f_n(x_n) → g(x)` whenever `n → ∞` and `x_n → x`.
 
-* `isCompact_image_union_iUnion_image`: if the maps are continuous and `K` is compact, then the union
-  of `g(K)` and of all `f_n(K)` is compact.
-* `tendstoInDistribution_comp_of_ae_tendsto`, the continuous mapping theorem: if the random variables
-  `W_k` converge in distribution to `W`, then `f_k(W_k)` converges in distribution to `g(W)`. Here it
-  is sufficient that the condition holds for almost every value `x` of `W`. For a constant sequence
-  `f_k = g` this is Theorem 2.7 in Billingsley, *Convergence of probability measures*, 1999. -/
+* `isCompact_image_union_iUnion_image`: if the maps are continuous and `K` is compact, then the
+  union of `g(K)` and of all `f_n(K)` is compact.
+* `tendstoInDistribution_comp_of_ae_tendsto`, the continuous mapping theorem: if the random
+  variables `W_k` converge in distribution to `W`, then `f_k(W_k)` converges in distribution to
+  `g(W)`. Here it is sufficient that the condition holds for almost every value `x` of `W`. For a
+  constant sequence `f_k = g` this is Theorem 2.7 in Billingsley, *Convergence of probability
+  measures*, 1999. -/
 
 public section
 
@@ -61,8 +62,8 @@ theorem isCompact_image_union_iUnion_image (hf : ∀ n, Continuous (f n)) (hg : 
   rw [h2]
   exact (isCompact_univ.prod hK).image h1
 
-/-- **The continuous mapping theorem** for a sequence of maps. Suppose that the random variables `W_k`
-converge in distribution to `W`, and that for almost every value `x` of `W` we have
+/-- **The continuous mapping theorem** for a sequence of maps. Suppose that the random variables
+`W_k` converge in distribution to `W`, and that for almost every value `x` of `W` we have
 `f_k(x_k) → g(x)` whenever `k → ∞` and `x_k → x`. Then `f_k(W_k)` converges in distribution to
 `g(W)`. -/
 theorem tendstoInDistribution_comp_of_ae_tendsto [MeasurableSpace S] [OpensMeasurableSpace S]

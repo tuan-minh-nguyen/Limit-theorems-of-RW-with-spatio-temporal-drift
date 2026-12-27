@@ -13,12 +13,12 @@ Let `β = (α+1)/2` with `0 < α < 1`. The rescaled walk `G_n = S_n / √n` conv
 the unique stationary distribution `π` of `dX_t = (-X_t/2 + H(X_t)) dt + Sig^(1/2) dB_t`.
 
 The proof follows Section 2.2 of the manuscript. If `G_{n_k}` converges in distribution to `ν`, then
-for every `T > 0` we go back in the logarithmic time by `T`: we apply Lemma 2.7 on `[0, T + 1]` to the
-processes that start at the times `ℓ_k = min {m : t_{n_k} - t_m ≤ T}`, and the continuous mapping
-theorem for the values at the times `T_k = t_{n_k} - t_{ℓ_k} → T`. Hence there is a probability
-measure `ν_T` with `ν = ν_T P_T`, where `(P_t)` is the transition semigroup of the limiting equation.
-Since the second moments of the measures `ν_T` are bounded, the exponential ergodicity of `(P_t)`
-gives `ν = π`. -/
+for every `T > 0` we go back in the logarithmic time by `T`: we apply Lemma 2.7 on `[0, T + 1]` to
+the processes that start at the times `ℓ_k = min {m : t_{n_k} - t_m ≤ T}`, and the continuous
+mapping theorem for the values at the times `T_k = t_{n_k} - t_{ℓ_k} → T`. Hence there is a
+probability measure `ν_T` with `ν = ν_T P_T`, where `(P_t)` is the transition semigroup of the
+limiting equation. Since the second moments of the measures `ν_T` are bounded, the exponential
+ergodicity of `(P_t)` gives `ν = π`. -/
 
 public section
 

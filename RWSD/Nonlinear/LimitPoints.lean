@@ -174,7 +174,7 @@ theorem norm_noiseFactor_le {α γ : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) (hγ0
     _ ≤ ‖x‖ + 1 * (2 + 4 * ‖x‖) := by gcongr
     _ = 2 + 5 * ‖x‖ := by ring
 
-/-- `|driftError n x| ≤ 12 (1 + 2 ‖x‖)² / n²`. -/
+/-- `|driftError n x| ≤ 6 (1 + 2 ‖x‖)² / n²`. -/
 theorem abs_driftError_le {α γ : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) {n : ℕ}
     (hn : 1 ≤ n) (x : Vec d) :
     |driftError α γ n x| ≤ 6 * (1 + 2 * ‖x‖) ^ 2 * ((n : ℝ) ^ 2)⁻¹ := by

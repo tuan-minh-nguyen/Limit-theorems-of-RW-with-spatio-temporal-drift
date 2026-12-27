@@ -164,8 +164,8 @@ theorem sum_inv_mul_measureReal_le [IsProbabilityMeasure P]
           (integrable_const _).indicator (hA' j hj)) (integrable_const _) hδ
     _ = δ := by simp
 
-/-- The drift part of the sum over a random window, see (18) in the manuscript: if `‖G_j‖ ≤ R` for all
-`n ≤ j < N`, then `‖∑_j 1_{A_j} a_j‖ ≤ C (1 + R) δ`. -/
+/-- The drift part of the sum over a random window, see (18) in the manuscript: if `‖G_j‖ ≤ R` for
+all `n ≤ j < N`, then `‖∑_j 1_{A_j} a_j‖ ≤ C (1 + R) δ`. -/
 theorem exists_norm_window_driftStep_le (h : DiffusionScheme P 𝓕 α Sig G U) (hα : 0 < α)
     (hα1 : α < 1) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ n ≥ 1, ∀ (N : ℕ) (A : ℕ → Set Ω) (δ : ℝ), ∀ R ≥ 0, ∀ ω,
@@ -260,8 +260,8 @@ theorem exists_integral_window_noiseStep_sq_le [IsProbabilityMeasure P]
     · rw [Set.indicator_of_notMem hω]
 
 /-- The sum of the increments over a random window is small in probability if the window is short.
-Suppose that the events `A_j` belong to the past at the time `j`, that `∑_j 1_{A_j} / (j+1) ≤ δ`, and
-that `C (1 + R) δ ≤ ε / 2`. Then `P(‖∑_j 1_{A_j} (G_{j+1} - G_j)‖ > ε)` is at most the sum of
+Suppose that the events `A_j` belong to the past at the time `j`, that `∑_j 1_{A_j} / (j+1) ≤ δ`,
+and that `C (1 + R) δ ≤ ε / 2`. Then `P(‖∑_j 1_{A_j} (G_{j+1} - G_j)‖ > ε)` is at most the sum of
 `P(max_j ‖G_j‖ > R)` and of `C (δ + 1/n) / ε²`. The first term comes from the drift part, and the
 second one from the martingale part by Chebyshev's inequality. -/
 theorem exists_measureReal_window_le [IsProbabilityMeasure P]

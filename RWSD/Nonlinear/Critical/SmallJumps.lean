@@ -8,10 +8,10 @@ This file contains Lemma 2.5 of the manuscript: the largest jump of the process 
 `[0, T]` tends to zero in probability as `n → ∞`. The jumps of this process are the increments
 `G_{j+1} - G_j` with `j ≥ n` and `t_{j+1} - t_n ≤ T`.
 
-By condition (i) of Aldous' criterion there is `R` such that the event `A_n`, that `‖G_j‖ ≤ R` for all
-`j ≥ n` with `t_j - t_n ≤ T`, has a probability close to one. On `A_n` the drift part of the increment
-is at most `C_R / (j+1)`. The noise part is `U_{j+1} / √(j+1)`, and we apply the union bound and
-Markov's inequality for the moments of the order `p > 2`. -/
+By condition (i) of Aldous' criterion there is `R` such that the event `A_n`, that `‖G_j‖ ≤ R` for
+all `j ≥ n` with `t_j - t_n ≤ T`, has a probability close to one. On `A_n` the drift part of the
+increment is at most `C_R / (j+1)`. The noise part is `U_{j+1} / √(j+1)`, and we apply the union
+bound and Markov's inequality for the moments of the order `p > 2`. -/
 
 public section
 
@@ -47,9 +47,9 @@ theorem exists_forall_norm_increment_le (h : DiffusionScheme P 𝓕 α Sig G U) 
   rw [← driftStep_add_noiseStep G U n j ω]
   linarith [norm_add_le (driftStep G U n j ω) (noiseStep U n j ω)]
 
-/-- The estimate for (22) in the manuscript, Markov's inequality: for every `ε > 0` the probabilities
-`P(‖U_{j+1}‖ / √(j+1) > ε)` are bounded by the terms `C (j+1)^(-p/2)` of a convergent series that
-does not depend on the row. -/
+/-- The estimate for (22) in the manuscript, Markov's inequality: for every `ε > 0` the
+probabilities `P(‖U_{j+1}‖ / √(j+1) > ε)` are bounded by the terms `C (j+1)^(-p/2)` of a convergent
+series that does not depend on the row. -/
 theorem exists_measureReal_noiseStep_gt_le [IsProbabilityMeasure P]
     (h : DiffusionScheme P 𝓕 α Sig G U) {ε : ℝ} (hε : 0 < ε) :
     ∃ c : ℕ → ℝ, Summable c ∧ (∀ j, 0 ≤ c j) ∧ ∀ n ≥ 1, ∀ j ≥ n,
@@ -116,9 +116,9 @@ theorem exists_measureReal_jump_le [IsProbabilityMeasure P] (h : DiffusionScheme
         exact (sum_Ico_le_tsum_add hc hc0 n _).trans (hn₂ n ((le_max_right _ _).trans hn))
     _ = η := add_halves η
 
-/-- **Lemma 2.5** of the manuscript: the largest increment `‖G_{j+1} - G_j‖` over the indices `j ≥ n`
-with `t_{j+1} - t_n ≤ T` tends to zero in probability as `n → ∞`. These increments are the jumps of
-the process `t ↦ G_{m(n,t)}` on the interval `[0, T]`. -/
+/-- **Lemma 2.5** of the manuscript: the largest increment `‖G_{j+1} - G_j‖` over the indices
+`j ≥ n` with `t_{j+1} - t_n ≤ T` tends to zero in probability as `n → ∞`. These increments are the
+jumps of the process `t ↦ G_{m(n,t)}` on the interval `[0, T]`. -/
 theorem tendsto_small_jumps [IsProbabilityMeasure P] (h : DiffusionScheme P 𝓕 α Sig G U)
     (hα : 0 < α) (hα1 : α < 1) {T ε : ℝ} (hT : 0 ≤ T) (hε : 0 < ε) :
     Tendsto (fun n ↦ P {ω | ∃ j ≥ n, clock (j + 1) - clock n ≤ T ∧

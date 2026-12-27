@@ -17,8 +17,9 @@ Mathlib.
   the spaces `E_s`, `E_c` and `E_u`.
 * `existsUnique_isSpectralProjections`: the projections `P_s`, `P_c` and `P_u` exist and are
   unique.
-* `exists_homeomorph_skorokhodSpace`: the type `SkorokhodSpace T F` is the space of the functions on
-  `[0, T]` that are right-continuous and have left limits, with Skorokhod's topology. -/
+* `exists_homeomorph_skorokhodSpace` and `skorokhodSpace_conditions`: the type `SkorokhodSpace T F`
+  is the space of the functions on `[0, T]` that are right-continuous and have left limits, with
+  Skorokhod's topology. -/
 
 public section
 
@@ -226,5 +227,23 @@ theorem exists_homeomorph_skorokhodSpace {F D : Type*} [PseudoMetricSpace F] [To
     refine ⟨ε, hε, fun y hy ↦ h5 (f y) ?_⟩
     simp only [hf]
     exact hy
+
+/-- The Skorokhod space of the library satisfies the conditions of the theorem
+`exists_homeomorph_skorokhodSpace`. Hence there is such a space `D`, and it is determined by the
+conditions up to a homeomorphism that preserves the values `x(t)`. -/
+theorem skorokhodSpace_conditions (F : Type*) [PseudoMetricSpace F] (T : ℝ) :
+    Function.Injective (fun (x : SkorokhodSpace T F) t ↦ x t) ∧
+      Set.range (fun (x : SkorokhodSpace T F) t ↦ x t) = {x | ∀ t,
+        ContinuousWithinAt x (Set.Ici t) t ∧ ∃ y, Filter.Tendsto x (𝓝[<] t) (𝓝 y)} ∧
+      ∀ O : Set (SkorokhodSpace T F), IsOpen O ↔ ∀ x ∈ O, ∃ ε : ℝ, 0 < ε ∧ ∀ y,
+        (∃ lam : Set.Icc (0 : ℝ) T ≃o Set.Icc (0 : ℝ) T, (∀ t, |(lam t : ℝ) - t| ≤ ε) ∧
+          ∀ t, dist (x (lam t)) (y t) ≤ ε) → y ∈ O := by
+  refine ⟨fun x y h ↦ SkorokhodSpace.ext fun t ↦ congrFun h t, ?_,
+    fun O ↦ SkorokhodSpace.isOpen_iff⟩
+  ext x
+  constructor
+  · rintro ⟨y, rfl⟩ t
+    exact ⟨y.continuousWithinAt_Ici t, y.exists_tendsto_Iio t⟩
+  · exact fun h ↦ ⟨⟨x, fun t ↦ (h t).1, fun t ↦ (h t).2⟩, rfl⟩
 
 end StatementCheck

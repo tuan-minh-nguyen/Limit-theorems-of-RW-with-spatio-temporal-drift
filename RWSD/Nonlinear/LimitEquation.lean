@@ -19,8 +19,9 @@ transition semigroup has exactly one stationary distribution `π`, and it conver
 exponentially fast.
 
 The existence follows from the first part of the proof of Lemma 2.7, which does not use Lemma 2.2,
-for a scheme with Gaussian noise whose starting points have the given law. The exponential ergodicity is Harris'
-theorem with the Lyapunov function `‖x‖²`. For `d = 1` the density of `π` is computed at the end. -/
+for a scheme with Gaussian noise whose starting points have the given law. The exponential
+ergodicity is Harris' theorem with the Lyapunov function `‖x‖²`. For `d = 1` the density of `π` is
+computed at the end. -/
 
 public section
 

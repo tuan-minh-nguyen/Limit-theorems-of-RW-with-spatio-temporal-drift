@@ -86,6 +86,7 @@ public import RWSD.Probability.WeightedArray
 public import RWSD.Probability.WeightedSeries
 public import RWSD.SDE.Basic
 public import RWSD.SDE.DriftEstimate
+public import RWSD.SDE.Dynkin
 public import RWSD.SDE.Ergodicity
 public import RWSD.SDE.EulerConvergence
 public import RWSD.SDE.EulerKernel

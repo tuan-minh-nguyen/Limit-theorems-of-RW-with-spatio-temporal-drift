@@ -32,8 +32,8 @@ namespace DiffusionScheme
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
   {𝓕 : ℕ → Filtration ℕ m0} {α : ℝ} {Sig : Matrix (Fin d) (Fin d) ℝ} {G U : ℕ → ℕ → Ω → Vec d}
 
-/-- Suppose that the laws of the interpolated paths converge weakly to `Q` along the rows `φ k`. Then
-the starting points `G_n`, `n = φ k`, converge in distribution to `Y_0`. -/
+/-- Suppose that the laws of the interpolated paths converge weakly to `Q` along the rows `φ k`.
+Then the starting points `G_n`, `n = φ k`, converge in distribution to `Y_0`. -/
 theorem tendsto_integral_start_of_tendsto_pathLaw (h : DiffusionScheme P 𝓕 α Sig G U) {φ : ℕ → ℕ}
     {Q : ProbabilityMeasure C(ℝ≥0, Vec d)} (hQ : Tendsto (fun k ↦ h.pathLaw (φ k)) atTop (𝓝 Q))
     (f : Vec d →ᵇ ℝ) :
